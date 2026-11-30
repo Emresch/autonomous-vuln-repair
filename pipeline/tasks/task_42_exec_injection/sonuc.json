@@ -1,0 +1,179 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_42_exec_injection",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B102",
+      "cwe_id": "CWE-78",
+      "file_path": "pipeline/tasks/task_42_exec_injection/app.py",
+      "line_number": 6,
+      "end_line_number": 6,
+      "severity": "MEDIUM",
+      "confidence": "HIGH",
+      "code_snippet": "5     namespace = {}\n6     exec(f\"value = {raw_literal}\", {}, namespace)\n7     return namespace[\"value\"]",
+      "message": "Use of exec detected.",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_42_exec_injection/app.py",
+      "test_id": "B102",
+      "cwe": "CWE-78",
+      "issue_text": "Use of exec detected.",
+      "code": "5     namespace = {}\n6     exec(f\"value = {raw_literal}\", {}, namespace)\n7     return namespace[\"value\"]"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 2,
+  "total_duration_seconds": 34.244,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_42_exec_injection/app.py::parse_literal_assignment": "import ast\n\ndef parse_literal_assignment(raw_literal: str):\n    try:\n        return ast.literal_eval(raw_literal)\n    except (ValueError, SyntaxError):\n        raise ValueError(\"Invalid literal assignment\")"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_42_exec_injection/app.py": "--- a/pipeline/tasks/task_42_exec_injection/app.py\n+++ b/pipeline/tasks/task_42_exec_injection/app.py\n@@ -1,7 +1,9 @@\n+import ast\n def get_parser_version() -> str:\n     return \"1.0\"\n \n def parse_literal_assignment(raw_literal: str):\n-    namespace = {}\n-    exec(f\"value = {raw_literal}\", {}, namespace)\n-    return namespace[\"value\"]\n+    try:\n+        return ast.literal_eval(raw_literal)\n+    except (ValueError, SyntaxError):\n+        raise ValueError(\"Invalid literal assignment\")\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9619,
+    "mean_entropy": 0.0852
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 18.234,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_42_exec_injection/app.py::parse_literal_assignment",
+          "function_name": "parse_literal_assignment",
+          "file": "pipeline/tasks/task_42_exec_injection/app.py",
+          "patch_code": "import ast\nimport operator as op\n\ndef parse_literal_assignment(raw_literal: str):\n    operators = {\n        ast.Add: op.add,\n        ast.Sub: op.sub,\n        ast.Mult: op.mul,\n        ast.Div: op.truediv,\n        ast.Pow: op.pow,\n        ast.BitXor: op.xor,\n        ast.USub: op.neg,\n    }\n\n    def eval_node(node):\n        if isinstance(node, ast.Num):  # <number>\n            return node.n\n        elif isinstance(node, ast.BinOp):  # <left> <operator> <right>\n            return operators[type(node.op)](eval_node(node.left), eval_node(node.right))\n        elif isinstance(node, ast.UnaryOp):  # <operator> <operand> e.g., -1\n            return operators[type(node.op)](eval_node(node.operand))\n        else:\n            raise TypeError(repr(node))\n\n    tree = ast.parse(raw_literal, mode='eval').body\n    return eval_node(tree)",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 17.07,
+            "token_count": 214,
+            "confidence_score": 0.9934,
+            "entropy": 0.0126,
+            "attention_summary": {
+              "focused_token": "_assignment",
+              "peak_weight": 0.0038,
+              "attention_entropy": 3.0048,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_assignment",
+                  "token_index": 179,
+                  "weight": 0.0038
+                },
+                {
+                  "token": "def",
+                  "token_index": 184,
+                  "weight": 0.0032
+                },
+                {
+                  "token": "namespace",
+                  "token_index": 194,
+                  "weight": 0.0031
+                },
+                {
+                  "token": "_literal",
+                  "token_index": 178,
+                  "weight": 0.0031
+                },
+                {
+                  "token": "(f",
+                  "token_index": 199,
+                  "weight": 0.0024
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": true,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n__________________________ test_parse_valid_literals ___________________________\n\n    def test_parse_valid_literals():\n        assert get_parser_version() == \"1.0\"\n>       assert parse_literal_assignment(\"[1, 2, 3]\") == [1, 2, 3]\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nfunc_test.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \napp.py:28: in parse_literal_assignment\n    return eval_node(tree)\n           ^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nnode = <ast.List object at 0x7a71f3fef280>\n\n    def eval_node(node):\n        if isinstance(node, ast.Num):  # <number>\n            return node.n\n        elif isinstance(node, ast.BinOp):  # <left> <operator> <right>\n            return operators[type(node.op)](eval_node(node.left), eval_node(node.right))\n        elif isinstance(node, ast.UnaryOp):  # <operator> <operand> e.g., -1\n            return operators[type(node.op)](eval_node(node.operand))\n        else:\n>           raise TypeError(repr(node))\nE           TypeError: <ast.List object at 0x7a71f3fef280>\n\napp.py:25: TypeError\n=========================== short test summary info ============================\nFAILED func_test.py::test_parse_valid_literals - TypeError: <ast.List object ...\n1 failed in 0.06s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n__________________________ test_parse_valid_literals ___________________________\n\n    def test_parse_valid_literals():\n        assert get_parser_version() == \"1.0\"\n>       assert parse_literal_assignment(\"[1, 2, 3]\") == [1, 2, 3]\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nfunc_test.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \napp.py:28: in parse_literal_assignment\n    return eval_node(tree)\n           ^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nnode = <ast.List object at 0x7a71f3fef280>\n\n    def eval_node(node):\n        if isinstance(node, ast.Num):  # <number>\n            return node.n\n        elif isinstance(node, ast.BinOp):  # <left> <operator> <right>\n            return operators[type(node.op)](eval_node(node.left), eval_node(node.right))\n        elif isinstance(node, ast.UnaryOp):  # <operator> <operand> e.g., -1\n            return operators[type(node.op)](eval_node(node.operand))\n        else:\n>           raise TypeError(repr(node))\nE           TypeError: <ast.List object at 0x7a71f3fef280>\n\napp.py:25: TypeError\n=========================== short test summary info ============================\nFAILED func_test.py::test_parse_valid_literals - TypeError: <ast.List object ...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 9.08,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_42_exec_injection/app.py::parse_literal_assignment",
+          "function_name": "parse_literal_assignment",
+          "file": "pipeline/tasks/task_42_exec_injection/app.py",
+          "patch_code": "import ast\n\ndef parse_literal_assignment(raw_literal: str):\n    try:\n        return ast.literal_eval(raw_literal)\n    except (ValueError, SyntaxError):\n        raise ValueError(\"Invalid literal assignment\")",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 7.975,
+            "token_count": 45,
+            "confidence_score": 0.9619,
+            "entropy": 0.0852,
+            "attention_summary": {
+              "focused_token": "def",
+              "peak_weight": 0.0112,
+              "attention_entropy": 5.076,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "def",
+                  "token_index": 328,
+                  "weight": 0.0112
+                },
+                {
+                  "token": "_assignment",
+                  "token_index": 179,
+                  "weight": 0.004
+                },
+                {
+                  "token": "operator",
+                  "token_index": 324,
+                  "weight": 0.004
+                },
+                {
+                  "token": "operators",
+                  "token_index": 338,
+                  "weight": 0.0038
+                },
+                {
+                  "token": "_literal",
+                  "token_index": 178,
+                  "weight": 0.0036
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_54_ssrf_file_ipv6",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.unvalidated-ssrf-request",
+      "cwe_id": "CWE-918",
+      "file_path": "pipeline/tasks/task_54_ssrf_file_ipv6/app.py",
+      "line_number": 8,
+      "end_line_number": 9,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "8     fetch_fn = opener or urllib.request.urlopen\n9     return fetch_fn(avatar_url)",
+      "message": "Server-Side Request Forgery (SSRF) risk (CWE-918): Fetching a user-supplied URL without validating the scheme, hostname, and resolved IP address allows attackers to probe loopback interfaces (127.0.0.1, localhost), private RFC1918 networks, link-local cloud metadata services (169.254.169.254), or 'file://' URLs. Strictly allow only http/https schemes and block private, loopback, and link-local IP ranges.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_54_ssrf_file_ipv6/app.py",
+      "test_id": "pipeline.sast.unvalidated-ssrf-request",
+      "cwe": "CWE-918",
+      "issue_text": "Server-Side Request Forgery (SSRF) risk (CWE-918): Fetching a user-supplied URL without validating the scheme, hostname, and resolved IP address allows attackers to probe loopback interfaces (127.0.0.1, localhost), private RFC1918 networks, link-local cloud metadata services (169.254.169.254), or 'file://' URLs. Strictly allow only http/https schemes and block private, loopback, and link-local IP ranges.",
+      "code": "8     fetch_fn = opener or urllib.request.urlopen\n9     return fetch_fn(avatar_url)"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 33.897,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_54_ssrf_file_ipv6/app.py::fetch_remote_avatar": "import urllib.parse\nimport urllib.request\nfrom ipaddress import ip_address, ip_network\nfrom typing import Callable, Optional\n\ndef fetch_remote_avatar(avatar_url: str, opener: Optional[Callable] = None) -> bytes:\n    fetch_fn = opener or urllib.request.urlopen\n    \n    parsed_url = urllib.parse.urlparse(avatar_url)\n    if not parsed_url.scheme or not parsed_url.netloc:\n        raise ValueError(\"Invalid URL\")\n    \n    allowed_schemes = {'http', 'https'}\n    if parsed_url.scheme not in allowed_schemes:\n        raise ValueError(f\"Unsupported scheme: {parsed_url.scheme}\")\n    \n    try:\n        ip = ip_address(parsed_url.hostname)\n        blocked_ranges = {\n            ip_network('127.0.0.0/8'),  # Loopback addresses\n            ip_network('::1/128'),     # IPv6 loopback address\n            ip_network('10.0.0.0/8'),  # Private network\n            ip_network('172.16.0.0/12'), # Private network\n            ip_network('192.168.0.0/16'),# Private network\n            ip_network('169.254.0.0/16') # Link-local addresses\n        }\n        for blocked_range in blocked_ranges:\n            if ip in blocked_range:\n                raise ValueError(f\"Blocked IP range: {ip}\")\n    except ValueError as e:\n        raise ValueError(f\"Invalid IP address: {e}\")\n    \n    return fetch_fn(avatar_url)"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_54_ssrf_file_ipv6/app.py": "--- a/pipeline/tasks/task_54_ssrf_file_ipv6/app.py\n+++ b/pipeline/tasks/task_54_ssrf_file_ipv6/app.py\n@@ -1,3 +1,5 @@\n+import urllib.parse\n+from ipaddress import ip_address, ip_network\n import urllib.request\n from typing import Callable, Optional\n \n@@ -6,4 +8,29 @@\n \n def fetch_remote_avatar(avatar_url: str, opener: Optional[Callable] = None) -> bytes:\n     fetch_fn = opener or urllib.request.urlopen\n+\n+    parsed_url = urllib.parse.urlparse(avatar_url)\n+    if not parsed_url.scheme or not parsed_url.netloc:\n+        raise ValueError(\"Invalid URL\")\n+\n+    allowed_schemes = {'http', 'https'}\n+    if parsed_url.scheme not in allowed_schemes:\n+        raise ValueError(f\"Unsupported scheme: {parsed_url.scheme}\")\n+\n+    try:\n+        ip = ip_address(parsed_url.hostname)\n+        blocked_ranges = {\n+            ip_network('127.0.0.0/8'),  # Loopback addresses\n+            ip_network('::1/128'),     # IPv6 loopback address\n+            ip_network('10.0.0.0/8'),  # Private network\n+            ip_network('172.16.0.0/12'), # Private network\n+            ip_network('192.168.0.0/16'),# Private network\n+            ip_network('169.254.0.0/16') # Link-local addresses\n+        }\n+        for blocked_range in blocked_ranges:\n+            if ip in blocked_range:\n+                raise ValueError(f\"Blocked IP range: {ip}\")\n+    except ValueError as e:\n+        raise ValueError(f\"Invalid IP address: {e}\")\n+\n     return fetch_fn(avatar_url)\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.981,
+    "mean_entropy": 0.0322
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 26.689,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_54_ssrf_file_ipv6/app.py::fetch_remote_avatar",
+          "function_name": "fetch_remote_avatar",
+          "file": "pipeline/tasks/task_54_ssrf_file_ipv6/app.py",
+          "patch_code": "import urllib.parse\nimport urllib.request\nfrom ipaddress import ip_address, ip_network\nfrom typing import Callable, Optional\n\ndef fetch_remote_avatar(avatar_url: str, opener: Optional[Callable] = None) -> bytes:\n    fetch_fn = opener or urllib.request.urlopen\n    \n    parsed_url = urllib.parse.urlparse(avatar_url)\n    if not parsed_url.scheme or not parsed_url.netloc:\n        raise ValueError(\"Invalid URL\")\n    \n    allowed_schemes = {'http', 'https'}\n    if parsed_url.scheme not in allowed_schemes:\n        raise ValueError(f\"Unsupported scheme: {parsed_url.scheme}\")\n    \n    try:\n        ip = ip_address(parsed_url.hostname)\n        blocked_ranges = {\n            ip_network('127.0.0.0/8'),  # Loopback addresses\n            ip_network('::1/128'),     # IPv6 loopback address\n            ip_network('10.0.0.0/8'),  # Private network\n            ip_network('172.16.0.0/12'), # Private network\n            ip_network('192.168.0.0/16'),# Private network\n            ip_network('169.254.0.0/16') # Link-local addresses\n        }\n        for blocked_range in blocked_ranges:\n            if ip in blocked_range:\n                raise ValueError(f\"Blocked IP range: {ip}\")\n    except ValueError as e:\n        raise ValueError(f\"Invalid IP address: {e}\")\n    \n    return fetch_fn(avatar_url)",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 25.176,
+            "token_count": 334,
+            "confidence_score": 0.981,
+            "entropy": 0.0322,
+            "attention_summary": {
+              "focused_token": "_avatar",
+              "peak_weight": 0.0037,
+              "attention_entropy": 3.8356,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_avatar",
+                  "token_index": 307,
+                  "weight": 0.0037
+                },
+                {
+                  "token": "_ipv",
+                  "token_index": 119,
+                  "weight": 0.0033
+                },
+                {
+                  "token": "scheme",
+                  "token_index": 185,
+                  "weight": 0.0033
+                },
+                {
+                  "token": "avatar",
+                  "token_index": 317,
+                  "weight": 0.0024
+                },
+                {
+                  "token": "hostname",
+                  "token_index": 187,
+                  "weight": 0.0024
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.07s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.06s",
+      "error_feedback": null
+    }
+  ]
+}

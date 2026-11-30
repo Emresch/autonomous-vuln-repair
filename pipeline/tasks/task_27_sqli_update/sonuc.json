@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_27_sqli_update",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B608",
+      "cwe_id": "CWE-89",
+      "file_path": "pipeline/tasks/task_27_sqli_update/app.py",
+      "line_number": 19,
+      "end_line_number": 19,
+      "severity": "MEDIUM",
+      "confidence": "LOW",
+      "code_snippet": "18     cur = conn.cursor()\n19     query = f\"UPDATE profiles SET bio = '{new_bio}' WHERE username = '{username}'\"\n20     cur.execute(query)",
+      "message": "Possible SQL injection vector through string-based query construction.",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_27_sqli_update/app.py",
+      "test_id": "B608",
+      "cwe": "CWE-89",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "code": "18     cur = conn.cursor()\n19     query = f\"UPDATE profiles SET bio = '{new_bio}' WHERE username = '{username}'\"\n20     cur.execute(query)"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 14.84,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_27_sqli_update/app.py::update_user_bio": "def update_user_bio(conn: sqlite3.Connection, username: str, new_bio: str) -> int:\n    cur = conn.cursor()\n    query = \"UPDATE profiles SET bio = ? WHERE username = ?\"\n    cur.execute(query, (new_bio, username))\n    conn.commit()\n    return cur.rowcount"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_27_sqli_update/app.py": "--- a/pipeline/tasks/task_27_sqli_update/app.py\n+++ b/pipeline/tasks/task_27_sqli_update/app.py\n@@ -16,7 +16,7 @@\n \n def update_user_bio(conn: sqlite3.Connection, username: str, new_bio: str) -> int:\n     cur = conn.cursor()\n-    query = f\"UPDATE profiles SET bio = '{new_bio}' WHERE username = '{username}'\"\n-    cur.execute(query)\n+    query = \"UPDATE profiles SET bio = ? WHERE username = ?\"\n+    cur.execute(query, (new_bio, username))\n     conn.commit()\n     return cur.rowcount\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 1.0,
+    "mean_entropy": 0.0
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 7.89,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_27_sqli_update/app.py::update_user_bio",
+          "function_name": "update_user_bio",
+          "file": "pipeline/tasks/task_27_sqli_update/app.py",
+          "patch_code": "def update_user_bio(conn: sqlite3.Connection, username: str, new_bio: str) -> int:\n    cur = conn.cursor()\n    query = \"UPDATE profiles SET bio = ? WHERE username = ?\"\n    cur.execute(query, (new_bio, username))\n    conn.commit()\n    return cur.rowcount",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 6.766,
+            "token_count": 69,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": "(conn",
+              "peak_weight": 0.0048,
+              "attention_entropy": 4.1806,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "(conn",
+                  "token_index": 198,
+                  "weight": 0.0048
+                },
+                {
+                  "token": "def",
+                  "token_index": 194,
+                  "weight": 0.0044
+                },
+                {
+                  "token": "SET",
+                  "token_index": 229,
+                  "weight": 0.0044
+                },
+                {
+                  "token": "username",
+                  "token_index": 204,
+                  "weight": 0.0042
+                },
+                {
+                  "token": "int",
+                  "token_index": 214,
+                  "weight": 0.0038
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}

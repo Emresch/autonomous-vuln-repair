@@ -1,0 +1,197 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_53_substring_redirect",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 2,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.unvalidated-open-redirect",
+      "cwe_id": "CWE-601",
+      "file_path": "pipeline/tasks/task_53_substring_redirect/app.py",
+      "line_number": 8,
+      "end_line_number": 8,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "8         return {\"redirect\": return_to, \"status_code\": 302}",
+      "message": "Open Redirect vulnerability (CWE-601): User-controlled redirect target is returned in an HTTP redirect response without validating the URL scheme and network location (netloc), allowing attackers to redirect victims to external phishing domains via 'https://evil.com' or protocol-relative '//evil.com' URLs. Allow only safe relative internal paths starting with a single '/' and no external host/scheme.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_53_substring_redirect/app.py",
+      "test_id": "pipeline.sast.unvalidated-open-redirect",
+      "cwe": "CWE-601",
+      "issue_text": "Open Redirect vulnerability (CWE-601): User-controlled redirect target is returned in an HTTP redirect response without validating the URL scheme and network location (netloc), allowing attackers to redirect victims to external phishing domains via 'https://evil.com' or protocol-relative '//evil.com' URLs. Allow only safe relative internal paths starting with a single '/' and no external host/scheme.",
+      "code": "8         return {\"redirect\": return_to, \"status_code\": 302}"
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.unvalidated-open-redirect",
+      "cwe_id": "CWE-601",
+      "file_path": "pipeline/tasks/task_53_substring_redirect/app.py",
+      "line_number": 9,
+      "end_line_number": 9,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "9     return {\"redirect\": f\"https://{ALLOWED_HOST}/\", \"status_code\": 302}",
+      "message": "Open Redirect vulnerability (CWE-601): User-controlled redirect target is returned in an HTTP redirect response without validating the URL scheme and network location (netloc), allowing attackers to redirect victims to external phishing domains via 'https://evil.com' or protocol-relative '//evil.com' URLs. Allow only safe relative internal paths starting with a single '/' and no external host/scheme.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_53_substring_redirect/app.py",
+      "test_id": "pipeline.sast.unvalidated-open-redirect",
+      "cwe": "CWE-601",
+      "issue_text": "Open Redirect vulnerability (CWE-601): User-controlled redirect target is returned in an HTTP redirect response without validating the URL scheme and network location (netloc), allowing attackers to redirect victims to external phishing domains via 'https://evil.com' or protocol-relative '//evil.com' URLs. Allow only safe relative internal paths starting with a single '/' and no external host/scheme.",
+      "code": "9     return {\"redirect\": f\"https://{ALLOWED_HOST}/\", \"status_code\": 302}"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 2,
+  "total_duration_seconds": 24.768,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_53_substring_redirect/app.py::build_sso_redirect": "from urllib.parse import urlparse\n\ndef build_sso_redirect(return_to: str) -> dict:\n    parsed_url = urlparse(return_to)\n    if parsed_url.netloc == \"\" and parsed_url.path.startswith('/'):\n        return {\"redirect\": return_to, \"status_code\": 302}\n    return {\"redirect\": f\"https://{ALLOWED_HOST}{parsed_url.path}\", \"status_code\": 302}"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_53_substring_redirect/app.py": "--- a/pipeline/tasks/task_53_substring_redirect/app.py\n+++ b/pipeline/tasks/task_53_substring_redirect/app.py\n@@ -1,9 +1,11 @@\n+from urllib.parse import urlparse\n ALLOWED_HOST = \"portal.example.org\"\n \n def get_allowed_sso_host() -> str:\n     return ALLOWED_HOST\n \n def build_sso_redirect(return_to: str) -> dict:\n-    if ALLOWED_HOST in return_to:\n+    parsed_url = urlparse(return_to)\n+    if parsed_url.netloc == \"\" and parsed_url.path.startswith('/'):\n         return {\"redirect\": return_to, \"status_code\": 302}\n-    return {\"redirect\": f\"https://{ALLOWED_HOST}/\", \"status_code\": 302}\n+    return {\"redirect\": f\"https://{ALLOWED_HOST}{parsed_url.path}\", \"status_code\": 302}\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 1.0,
+    "mean_entropy": 0.0
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 8.573,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_53_substring_redirect/app.py::build_sso_redirect",
+          "function_name": "build_sso_redirect",
+          "file": "pipeline/tasks/task_53_substring_redirect/app.py",
+          "patch_code": "from urllib.parse import urlparse\n\ndef build_sso_redirect(return_to: str) -> dict:\n    parsed_url = urlparse(return_to)\n    if parsed_url.netloc == \"\" and parsed_url.path.startswith('/'):\n        return {\"redirect\": return_to, \"status_code\": 302}\n    return {\"redirect\": f\"https://{ALLOWED_HOST}/\", \"status_code\": 302}",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 7.212,
+            "token_count": 86,
+            "confidence_score": 0.9875,
+            "entropy": 0.0237,
+            "attention_summary": {
+              "focused_token": "so",
+              "peak_weight": 0.0065,
+              "attention_entropy": 4.4319,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "so",
+                  "token_index": 390,
+                  "weight": 0.0065
+                },
+                {
+                  "token": "ALLOW",
+                  "token_index": 411,
+                  "weight": 0.0048
+                },
+                {
+                  "token": "if",
+                  "token_index": 410,
+                  "weight": 0.0044
+                },
+                {
+                  "token": "dict",
+                  "token_index": 407,
+                  "weight": 0.004
+                },
+                {
+                  "token": "_HOST",
+                  "token_index": 445,
+                  "weight": 0.0036
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": true,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_valid_sso_redirect ____________________________\n\n    def test_valid_sso_redirect():\n        assert get_allowed_sso_host() == \"portal.example.org\"\n        resp = build_sso_redirect(\"https://portal.example.org/home\")\n>       assert resp[\"redirect\"] == \"https://portal.example.org/home\"\nE       AssertionError: assert 'https://portal.example.org/' == 'https://port...mple.org/home'\nE         \nE         - https://portal.example.org/home\nE         ?                            ----\nE         + https://portal.example.org/\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_valid_sso_redirect - AssertionError: assert 'https:...\n1 failed in 0.05s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_valid_sso_redirect ____________________________\n\n    def test_valid_sso_redirect():\n        assert get_allowed_sso_host() == \"portal.example.org\"\n        resp = build_sso_redirect(\"https://portal.example.org/home\")\n>       assert resp[\"redirect\"] == \"https://portal.example.org/home\"\nE       AssertionError: assert 'https://portal.example.org/' == 'https://port...mple.org/home'\nE         \nE         - https://portal.example.org/home\nE         ?                            ----\nE         + https://portal.example.org/\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_valid_sso_redirect - AssertionError: assert 'https:...\n1 failed in 0.05s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 9.022,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_53_substring_redirect/app.py::build_sso_redirect",
+          "function_name": "build_sso_redirect",
+          "file": "pipeline/tasks/task_53_substring_redirect/app.py",
+          "patch_code": "from urllib.parse import urlparse\n\ndef build_sso_redirect(return_to: str) -> dict:\n    parsed_url = urlparse(return_to)\n    if parsed_url.netloc == \"\" and parsed_url.path.startswith('/'):\n        return {\"redirect\": return_to, \"status_code\": 302}\n    return {\"redirect\": f\"https://{ALLOWED_HOST}{parsed_url.path}\", \"status_code\": 302}",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 7.63,
+            "token_count": 89,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": "_HOST",
+              "peak_weight": 0.0049,
+              "attention_entropy": 5.158,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_HOST",
+                  "token_index": 631,
+                  "weight": 0.0049
+                },
+                {
+                  "token": "if",
+                  "token_index": 590,
+                  "weight": 0.0048
+                },
+                {
+                  "token": "urlparse",
+                  "token_index": 566,
+                  "weight": 0.0048
+                },
+                {
+                  "token": ".startswith",
+                  "token_index": 601,
+                  "weight": 0.0039
+                },
+                {
+                  "token": "def",
+                  "token_index": 568,
+                  "weight": 0.0037
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}

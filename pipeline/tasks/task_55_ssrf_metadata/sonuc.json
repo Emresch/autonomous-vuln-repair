@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_55_ssrf_metadata",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.unvalidated-ssrf-request",
+      "cwe_id": "CWE-918",
+      "file_path": "pipeline/tasks/task_55_ssrf_metadata/app.py",
+      "line_number": 10,
+      "end_line_number": 11,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "10     client = opener or urllib.request.urlopen\n11     return client(endpoint_url)",
+      "message": "Server-Side Request Forgery (SSRF) risk (CWE-918): Fetching a user-supplied URL without validating the scheme, hostname, and resolved IP address allows attackers to probe loopback interfaces (127.0.0.1, localhost), private RFC1918 networks, link-local cloud metadata services (169.254.169.254), or 'file://' URLs. Strictly allow only http/https schemes and block private, loopback, and link-local IP ranges.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_55_ssrf_metadata/app.py",
+      "test_id": "pipeline.sast.unvalidated-ssrf-request",
+      "cwe": "CWE-918",
+      "issue_text": "Server-Side Request Forgery (SSRF) risk (CWE-918): Fetching a user-supplied URL without validating the scheme, hostname, and resolved IP address allows attackers to probe loopback interfaces (127.0.0.1, localhost), private RFC1918 networks, link-local cloud metadata services (169.254.169.254), or 'file://' URLs. Strictly allow only http/https schemes and block private, loopback, and link-local IP ranges.",
+      "code": "10     client = opener or urllib.request.urlopen\n11     return client(endpoint_url)"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 24.253,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_55_ssrf_metadata/app.py::proxy_health_check": "import urllib.request\nfrom typing import Callable, Optional\n\ndef proxy_health_check(endpoint_url: str, opener: Optional[Callable] = None) -> str:\n    if not endpoint_url.startswith((\"http://\", \"https://\")):\n        raise ValueError(\"Only HTTP/HTTPS allowed\")\n\n    parsed_url = urllib.parse.urlparse(endpoint_url)\n    if parsed_url.hostname in (\"localhost\", \"127.0.0.1\"):\n        raise ValueError(\"Loopback addresses are not allowed\")\n    \n    ip_address = parsed_url.hostname.split(':')[0]\n    if ip_address.startswith('10.') or ip_address.startswith('172.16.') or ip_address.startswith('192.168.') or ip_address == '169.254.169.254':\n        raise ValueError(\"Private network addresses are not allowed\")\n    \n    client = opener or urllib.request.urlopen\n    return client(endpoint_url)"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_55_ssrf_metadata/app.py": "--- a/pipeline/tasks/task_55_ssrf_metadata/app.py\n+++ b/pipeline/tasks/task_55_ssrf_metadata/app.py\n@@ -7,5 +7,14 @@\n def proxy_health_check(endpoint_url: str, opener: Optional[Callable] = None) -> str:\n     if not endpoint_url.startswith((\"http://\", \"https://\")):\n         raise ValueError(\"Only HTTP/HTTPS allowed\")\n+\n+    parsed_url = urllib.parse.urlparse(endpoint_url)\n+    if parsed_url.hostname in (\"localhost\", \"127.0.0.1\"):\n+        raise ValueError(\"Loopback addresses are not allowed\")\n+\n+    ip_address = parsed_url.hostname.split(':')[0]\n+    if ip_address.startswith('10.') or ip_address.startswith('172.16.') or ip_address.startswith('192.168.') or ip_address == '169.254.169.254':\n+        raise ValueError(\"Private network addresses are not allowed\")\n+\n     client = opener or urllib.request.urlopen\n     return client(endpoint_url)\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9885,
+    "mean_entropy": 0.0207
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 16.797,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_55_ssrf_metadata/app.py::proxy_health_check",
+          "function_name": "proxy_health_check",
+          "file": "pipeline/tasks/task_55_ssrf_metadata/app.py",
+          "patch_code": "import urllib.request\nfrom typing import Callable, Optional\n\ndef proxy_health_check(endpoint_url: str, opener: Optional[Callable] = None) -> str:\n    if not endpoint_url.startswith((\"http://\", \"https://\")):\n        raise ValueError(\"Only HTTP/HTTPS allowed\")\n\n    parsed_url = urllib.parse.urlparse(endpoint_url)\n    if parsed_url.hostname in (\"localhost\", \"127.0.0.1\"):\n        raise ValueError(\"Loopback addresses are not allowed\")\n    \n    ip_address = parsed_url.hostname.split(':')[0]\n    if ip_address.startswith('10.') or ip_address.startswith('172.16.') or ip_address.startswith('192.168.') or ip_address == '169.254.169.254':\n        raise ValueError(\"Private network addresses are not allowed\")\n    \n    client = opener or urllib.request.urlopen\n    return client(endpoint_url)",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 15.365,
+            "token_count": 198,
+            "confidence_score": 0.9885,
+            "entropy": 0.0207,
+            "attention_summary": {
+              "focused_token": "localhost",
+              "peak_weight": 0.003,
+              "attention_entropy": 4.2741,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "localhost",
+                  "token_index": 210,
+                  "weight": 0.003
+                },
+                {
+                  "token": "(endpoint",
+                  "token_index": 315,
+                  "weight": 0.0029
+                },
+                {
+                  "token": "_url",
+                  "token_index": 316,
+                  "weight": 0.0029
+                },
+                {
+                  "token": "opener",
+                  "token_index": 320,
+                  "weight": 0.0028
+                },
+                {
+                  "token": "scheme",
+                  "token_index": 184,
+                  "weight": 0.0027
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.07s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.07s",
+      "error_feedback": null
+    }
+  ]
+}

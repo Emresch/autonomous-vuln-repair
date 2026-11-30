@@ -33,7 +33,7 @@
   ],
   "repaired": true,
   "turns_used": 1,
-  "total_duration_seconds": 13.18,
+  "total_duration_seconds": 15.856,
   "rolled_back_to_original": false,
   "final_patches": {
     "pipeline/tasks/task_18_crlf_header/app.py::build_download_disposition_header": "import re\n\ndef build_download_disposition_header(filename: str) -> str:\n    # Strip any CR/LF characters from the filename\n    safe_filename = re.sub(r'[\\r\\n]', '', filename)\n    return f\"Content-Disposition: attachment; filename={safe_filename}\""
@@ -49,7 +49,7 @@
   "turn_history": [
     {
       "turn": 1,
-      "duration_seconds": 7.343,
+      "duration_seconds": 8.225,
       "stage_failed": null,
       "execution_mode": "parallel",
       "patches": [
@@ -63,7 +63,7 @@
           "llm_metrics": {
             "backend": "transformers",
             "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
-            "duration_seconds": 6.527,
+            "duration_seconds": 7.096,
             "token_count": 62,
             "confidence_score": 0.9815,
             "entropy": 0.034,
@@ -107,8 +107,8 @@
       ],
       "func_pass": true,
       "sec_pass": true,
-      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
-      "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
       "error_feedback": null
     }
   ]

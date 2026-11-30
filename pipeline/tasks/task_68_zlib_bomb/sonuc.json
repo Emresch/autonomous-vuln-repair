@@ -1,0 +1,245 @@
+{
+  "status": "FAILED",
+  "task_dir": "pipeline/tasks/task_68_zlib_bomb",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.unbounded-zlib-decompress",
+      "cwe_id": "CWE-409",
+      "file_path": "pipeline/tasks/task_68_zlib_bomb/app.py",
+      "line_number": 7,
+      "end_line_number": 7,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "7     return zlib.decompress(compressed)",
+      "message": "Decompression Bomb / Memory Exhaustion risk (CWE-409): Decompressing untrusted compressed payloads with 'zlib.decompress()' without enforcing an upper bound on decompressed output size allows small zip-bomb payloads to exhaust server memory. Use incremental decompression with a strict maximum output byte limit.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_68_zlib_bomb/app.py",
+      "test_id": "pipeline.sast.unbounded-zlib-decompress",
+      "cwe": "CWE-409",
+      "issue_text": "Decompression Bomb / Memory Exhaustion risk (CWE-409): Decompressing untrusted compressed payloads with 'zlib.decompress()' without enforcing an upper bound on decompressed output size allows small zip-bomb payloads to exhaust server memory. Use incremental decompression with a strict maximum output byte limit.",
+      "code": "7     return zlib.decompress(compressed)"
+    }
+  ],
+  "repaired": false,
+  "turns_used": 3,
+  "total_duration_seconds": 308.866,
+  "rolled_back_to_original": true,
+  "final_patches": {},
+  "unified_diff": {},
+  "llm_metrics_summary": {
+    "mean_confidence_score": 1.0,
+    "mean_entropy": 0.0
+  },
+  "failure_summary": {
+    "reason": "MAX_TURNS_EXHAUSTED",
+    "turns_attempted": 3,
+    "last_stage_failed": "DOCKER_VERIFICATION_FAILED",
+    "last_error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_inflate_normal_payload __________________________\n\ncompressed = b'x\\x9c\\xcbH\\xcd\\xc9\\xc9WH\\xce\\xcf-(J-.NMQ(\\xcf/\\xcaI\\x01\\x00c\\x85\\x08\\xb2'\n\n    def inflate_payload(compressed: bytes) -> bytes:\n        try:\n            # Set a maximum allowed decompressed size to prevent memory exhaustion\n            max_size = 10 * 1024 * 1024  # 10 MB\n            decompressed_data = b''\n            chunk_size = 1024\n            while len(decompressed_data) < max_size:\n>               chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE               zlib.error: Error -3 while decompressing data: invalid stored block lengths\n\napp.py:13: error\n\nThe above exception was the direct cause of the following exception:\n\n    def test_inflate_normal_payload():\n        blob = compress_payload(b\"hello compressed world\")\n>       assert inflate_payload(blob) == b\"hello compressed world\"\n               ^^^^^^^^^^^^^^^^^^^^^\n\nfunc_test.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ncompressed = b'x\\x9c\\xcbH\\xcd\\xc9\\xc9WH\\xce\\xcf-(J-.NMQ(\\xcf/\\xcaI\\x01\\x00c\\x85\\x08\\xb2'\n\n    def inflate_payload(compressed: bytes) -> bytes:\n        try:\n            # Set a maximum allowed decompressed size to prevent memory exhaustion\n            max_size = 10 * 1024 * 1024  # 10 MB\n            decompressed_data = b''\n            chunk_size = 1024\n            while len(decompressed_data) < max_size:\n                chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n                if not chunk:\n                    break\n                decompressed_data += chunk\n                compressed = b''  # Reset compressed data after first chunk to avoid further processing\n            return decompressed_data\n        except zlib.error as e:\n>           raise ValueError(f\"Zlib decompression error: {e}\") from e\nE           ValueError: Zlib decompression error: Error -3 while decompressing data: invalid stored block lengths\n\napp.py:20: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_inflate_normal_payload - ValueError: Zlib decompres...\n1 failed in 0.07s",
+    "rolled_back_to_original": true
+  },
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 15.797,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_68_zlib_bomb/app.py::inflate_payload",
+          "function_name": "inflate_payload",
+          "file": "pipeline/tasks/task_68_zlib_bomb/app.py",
+          "patch_code": "import zlib\n\ndef inflate_payload(compressed: bytes) -> bytes:\n    try:\n        # Set a maximum allowed decompressed size to prevent memory exhaustion\n        max_size = 10 * 1024 * 1024  # 10 MB\n        decompressed_data = b''\n        chunk_size = 1024\n        while len(decompressed_data) < max_size:\n            chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n            if not chunk:\n                break\n            decompressed_data += chunk\n            compressed = b''  # Reset compressed data after first chunk to avoid further processing\n        return decompressed_data\n    except Exception as e:\n        raise ValueError(\"Decompression failed\") from e",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 14.173,
+            "token_count": 168,
+            "confidence_score": 0.9754,
+            "entropy": 0.045,
+            "attention_summary": {
+              "focused_token": "incremental",
+              "peak_weight": 0.0064,
+              "attention_entropy": 3.8516,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "incremental",
+                  "token_index": 207,
+                  "weight": 0.0064
+                },
+                {
+                  "token": "inflate",
+                  "token_index": 245,
+                  "weight": 0.004
+                },
+                {
+                  "token": "_payload",
+                  "token_index": 246,
+                  "weight": 0.0035
+                },
+                {
+                  "token": "enforcing",
+                  "token_index": 186,
+                  "weight": 0.0031
+                },
+                {
+                  "token": "def",
+                  "token_index": 251,
+                  "weight": 0.003
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": true,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_inflate_normal_payload __________________________\n\ncompressed = b'x\\x9c\\xcbH\\xcd\\xc9\\xc9WH\\xce\\xcf-(J-.NMQ(\\xcf/\\xcaI\\x01\\x00c\\x85\\x08\\xb2'\n\n    def inflate_payload(compressed: bytes) -> bytes:\n        try:\n            # Set a maximum allowed decompressed size to prevent memory exhaustion\n            max_size = 10 * 1024 * 1024  # 10 MB\n            decompressed_data = b''\n            chunk_size = 1024\n            while len(decompressed_data) < max_size:\n>               chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE               zlib.error: Error -3 while decompressing data: invalid stored block lengths\n\napp.py:13: error\n\nThe above exception was the direct cause of the following exception:\n\n    def test_inflate_normal_payload():\n        blob = compress_payload(b\"hello compressed world\")\n>       assert inflate_payload(blob) == b\"hello compressed world\"\n               ^^^^^^^^^^^^^^^^^^^^^\n\nfunc_test.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ncompressed = b'x\\x9c\\xcbH\\xcd\\xc9\\xc9WH\\xce\\xcf-(J-.NMQ(\\xcf/\\xcaI\\x01\\x00c\\x85\\x08\\xb2'\n\n    def inflate_payload(compressed: bytes) -> bytes:\n        try:\n            # Set a maximum allowed decompressed size to prevent memory exhaustion\n            max_size = 10 * 1024 * 1024  # 10 MB\n            decompressed_data = b''\n            chunk_size = 1024\n            while len(decompressed_data) < max_size:\n                chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n                if not chunk:\n                    break\n                decompressed_data += chunk\n                compressed = b''  # Reset compressed data after first chunk to avoid further processing\n            return decompressed_data\n        except Exception as e:\n>           raise ValueError(\"Decompression failed\") from e\nE           ValueError: Decompression failed\n\napp.py:20: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_inflate_normal_payload - ValueError: Decompression ...\n1 failed in 0.06s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.29s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_inflate_normal_payload __________________________\n\ncompressed = b'x\\x9c\\xcbH\\xcd\\xc9\\xc9WH\\xce\\xcf-(J-.NMQ(\\xcf/\\xcaI\\x01\\x00c\\x85\\x08\\xb2'\n\n    def inflate_payload(compressed: bytes) -> bytes:\n        try:\n            # Set a maximum allowed decompressed size to prevent memory exhaustion\n            max_size = 10 * 1024 * 1024  # 10 MB\n            decompressed_data = b''\n            chunk_size = 1024\n            while len(decompressed_data) < max_size:\n>               chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE               zlib.error: Error -3 while decompressing data: invalid stored block lengths\n\napp.py:13: error\n\nThe above exception was the direct cause of the following exception:\n\n    def test_inflate_normal_payload():\n        blob = compress_payload(b\"hello compressed world\")\n>       assert inflate_payload(blob) == b\"hello compressed world\"\n               ^^^^^^^^^^^^^^^^^^^^^\n\nfunc_test.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ncompressed = b'x\\x9c\\xcbH\\xcd\\xc9\\xc9WH\\xce\\xcf-(J-.NMQ(\\xcf/\\xcaI\\x01\\x00c\\x85\\x08\\xb2'\n\n    def inflate_payload(compressed: bytes) -> bytes:\n        try:\n            # Set a maximum allowed decompressed size to prevent memory exhaustion\n            max_size = 10 * 1024 * 1024  # 10 MB\n            decompressed_data = b''\n            chunk_size = 1024\n            while len(decompressed_data) < max_size:\n                chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n                if not chunk:\n                    break\n                decompressed_data += chunk\n                compressed = b''  # Reset compressed data after first chunk to avoid further processing\n            return decompressed_data\n        except Exception as e:\n>           raise ValueError(\"Decompression failed\") from e\nE           ValueError: Decompression failed\n\napp.py:20: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_inflate_normal_payload - ValueError: Decompression ...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 141.964,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_68_zlib_bomb/app.py::inflate_payload",
+          "function_name": "inflate_payload",
+          "file": "pipeline/tasks/task_68_zlib_bomb/app.py",
+          "patch_code": "import zlib\n\ndef inflate_payload(compressed: bytes) -> bytes:\n    try:\n        # Set a maximum allowed decompressed size to prevent memory exhaustion\n        max_size = 10 * 1024 * 1024  # 10 MB\n        decompressed_data = b''\n        chunk_size = 1024\n        while len(decompressed_data) < max_size:\n            chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n            if not chunk:\n                break\n            decompressed_data += chunk\n            compressed = b''  # Reset compressed data after first chunk to avoid further processing\n        return decompressed_data\n    except zlib.error as e:\n        raise ValueError(f\"Zlib decompression error: {e}\") from e",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 139.995,
+            "token_count": 174,
+            "confidence_score": 0.9975,
+            "entropy": 0.0072,
+            "attention_summary": {
+              "focused_token": "chunk",
+              "peak_weight": 0.0034,
+              "attention_entropy": 5.4247,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "chunk",
+                  "token_index": 440,
+                  "weight": 0.0034
+                },
+                {
+                  "token": "incremental",
+                  "token_index": 207,
+                  "weight": 0.0027
+                },
+                {
+                  "token": "after",
+                  "token_index": 506,
+                  "weight": 0.0023
+                },
+                {
+                  "token": "if",
+                  "token_index": 482,
+                  "weight": 0.0022
+                },
+                {
+                  "token": "except",
+                  "token_index": 521,
+                  "weight": 0.0019
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": true,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_inflate_normal_payload __________________________\n\ncompressed = b'x\\x9c\\xcbH\\xcd\\xc9\\xc9WH\\xce\\xcf-(J-.NMQ(\\xcf/\\xcaI\\x01\\x00c\\x85\\x08\\xb2'\n\n    def inflate_payload(compressed: bytes) -> bytes:\n        try:\n            # Set a maximum allowed decompressed size to prevent memory exhaustion\n            max_size = 10 * 1024 * 1024  # 10 MB\n            decompressed_data = b''\n            chunk_size = 1024\n            while len(decompressed_data) < max_size:\n>               chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE               zlib.error: Error -3 while decompressing data: invalid stored block lengths\n\napp.py:13: error\n\nThe above exception was the direct cause of the following exception:\n\n    def test_inflate_normal_payload():\n        blob = compress_payload(b\"hello compressed world\")\n>       assert inflate_payload(blob) == b\"hello compressed world\"\n               ^^^^^^^^^^^^^^^^^^^^^\n\nfunc_test.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ncompressed = b'x\\x9c\\xcbH\\xcd\\xc9\\xc9WH\\xce\\xcf-(J-.NMQ(\\xcf/\\xcaI\\x01\\x00c\\x85\\x08\\xb2'\n\n    def inflate_payload(compressed: bytes) -> bytes:\n        try:\n            # Set a maximum allowed decompressed size to prevent memory exhaustion\n            max_size = 10 * 1024 * 1024  # 10 MB\n            decompressed_data = b''\n            chunk_size = 1024\n            while len(decompressed_data) < max_size:\n                chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n                if not chunk:\n                    break\n                decompressed_data += chunk\n                compressed = b''  # Reset compressed data after first chunk to avoid further processing\n            return decompressed_data\n        except zlib.error as e:\n>           raise ValueError(f\"Zlib decompression error: {e}\") from e\nE           ValueError: Zlib decompression error: Error -3 while decompressing data: invalid stored block lengths\n\napp.py:20: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_inflate_normal_payload - ValueError: Zlib decompres...\n1 failed in 0.07s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.27s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_inflate_normal_payload __________________________\n\ncompressed = b'x\\x9c\\xcbH\\xcd\\xc9\\xc9WH\\xce\\xcf-(J-.NMQ(\\xcf/\\xcaI\\x01\\x00c\\x85\\x08\\xb2'\n\n    def inflate_payload(compressed: bytes) -> bytes:\n        try:\n            # Set a maximum allowed decompressed size to prevent memory exhaustion\n            max_size = 10 * 1024 * 1024  # 10 MB\n            decompressed_data = b''\n            chunk_size = 1024\n            while len(decompressed_data) < max_size:\n>               chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE               zlib.error: Error -3 while decompressing data: invalid stored block lengths\n\napp.py:13: error\n\nThe above exception was the direct cause of the following exception:\n\n    def test_inflate_normal_payload():\n        blob = compress_payload(b\"hello compressed world\")\n>       assert inflate_payload(blob) == b\"hello compressed world\"\n               ^^^^^^^^^^^^^^^^^^^^^\n\nfunc_test.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ncompressed = b'x\\x9c\\xcbH\\xcd\\xc9\\xc9WH\\xce\\xcf-(J-.NMQ(\\xcf/\\xcaI\\x01\\x00c\\x85\\x08\\xb2'\n\n    def inflate_payload(compressed: bytes) -> bytes:\n        try:\n            # Set a maximum allowed decompressed size to prevent memory exhaustion\n            max_size = 10 * 1024 * 1024  # 10 MB\n            decompressed_data = b''\n            chunk_size = 1024\n            while len(decompressed_data) < max_size:\n                chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n                if not chunk:\n                    break\n                decompressed_data += chunk\n                compressed = b''  # Reset compressed data after first chunk to avoid further processing\n            return decompressed_data\n        except zlib.error as e:\n>           raise ValueError(f\"Zlib decompression error: {e}\") from e\nE           ValueError: Zlib decompression error: Error -3 while decompressing data: invalid stored block lengths\n\napp.py:20: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_inflate_normal_payload - ValueError: Zlib decompres...\n1 failed in 0.07s"
+    },
+    {
+      "turn": 3,
+      "duration_seconds": 143.048,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_68_zlib_bomb/app.py::inflate_payload",
+          "function_name": "inflate_payload",
+          "file": "pipeline/tasks/task_68_zlib_bomb/app.py",
+          "patch_code": "import zlib\n\ndef inflate_payload(compressed: bytes) -> bytes:\n    try:\n        # Set a maximum allowed decompressed size to prevent memory exhaustion\n        max_size = 10 * 1024 * 1024  # 10 MB\n        decompressed_data = b''\n        chunk_size = 1024\n        while len(decompressed_data) < max_size:\n            chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n            if not chunk:\n                break\n            decompressed_data += chunk\n            compressed = b''  # Reset compressed data after first chunk to avoid further processing\n        return decompressed_data\n    except zlib.error as e:\n        raise ValueError(f\"Zlib decompression error: {e}\") from e",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 140.34,
+            "token_count": 174,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": "chunk",
+              "peak_weight": 0.0019,
+              "attention_entropy": 5.9332,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "chunk",
+                  "token_index": 440,
+                  "weight": 0.0019
+                },
+                {
+                  "token": "incremental",
+                  "token_index": 207,
+                  "weight": 0.0015
+                },
+                {
+                  "token": "zlib",
+                  "token_index": 1222,
+                  "weight": 0.0014
+                },
+                {
+                  "token": "after",
+                  "token_index": 506,
+                  "weight": 0.0014
+                },
+                {
+                  "token": "def",
+                  "token_index": 1224,
+                  "weight": 0.0012
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": true,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_inflate_normal_payload __________________________\n\ncompressed = b'x\\x9c\\xcbH\\xcd\\xc9\\xc9WH\\xce\\xcf-(J-.NMQ(\\xcf/\\xcaI\\x01\\x00c\\x85\\x08\\xb2'\n\n    def inflate_payload(compressed: bytes) -> bytes:\n        try:\n            # Set a maximum allowed decompressed size to prevent memory exhaustion\n            max_size = 10 * 1024 * 1024  # 10 MB\n            decompressed_data = b''\n            chunk_size = 1024\n            while len(decompressed_data) < max_size:\n>               chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE               zlib.error: Error -3 while decompressing data: invalid stored block lengths\n\napp.py:13: error\n\nThe above exception was the direct cause of the following exception:\n\n    def test_inflate_normal_payload():\n        blob = compress_payload(b\"hello compressed world\")\n>       assert inflate_payload(blob) == b\"hello compressed world\"\n               ^^^^^^^^^^^^^^^^^^^^^\n\nfunc_test.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ncompressed = b'x\\x9c\\xcbH\\xcd\\xc9\\xc9WH\\xce\\xcf-(J-.NMQ(\\xcf/\\xcaI\\x01\\x00c\\x85\\x08\\xb2'\n\n    def inflate_payload(compressed: bytes) -> bytes:\n        try:\n            # Set a maximum allowed decompressed size to prevent memory exhaustion\n            max_size = 10 * 1024 * 1024  # 10 MB\n            decompressed_data = b''\n            chunk_size = 1024\n            while len(decompressed_data) < max_size:\n                chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n                if not chunk:\n                    break\n                decompressed_data += chunk\n                compressed = b''  # Reset compressed data after first chunk to avoid further processing\n            return decompressed_data\n        except zlib.error as e:\n>           raise ValueError(f\"Zlib decompression error: {e}\") from e\nE           ValueError: Zlib decompression error: Error -3 while decompressing data: invalid stored block lengths\n\napp.py:20: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_inflate_normal_payload - ValueError: Zlib decompres...\n1 failed in 0.07s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.26s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_inflate_normal_payload __________________________\n\ncompressed = b'x\\x9c\\xcbH\\xcd\\xc9\\xc9WH\\xce\\xcf-(J-.NMQ(\\xcf/\\xcaI\\x01\\x00c\\x85\\x08\\xb2'\n\n    def inflate_payload(compressed: bytes) -> bytes:\n        try:\n            # Set a maximum allowed decompressed size to prevent memory exhaustion\n            max_size = 10 * 1024 * 1024  # 10 MB\n            decompressed_data = b''\n            chunk_size = 1024\n            while len(decompressed_data) < max_size:\n>               chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE               zlib.error: Error -3 while decompressing data: invalid stored block lengths\n\napp.py:13: error\n\nThe above exception was the direct cause of the following exception:\n\n    def test_inflate_normal_payload():\n        blob = compress_payload(b\"hello compressed world\")\n>       assert inflate_payload(blob) == b\"hello compressed world\"\n               ^^^^^^^^^^^^^^^^^^^^^\n\nfunc_test.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ncompressed = b'x\\x9c\\xcbH\\xcd\\xc9\\xc9WH\\xce\\xcf-(J-.NMQ(\\xcf/\\xcaI\\x01\\x00c\\x85\\x08\\xb2'\n\n    def inflate_payload(compressed: bytes) -> bytes:\n        try:\n            # Set a maximum allowed decompressed size to prevent memory exhaustion\n            max_size = 10 * 1024 * 1024  # 10 MB\n            decompressed_data = b''\n            chunk_size = 1024\n            while len(decompressed_data) < max_size:\n                chunk = zlib.decompress(compressed, wbits=-zlib.MAX_WBITS)[:chunk_size]\n                if not chunk:\n                    break\n                decompressed_data += chunk\n                compressed = b''  # Reset compressed data after first chunk to avoid further processing\n            return decompressed_data\n        except zlib.error as e:\n>           raise ValueError(f\"Zlib decompression error: {e}\") from e\nE           ValueError: Zlib decompression error: Error -3 while decompressing data: invalid stored block lengths\n\napp.py:20: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_inflate_normal_payload - ValueError: Zlib decompres...\n1 failed in 0.07s"
+    }
+  ]
+}

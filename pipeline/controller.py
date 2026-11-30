@@ -1,8 +1,13 @@
 import difflib
 import json
 from pathlib import Path
+import sys
 import time
 from typing import Any, Dict, List, Optional, Tuple
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 from pipeline.config import AVRConfig, detect_runtime_environment
 from pipeline.pruner.ast_pruner import ASTContextPruner
@@ -35,7 +40,14 @@ class SelfHealingController:
         synthesizer: Optional[PatchSynthesizer] = None,
         sandbox: Optional[DockerSandbox] = None,
     ):
-        self.task_dir = Path(task_dir)
+        p = Path(task_dir)
+        if not p.exists():
+            repo_root = Path(__file__).resolve().parent.parent
+            if (repo_root / p).exists():
+                p = (repo_root / p).resolve()
+            elif (repo_root / "pipeline" / p).exists():
+                p = (repo_root / "pipeline" / p).resolve()
+        self.task_dir = p
         self.target_file_name = target_file
         self.config = config or AVRConfig()
         self.max_turns = max_turns if max_turns is not None else self.config.max_turns
@@ -609,7 +621,7 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description="Autonomous Vulnerability Repair Controller")
-    parser.add_argument("task_dir", nargs="?", default="pipeline/sample_task", help="Görev dizini")
+    parser.add_argument("task_dir", nargs="?", default="pipeline/tasks/task_01_sqli_auth", help="Görev dizini")
     parser.add_argument("target_file", nargs="?", default=None, help="Opsiyonel hedef dosya adı")
     parser.add_argument("--backend", default=None, choices=["ollama", "transformers"])
     parser.add_argument("--model", default=None, help="LLM model adı")

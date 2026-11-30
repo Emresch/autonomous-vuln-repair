@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_46_pickle_load_stream",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B301",
+      "cwe_id": "CWE-502",
+      "file_path": "pipeline/tasks/task_46_pickle_load_stream/app.py",
+      "line_number": 12,
+      "end_line_number": 12,
+      "severity": "MEDIUM",
+      "confidence": "HIGH",
+      "code_snippet": "11     except Exception:\n12         return pickle.load(io.BytesIO(raw_bytes))",
+      "message": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_46_pickle_load_stream/app.py",
+      "test_id": "B301",
+      "cwe": "CWE-502",
+      "issue_text": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+      "code": "11     except Exception:\n12         return pickle.load(io.BytesIO(raw_bytes))"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 12.461,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_46_pickle_load_stream/app.py::load_cached_preferences": "import io\nimport json\n\ndef load_cached_preferences(raw_bytes: bytes) -> dict:\n    try:\n        return json.loads(raw_bytes.decode(\"utf-8\"))\n    except Exception:\n        raise ValueError(\"Failed to decode JSON\")"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_46_pickle_load_stream/app.py": "--- a/pipeline/tasks/task_46_pickle_load_stream/app.py\n+++ b/pipeline/tasks/task_46_pickle_load_stream/app.py\n@@ -9,4 +9,4 @@\n     try:\n         return json.loads(raw_bytes.decode(\"utf-8\"))\n     except Exception:\n-        return pickle.load(io.BytesIO(raw_bytes))\n+        raise ValueError(\"Failed to decode JSON\")\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9992,
+    "mean_entropy": 0.0034
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 5.482,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_46_pickle_load_stream/app.py::load_cached_preferences",
+          "function_name": "load_cached_preferences",
+          "file": "pipeline/tasks/task_46_pickle_load_stream/app.py",
+          "patch_code": "import io\nimport json\n\ndef load_cached_preferences(raw_bytes: bytes) -> dict:\n    try:\n        return json.loads(raw_bytes.decode(\"utf-8\"))\n    except Exception:\n        raise ValueError(\"Failed to decode JSON\")",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 4.389,
+            "token_count": 51,
+            "confidence_score": 0.9992,
+            "entropy": 0.0034,
+            "attention_summary": {
+              "focused_token": "def",
+              "peak_weight": 0.0066,
+              "attention_entropy": 4.4634,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "def",
+                  "token_index": 212,
+                  "weight": 0.0066
+                },
+                {
+                  "token": "dict",
+                  "token_index": 222,
+                  "weight": 0.0064
+                },
+                {
+                  "token": "_bytes",
+                  "token_index": 217,
+                  "weight": 0.0059
+                },
+                {
+                  "token": "except",
+                  "token_index": 240,
+                  "weight": 0.0057
+                },
+                {
+                  "token": "_stream",
+                  "token_index": 118,
+                  "weight": 0.0057
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "error_feedback": null
+    }
+  ]
+}

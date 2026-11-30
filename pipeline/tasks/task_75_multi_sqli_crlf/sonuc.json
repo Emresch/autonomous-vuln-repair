@@ -1,0 +1,185 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_75_multi_sqli_crlf",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 2,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B608",
+      "cwe_id": "CWE-89",
+      "file_path": "pipeline/tasks/task_75_multi_sqli_crlf/service.py",
+      "line_number": 13,
+      "end_line_number": 13,
+      "severity": "MEDIUM",
+      "confidence": "LOW",
+      "code_snippet": "12     cur = conn.cursor()\n13     query = f\"SELECT id, code, summary FROM reports WHERE code = '{code}'\"\n14     cur.execute(query)",
+      "message": "Possible SQL injection vector through string-based query construction.",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_75_multi_sqli_crlf/service.py",
+      "test_id": "B608",
+      "cwe": "CWE-89",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "code": "12     cur = conn.cursor()\n13     query = f\"SELECT id, code, summary FROM reports WHERE code = '{code}'\"\n14     cur.execute(query)"
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.http-header-crlf-injection",
+      "cwe_id": "CWE-113",
+      "file_path": "pipeline/tasks/task_75_multi_sqli_crlf/service.py",
+      "line_number": 18,
+      "end_line_number": 18,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "18     return f\"Content-Disposition: attachment; filename={filename}\"",
+      "message": "HTTP Response Splitting / CRLF Header Injection (CWE-113): Unvalidated user input is interpolated into an HTTP header line without stripping or rejecting carriage return ('\\\\r') and newline ('\\\\n') characters, allowing attackers to inject arbitrary HTTP headers or split responses. Reject or strip CR/LF control characters.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_75_multi_sqli_crlf/service.py",
+      "test_id": "pipeline.sast.http-header-crlf-injection",
+      "cwe": "CWE-113",
+      "issue_text": "HTTP Response Splitting / CRLF Header Injection (CWE-113): Unvalidated user input is interpolated into an HTTP header line without stripping or rejecting carriage return ('\\\\r') and newline ('\\\\n') characters, allowing attackers to inject arbitrary HTTP headers or split responses. Reject or strip CR/LF control characters.",
+      "code": "18     return f\"Content-Disposition: attachment; filename={filename}\""
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 18.229,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_75_multi_sqli_crlf/service.py::fetch_report_row": "def fetch_report_row(conn: sqlite3.Connection, code: str):\n    cur = conn.cursor()\n    query = \"SELECT id, code, summary FROM reports WHERE code = ?\"\n    cur.execute(query, (code,))\n    return cur.fetchone()",
+    "pipeline/tasks/task_75_multi_sqli_crlf/service.py::format_export_header": "def format_export_header(filename: str) -> str:\n    safe_filename = filename.replace('\\r', '').replace('\\n', '')\n    return f\"Content-Disposition: attachment; filename={safe_filename}\""
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_75_multi_sqli_crlf/service.py": "--- a/pipeline/tasks/task_75_multi_sqli_crlf/service.py\n+++ b/pipeline/tasks/task_75_multi_sqli_crlf/service.py\n@@ -10,9 +10,10 @@\n \n def fetch_report_row(conn: sqlite3.Connection, code: str):\n     cur = conn.cursor()\n-    query = f\"SELECT id, code, summary FROM reports WHERE code = '{code}'\"\n-    cur.execute(query)\n+    query = \"SELECT id, code, summary FROM reports WHERE code = ?\"\n+    cur.execute(query, (code,))\n     return cur.fetchone()\n \n def format_export_header(filename: str) -> str:\n-    return f\"Content-Disposition: attachment; filename={filename}\"\n+    safe_filename = filename.replace('\\r', '').replace('\\n', '')\n+    return f\"Content-Disposition: attachment; filename={safe_filename}\"\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 1.0,
+    "mean_entropy": 0.0
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 10.6,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_75_multi_sqli_crlf/service.py::fetch_report_row",
+          "function_name": "fetch_report_row",
+          "file": "pipeline/tasks/task_75_multi_sqli_crlf/service.py",
+          "patch_code": "def fetch_report_row(conn: sqlite3.Connection, code: str):\n    cur = conn.cursor()\n    query = \"SELECT id, code, summary FROM reports WHERE code = ?\"\n    cur.execute(query, (code,))\n    return cur.fetchone()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 4.985,
+            "token_count": 55,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": "SELECT",
+              "peak_weight": 0.0059,
+              "attention_entropy": 4.2415,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "SELECT",
+                  "token_index": 222,
+                  "weight": 0.0059
+                },
+                {
+                  "token": "WHERE",
+                  "token_index": 230,
+                  "weight": 0.0054
+                },
+                {
+                  "token": "def",
+                  "token_index": 197,
+                  "weight": 0.0051
+                },
+                {
+                  "token": "(conn",
+                  "token_index": 201,
+                  "weight": 0.005
+                },
+                {
+                  "token": ".fetchone",
+                  "token_index": 245,
+                  "weight": 0.0044
+                }
+              ]
+            }
+          }
+        },
+        {
+          "target": "pipeline/tasks/task_75_multi_sqli_crlf/service.py::format_export_header",
+          "function_name": "format_export_header",
+          "file": "pipeline/tasks/task_75_multi_sqli_crlf/service.py",
+          "patch_code": "def format_export_header(filename: str) -> str:\n    safe_filename = filename.replace('\\r', '').replace('\\n', '')\n    return f\"Content-Disposition: attachment; filename={safe_filename}\"",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 4.198,
+            "token_count": 45,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": "filename",
+              "peak_weight": 0.0076,
+              "attention_entropy": 4.2193,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "filename",
+                  "token_index": 282,
+                  "weight": 0.0076
+                },
+                {
+                  "token": "(filename",
+                  "token_index": 264,
+                  "weight": 0.0071
+                },
+                {
+                  "token": "_export",
+                  "token_index": 254,
+                  "weight": 0.0067
+                },
+                {
+                  "token": "-Disposition",
+                  "token_index": 276,
+                  "weight": 0.0064
+                },
+                {
+                  "token": "def",
+                  "token_index": 260,
+                  "weight": 0.0055
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "error_feedback": null
+    }
+  ]
+}

@@ -33,23 +33,23 @@
   ],
   "repaired": true,
   "turns_used": 1,
-  "total_duration_seconds": 12.187,
+  "total_duration_seconds": 13.724,
   "rolled_back_to_original": false,
   "final_patches": {
-    "pipeline/tasks/task_20_weak_prng/app.py::generate_password_reset_code": "import secrets\n\nALPHABET = string.ascii_letters + string.digits\n\ndef generate_password_reset_code(length: int = 24) -> str:\n    return \"\".join(secrets.choice(ALPHABET) for _ in range(length))"
+    "pipeline/tasks/task_20_weak_prng/app.py::generate_password_reset_code": "import secrets\n\ndef generate_password_reset_code(length: int = 24) -> str:\n    return \"\".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(length))"
   },
   "unified_diff": {
-    "pipeline/tasks/task_20_weak_prng/app.py": "--- a/pipeline/tasks/task_20_weak_prng/app.py\n+++ b/pipeline/tasks/task_20_weak_prng/app.py\n@@ -8,4 +8,4 @@\n     return 16\n \n def generate_password_reset_code(length: int = 24) -> str:\n-    return \"\".join(random.choice(ALPHABET) for _ in range(length))\n+    return \"\".join(secrets.choice(ALPHABET) for _ in range(length))\n"
+    "pipeline/tasks/task_20_weak_prng/app.py": "--- a/pipeline/tasks/task_20_weak_prng/app.py\n+++ b/pipeline/tasks/task_20_weak_prng/app.py\n@@ -8,4 +8,4 @@\n     return 16\n \n def generate_password_reset_code(length: int = 24) -> str:\n-    return \"\".join(random.choice(ALPHABET) for _ in range(length))\n+    return \"\".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(length))\n"
   },
   "llm_metrics_summary": {
-    "mean_confidence_score": 0.9856,
-    "mean_entropy": 0.0342
+    "mean_confidence_score": 0.9658,
+    "mean_entropy": 0.0437
   },
   "failure_summary": null,
   "turn_history": [
     {
       "turn": 1,
-      "duration_seconds": 6.418,
+      "duration_seconds": 6.154,
       "stage_failed": null,
       "execution_mode": "parallel",
       "patches": [
@@ -57,20 +57,20 @@
           "target": "pipeline/tasks/task_20_weak_prng/app.py::generate_password_reset_code",
           "function_name": "generate_password_reset_code",
           "file": "pipeline/tasks/task_20_weak_prng/app.py",
-          "patch_code": "import secrets\n\nALPHABET = string.ascii_letters + string.digits\n\ndef generate_password_reset_code(length: int = 24) -> str:\n    return \"\".join(secrets.choice(ALPHABET) for _ in range(length))",
+          "patch_code": "import secrets\n\ndef generate_password_reset_code(length: int = 24) -> str:\n    return \"\".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(length))",
           "syntax_valid": true,
           "syntax_error": null,
           "llm_metrics": {
             "backend": "transformers",
             "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
-            "duration_seconds": 5.608,
-            "token_count": 55,
-            "confidence_score": 0.9856,
-            "entropy": 0.0342,
+            "duration_seconds": 5.02,
+            "token_count": 45,
+            "confidence_score": 0.9658,
+            "entropy": 0.0437,
             "attention_summary": {
               "focused_token": "(AL",
-              "peak_weight": 0.0067,
-              "attention_entropy": 4.0092,
+              "peak_weight": 0.0074,
+              "attention_entropy": 4.0905,
               "num_layers": 28,
               "num_heads": 28,
               "hallucination_risk": "LOW",
@@ -78,27 +78,27 @@
                 {
                   "token": "(AL",
                   "token_index": 227,
-                  "weight": 0.0067
+                  "weight": 0.0074
                 },
                 {
                   "token": "ET",
                   "token_index": 230,
-                  "weight": 0.0066
-                },
-                {
-                  "token": "def",
-                  "token_index": 205,
-                  "weight": 0.005
+                  "weight": 0.0062
                 },
                 {
                   "token": "secrets",
                   "token_index": 178,
-                  "weight": 0.005
+                  "weight": 0.0059
+                },
+                {
+                  "token": "def",
+                  "token_index": 205,
+                  "weight": 0.0052
                 },
                 {
                   "token": "PH",
                   "token_index": 228,
-                  "weight": 0.0047
+                  "weight": 0.0045
                 }
               ]
             }
@@ -107,8 +107,8 @@
       ],
       "func_pass": true,
       "sec_pass": true,
-      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
-      "sec_output": ".                                                                        [100%]\n1 passed in 0.05s",
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
       "error_feedback": null
     }
   ]

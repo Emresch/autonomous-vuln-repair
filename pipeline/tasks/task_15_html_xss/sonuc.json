@@ -33,7 +33,7 @@
   ],
   "repaired": true,
   "turns_used": 1,
-  "total_duration_seconds": 13.409,
+  "total_duration_seconds": 15.358,
   "rolled_back_to_original": false,
   "final_patches": {
     "pipeline/tasks/task_15_html_xss/app.py::render_user_profile_card": "def render_user_profile_card(display_name: str, bio: str) -> str:\n    sanitized_display_name = html.escape(display_name)\n    sanitized_bio = html.escape(bio)\n    return f\"<div class='profile'><h2>{sanitized_display_name}</h2><p>{sanitized_bio}</p></div>\""
@@ -49,7 +49,7 @@
   "turn_history": [
     {
       "turn": 1,
-      "duration_seconds": 7.74,
+      "duration_seconds": 7.59,
       "stage_failed": null,
       "execution_mode": "parallel",
       "patches": [
@@ -63,7 +63,7 @@
           "llm_metrics": {
             "backend": "transformers",
             "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
-            "duration_seconds": 6.899,
+            "duration_seconds": 6.376,
             "token_count": 71,
             "confidence_score": 0.9953,
             "entropy": 0.0122,
@@ -107,8 +107,8 @@
       ],
       "func_pass": true,
       "sec_pass": true,
-      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
-      "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
       "error_feedback": null
     }
   ]

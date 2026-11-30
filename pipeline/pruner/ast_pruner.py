@@ -135,7 +135,7 @@ class ASTContextPruner:
 if __name__ == "__main__":
     import sys
 
-    file_arg = sys.argv[1] if len(sys.argv) > 1 else "pipeline/sample_task/app.py"
+    file_arg = sys.argv[1] if len(sys.argv) > 1 else "pipeline/tasks/task_01_sqli_auth/app.py"
     line_arg = int(sys.argv[2]) if len(sys.argv) > 2 else 24
 
     pruner = ASTContextPruner(file_arg)

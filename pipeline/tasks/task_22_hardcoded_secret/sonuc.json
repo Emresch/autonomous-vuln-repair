@@ -33,23 +33,23 @@
   ],
   "repaired": true,
   "turns_used": 1,
-  "total_duration_seconds": 12.301,
+  "total_duration_seconds": 15.104,
   "rolled_back_to_original": false,
   "final_patches": {
-    "pipeline/tasks/task_22_hardcoded_secret/app.py::get_signing_password": "import os\n\ndef get_signing_password(env_var: str = \"AVR_SIGNING_SECRET\") -> str:\n    password = os.environ.get(env_var)\n    if not password:\n        raise ValueError(\"Signing password not provided and environment variable not set.\")\n    return password"
+    "pipeline/tasks/task_22_hardcoded_secret/app.py::get_signing_password": "import os\n\ndef get_signing_password(env_var: str = \"AVR_SIGNING_SECRET\") -> str:\n    password = os.environ.get(env_var)\n    if not password:\n        raise ValueError(\"Signing password not found in environment variables\")\n    return password"
   },
   "unified_diff": {
-    "pipeline/tasks/task_22_hardcoded_secret/app.py": "--- a/pipeline/tasks/task_22_hardcoded_secret/app.py\n+++ b/pipeline/tasks/task_22_hardcoded_secret/app.py\n@@ -6,5 +6,5 @@\n def get_signing_password(env_var: str = \"AVR_SIGNING_SECRET\") -> str:\n     password = os.environ.get(env_var)\n     if not password:\n-        password = \"super_secret_hardcoded_master_key_123\"\n+        raise ValueError(\"Signing password not provided and environment variable not set.\")\n     return password\n"
+    "pipeline/tasks/task_22_hardcoded_secret/app.py": "--- a/pipeline/tasks/task_22_hardcoded_secret/app.py\n+++ b/pipeline/tasks/task_22_hardcoded_secret/app.py\n@@ -6,5 +6,5 @@\n def get_signing_password(env_var: str = \"AVR_SIGNING_SECRET\") -> str:\n     password = os.environ.get(env_var)\n     if not password:\n-        password = \"super_secret_hardcoded_master_key_123\"\n+        raise ValueError(\"Signing password not found in environment variables\")\n     return password\n"
   },
   "llm_metrics_summary": {
-    "mean_confidence_score": 0.9654,
-    "mean_entropy": 0.0416
+    "mean_confidence_score": 0.9809,
+    "mean_entropy": 0.0354
   },
   "failure_summary": null,
   "turn_history": [
     {
       "turn": 1,
-      "duration_seconds": 6.634,
+      "duration_seconds": 7.064,
       "stage_failed": null,
       "execution_mode": "parallel",
       "patches": [
@@ -57,20 +57,20 @@
           "target": "pipeline/tasks/task_22_hardcoded_secret/app.py::get_signing_password",
           "function_name": "get_signing_password",
           "file": "pipeline/tasks/task_22_hardcoded_secret/app.py",
-          "patch_code": "import os\n\ndef get_signing_password(env_var: str = \"AVR_SIGNING_SECRET\") -> str:\n    password = os.environ.get(env_var)\n    if not password:\n        raise ValueError(\"Signing password not provided and environment variable not set.\")\n    return password",
+          "patch_code": "import os\n\ndef get_signing_password(env_var: str = \"AVR_SIGNING_SECRET\") -> str:\n    password = os.environ.get(env_var)\n    if not password:\n        raise ValueError(\"Signing password not found in environment variables\")\n    return password",
           "syntax_valid": true,
           "syntax_error": null,
           "llm_metrics": {
             "backend": "transformers",
             "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
-            "duration_seconds": 5.809,
-            "token_count": 60,
-            "confidence_score": 0.9654,
-            "entropy": 0.0416,
+            "duration_seconds": 5.966,
+            "token_count": 58,
+            "confidence_score": 0.9809,
+            "entropy": 0.0354,
             "attention_summary": {
               "focused_token": ".environ",
-              "peak_weight": 0.0072,
-              "attention_entropy": 4.3166,
+              "peak_weight": 0.0068,
+              "attention_entropy": 4.3264,
               "num_layers": 28,
               "num_heads": 28,
               "hallucination_risk": "LOW",
@@ -78,27 +78,27 @@
                 {
                   "token": ".environ",
                   "token_index": 224,
-                  "weight": 0.0072
+                  "weight": 0.0068
                 },
                 {
                   "token": "AV",
                   "token_index": 211,
-                  "weight": 0.0069
+                  "weight": 0.0055
                 },
                 {
                   "token": "if",
                   "token_index": 230,
-                  "weight": 0.0049
+                  "weight": 0.005
                 },
                 {
-                  "token": "R",
-                  "token_index": 212,
-                  "weight": 0.0049
+                  "token": "ing",
+                  "token_index": 194,
+                  "weight": 0.0046
                 },
                 {
                   "token": "(env",
                   "token_index": 205,
-                  "weight": 0.0046
+                  "weight": 0.0045
                 }
               ]
             }
@@ -107,7 +107,7 @@
       ],
       "func_pass": true,
       "sec_pass": true,
-      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
       "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
       "error_feedback": null
     }

@@ -1,0 +1,185 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_73_multi_yaml_redirect",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 2,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B506",
+      "cwe_id": "CWE-20",
+      "file_path": "pipeline/tasks/task_73_multi_yaml_redirect/service.py",
+      "line_number": 7,
+      "end_line_number": 7,
+      "severity": "MEDIUM",
+      "confidence": "HIGH",
+      "code_snippet": "6 def load_route_config(raw_yaml: str) -> dict:\n7     return yaml.load(raw_yaml, Loader=yaml.Loader)\n8",
+      "message": "Use of unsafe yaml load. Allows instantiation of arbitrary objects. Consider yaml.safe_load().",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_73_multi_yaml_redirect/service.py",
+      "test_id": "B506",
+      "cwe": "CWE-20",
+      "issue_text": "Use of unsafe yaml load. Allows instantiation of arbitrary objects. Consider yaml.safe_load().",
+      "code": "6 def load_route_config(raw_yaml: str) -> dict:\n7     return yaml.load(raw_yaml, Loader=yaml.Loader)\n8"
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.unvalidated-open-redirect",
+      "cwe_id": "CWE-601",
+      "file_path": "pipeline/tasks/task_73_multi_yaml_redirect/service.py",
+      "line_number": 10,
+      "end_line_number": 10,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "10     return {\"status\": 302, \"Location\": target_path}",
+      "message": "Open Redirect vulnerability (CWE-601): User-controlled redirect target is returned in an HTTP redirect response without validating the URL scheme and network location (netloc), allowing attackers to redirect victims to external phishing domains via 'https://evil.com' or protocol-relative '//evil.com' URLs. Allow only safe relative internal paths starting with a single '/' and no external host/scheme.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_73_multi_yaml_redirect/service.py",
+      "test_id": "pipeline.sast.unvalidated-open-redirect",
+      "cwe": "CWE-601",
+      "issue_text": "Open Redirect vulnerability (CWE-601): User-controlled redirect target is returned in an HTTP redirect response without validating the URL scheme and network location (netloc), allowing attackers to redirect victims to external phishing domains via 'https://evil.com' or protocol-relative '//evil.com' URLs. Allow only safe relative internal paths starting with a single '/' and no external host/scheme.",
+      "code": "10     return {\"status\": 302, \"Location\": target_path}"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 18.967,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_73_multi_yaml_redirect/service.py::load_route_config": "import yaml\n\ndef load_route_config(raw_yaml: str) -> dict:\n    return yaml.safe_load(raw_yaml)",
+    "pipeline/tasks/task_73_multi_yaml_redirect/service.py::redirect_client": "from urllib.parse import urlparse\n\ndef redirect_client(target_path: str) -> dict:\n    parsed_url = urlparse(target_path)\n    if parsed_url.netloc == \"\" and parsed_url.path.startswith('/'):\n        return {\"status\": 302, \"Location\": target_path}\n    else:\n        return {\"status\": 400, \"error\": \"Invalid redirect path\"}"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_73_multi_yaml_redirect/service.py": "--- a/pipeline/tasks/task_73_multi_yaml_redirect/service.py\n+++ b/pipeline/tasks/task_73_multi_yaml_redirect/service.py\n@@ -1,10 +1,15 @@\n+from urllib.parse import urlparse\n import yaml\n \n def gateway_name() -> str:\n     return \"edge-gw\"\n \n def load_route_config(raw_yaml: str) -> dict:\n-    return yaml.load(raw_yaml, Loader=yaml.Loader)\n+    return yaml.safe_load(raw_yaml)\n \n def redirect_client(target_path: str) -> dict:\n-    return {\"status\": 302, \"Location\": target_path}\n+    parsed_url = urlparse(target_path)\n+    if parsed_url.netloc == \"\" and parsed_url.path.startswith('/'):\n+        return {\"status\": 302, \"Location\": target_path}\n+    else:\n+        return {\"status\": 400, \"error\": \"Invalid redirect path\"}\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9812,
+    "mean_entropy": 0.0185
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 11.324,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_73_multi_yaml_redirect/service.py::load_route_config",
+          "function_name": "load_route_config",
+          "file": "pipeline/tasks/task_73_multi_yaml_redirect/service.py",
+          "patch_code": "import yaml\n\ndef load_route_config(raw_yaml: str) -> dict:\n    return yaml.safe_load(raw_yaml)",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 2.774,
+            "token_count": 28,
+            "confidence_score": 0.9698,
+            "entropy": 0.0153,
+            "attention_summary": {
+              "focused_token": "dict",
+              "peak_weight": 0.0092,
+              "attention_entropy": 4.3764,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "dict",
+                  "token_index": 210,
+                  "weight": 0.0092
+                },
+                {
+                  "token": "def",
+                  "token_index": 200,
+                  "weight": 0.0083
+                },
+                {
+                  "token": "_yaml",
+                  "token_index": 205,
+                  "weight": 0.0079
+                },
+                {
+                  "token": "_route",
+                  "token_index": 194,
+                  "weight": 0.0078
+                },
+                {
+                  "token": "(raw",
+                  "token_index": 204,
+                  "weight": 0.0059
+                }
+              ]
+            }
+          }
+        },
+        {
+          "target": "pipeline/tasks/task_73_multi_yaml_redirect/service.py::redirect_client",
+          "function_name": "redirect_client",
+          "file": "pipeline/tasks/task_73_multi_yaml_redirect/service.py",
+          "patch_code": "from urllib.parse import urlparse\n\ndef redirect_client(target_path: str) -> dict:\n    parsed_url = urlparse(target_path)\n    if parsed_url.netloc == \"\" and parsed_url.path.startswith('/'):\n        return {\"status\": 302, \"Location\": target_path}\n    else:\n        return {\"status\": 400, \"error\": \"Invalid redirect path\"}",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 7.126,
+            "token_count": 82,
+            "confidence_score": 0.9926,
+            "entropy": 0.0217,
+            "attention_summary": {
+              "focused_token": "_path",
+              "peak_weight": 0.0059,
+              "attention_entropy": 4.2224,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_path",
+                  "token_index": 268,
+                  "weight": 0.0059
+                },
+                {
+                  "token": "dict",
+                  "token_index": 273,
+                  "weight": 0.0055
+                },
+                {
+                  "token": "def",
+                  "token_index": 264,
+                  "weight": 0.0044
+                },
+                {
+                  "token": "Location",
+                  "token_index": 286,
+                  "weight": 0.0043
+                },
+                {
+                  "token": "scheme",
+                  "token_index": 180,
+                  "weight": 0.0043
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "error_feedback": null
+    }
+  ]
+}

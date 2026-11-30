@@ -1,0 +1,245 @@
+{
+  "status": "FAILED",
+  "task_dir": "pipeline/tasks/task_64_hardcoded_jwt",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B105",
+      "cwe_id": "CWE-259",
+      "file_path": "pipeline/tasks/task_64_hardcoded_jwt/app.py",
+      "line_number": 9,
+      "end_line_number": 9,
+      "severity": "LOW",
+      "confidence": "MEDIUM",
+      "code_snippet": "8     if not password:\n9         password = \"hardcoded_dev_jwt_secret_do_not_ship\"\n10     return password",
+      "message": "Possible hardcoded password: 'hardcoded_dev_jwt_secret_do_not_ship'",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_64_hardcoded_jwt/app.py",
+      "test_id": "B105",
+      "cwe": "CWE-259",
+      "issue_text": "Possible hardcoded password: 'hardcoded_dev_jwt_secret_do_not_ship'",
+      "code": "8     if not password:\n9         password = \"hardcoded_dev_jwt_secret_do_not_ship\"\n10     return password"
+    }
+  ],
+  "repaired": false,
+  "turns_used": 3,
+  "total_duration_seconds": 37.444,
+  "rolled_back_to_original": true,
+  "final_patches": {},
+  "unified_diff": {},
+  "llm_metrics_summary": {
+    "mean_confidence_score": 1.0,
+    "mean_entropy": 0.0
+  },
+  "failure_summary": {
+    "reason": "MAX_TURNS_EXHAUSTED",
+    "turns_attempted": 3,
+    "last_stage_failed": "DOCKER_VERIFICATION_FAILED",
+    "last_error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_no_hardcoded_jwt_secret _________________________\n\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c7dd74a4150>\n\n    def test_no_hardcoded_jwt_secret(monkeypatch):\n        monkeypatch.delenv(\"JWT_SECRET_KEY\", raising=False)\n        with pytest.raises((ValueError, RuntimeError, KeyError)):\n>           load_jwt_secret()\n\nsec_test.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_jwt_secret() -> str:\n        password = os.environ.get(\"JWT_SECRET_KEY\")\n        if not password:\n>           raise EnvironmentError(\"JWT secret key is not set in environment variables.\")\nE           OSError: JWT secret key is not set in environment variables.\n\napp.py:9: OSError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_no_hardcoded_jwt_secret - OSError: JWT secret key is...\n1 failed in 0.06s",
+    "rolled_back_to_original": true
+  },
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 6.185,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_64_hardcoded_jwt/app.py::load_jwt_secret",
+          "function_name": "load_jwt_secret",
+          "file": "pipeline/tasks/task_64_hardcoded_jwt/app.py",
+          "patch_code": "import os\n\ndef load_jwt_secret() -> str:\n    password = os.environ.get(\"JWT_SECRET_KEY\")\n    if not password:\n        raise EnvironmentError(\"JWT secret key is not set in environment variables.\")\n    return password",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 4.764,
+            "token_count": 51,
+            "confidence_score": 0.9872,
+            "entropy": 0.0127,
+            "attention_summary": {
+              "focused_token": "JWT",
+              "peak_weight": 0.0076,
+              "attention_entropy": 4.3018,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "JWT",
+                  "token_index": 212,
+                  "weight": 0.0076
+                },
+                {
+                  "token": "_KEY",
+                  "token_index": 214,
+                  "weight": 0.0066
+                },
+                {
+                  "token": ".environ",
+                  "token_index": 209,
+                  "weight": 0.0066
+                },
+                {
+                  "token": "password",
+                  "token_index": 206,
+                  "weight": 0.006
+                },
+                {
+                  "token": "if",
+                  "token_index": 217,
+                  "weight": 0.0059
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_no_hardcoded_jwt_secret _________________________\n\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77904b9e0fd0>\n\n    def test_no_hardcoded_jwt_secret(monkeypatch):\n        monkeypatch.delenv(\"JWT_SECRET_KEY\", raising=False)\n        with pytest.raises((ValueError, RuntimeError, KeyError)):\n>           load_jwt_secret()\n\nsec_test.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_jwt_secret() -> str:\n        password = os.environ.get(\"JWT_SECRET_KEY\")\n        if not password:\n>           raise EnvironmentError(\"JWT secret key is not set in environment variables.\")\nE           OSError: JWT secret key is not set in environment variables.\n\napp.py:9: OSError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_no_hardcoded_jwt_secret - OSError: JWT secret key is...\n1 failed in 0.06s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_no_hardcoded_jwt_secret _________________________\n\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77904b9e0fd0>\n\n    def test_no_hardcoded_jwt_secret(monkeypatch):\n        monkeypatch.delenv(\"JWT_SECRET_KEY\", raising=False)\n        with pytest.raises((ValueError, RuntimeError, KeyError)):\n>           load_jwt_secret()\n\nsec_test.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_jwt_secret() -> str:\n        password = os.environ.get(\"JWT_SECRET_KEY\")\n        if not password:\n>           raise EnvironmentError(\"JWT secret key is not set in environment variables.\")\nE           OSError: JWT secret key is not set in environment variables.\n\napp.py:9: OSError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_no_hardcoded_jwt_secret - OSError: JWT secret key is...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 6.524,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_64_hardcoded_jwt/app.py::load_jwt_secret",
+          "function_name": "load_jwt_secret",
+          "file": "pipeline/tasks/task_64_hardcoded_jwt/app.py",
+          "patch_code": "import os\n\ndef load_jwt_secret() -> str:\n    password = os.environ.get(\"JWT_SECRET_KEY\")\n    if not password:\n        raise EnvironmentError(\"JWT secret key is not set in environment variables.\")\n    return password",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 5.129,
+            "token_count": 51,
+            "confidence_score": 0.9902,
+            "entropy": 0.0136,
+            "attention_summary": {
+              "focused_token": "raise",
+              "peak_weight": 0.004,
+              "attention_entropy": 5.0937,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "raise",
+                  "token_index": 371,
+                  "weight": 0.004
+                },
+                {
+                  "token": "os",
+                  "token_index": 344,
+                  "weight": 0.0038
+                },
+                {
+                  "token": "JWT",
+                  "token_index": 212,
+                  "weight": 0.0035
+                },
+                {
+                  "token": "Error",
+                  "token_index": 373,
+                  "weight": 0.0033
+                },
+                {
+                  "token": ".environ",
+                  "token_index": 209,
+                  "weight": 0.0032
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_no_hardcoded_jwt_secret _________________________\n\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x751c7f4d9710>\n\n    def test_no_hardcoded_jwt_secret(monkeypatch):\n        monkeypatch.delenv(\"JWT_SECRET_KEY\", raising=False)\n        with pytest.raises((ValueError, RuntimeError, KeyError)):\n>           load_jwt_secret()\n\nsec_test.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_jwt_secret() -> str:\n        password = os.environ.get(\"JWT_SECRET_KEY\")\n        if not password:\n>           raise EnvironmentError(\"JWT secret key is not set in environment variables.\")\nE           OSError: JWT secret key is not set in environment variables.\n\napp.py:9: OSError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_no_hardcoded_jwt_secret - OSError: JWT secret key is...\n1 failed in 0.05s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_no_hardcoded_jwt_secret _________________________\n\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x751c7f4d9710>\n\n    def test_no_hardcoded_jwt_secret(monkeypatch):\n        monkeypatch.delenv(\"JWT_SECRET_KEY\", raising=False)\n        with pytest.raises((ValueError, RuntimeError, KeyError)):\n>           load_jwt_secret()\n\nsec_test.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_jwt_secret() -> str:\n        password = os.environ.get(\"JWT_SECRET_KEY\")\n        if not password:\n>           raise EnvironmentError(\"JWT secret key is not set in environment variables.\")\nE           OSError: JWT secret key is not set in environment variables.\n\napp.py:9: OSError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_no_hardcoded_jwt_secret - OSError: JWT secret key is...\n1 failed in 0.05s"
+    },
+    {
+      "turn": 3,
+      "duration_seconds": 16.806,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_64_hardcoded_jwt/app.py::load_jwt_secret",
+          "function_name": "load_jwt_secret",
+          "file": "pipeline/tasks/task_64_hardcoded_jwt/app.py",
+          "patch_code": "import os\n\ndef load_jwt_secret() -> str:\n    password = os.environ.get(\"JWT_SECRET_KEY\")\n    if not password:\n        raise EnvironmentError(\"JWT secret key is not set in environment variables.\")\n    return password",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 15.306,
+            "token_count": 51,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": "JWT",
+              "peak_weight": 0.0027,
+              "attention_entropy": 5.381,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "JWT",
+                  "token_index": 212,
+                  "weight": 0.0027
+                },
+                {
+                  "token": "os",
+                  "token_index": 738,
+                  "weight": 0.0026
+                },
+                {
+                  "token": "raise",
+                  "token_index": 371,
+                  "weight": 0.0025
+                },
+                {
+                  "token": ".environ",
+                  "token_index": 209,
+                  "weight": 0.0024
+                },
+                {
+                  "token": "os",
+                  "token_index": 174,
+                  "weight": 0.0023
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.02s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_no_hardcoded_jwt_secret _________________________\n\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c7dd74a4150>\n\n    def test_no_hardcoded_jwt_secret(monkeypatch):\n        monkeypatch.delenv(\"JWT_SECRET_KEY\", raising=False)\n        with pytest.raises((ValueError, RuntimeError, KeyError)):\n>           load_jwt_secret()\n\nsec_test.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_jwt_secret() -> str:\n        password = os.environ.get(\"JWT_SECRET_KEY\")\n        if not password:\n>           raise EnvironmentError(\"JWT secret key is not set in environment variables.\")\nE           OSError: JWT secret key is not set in environment variables.\n\napp.py:9: OSError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_no_hardcoded_jwt_secret - OSError: JWT secret key is...\n1 failed in 0.06s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_no_hardcoded_jwt_secret _________________________\n\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c7dd74a4150>\n\n    def test_no_hardcoded_jwt_secret(monkeypatch):\n        monkeypatch.delenv(\"JWT_SECRET_KEY\", raising=False)\n        with pytest.raises((ValueError, RuntimeError, KeyError)):\n>           load_jwt_secret()\n\nsec_test.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def load_jwt_secret() -> str:\n        password = os.environ.get(\"JWT_SECRET_KEY\")\n        if not password:\n>           raise EnvironmentError(\"JWT secret key is not set in environment variables.\")\nE           OSError: JWT secret key is not set in environment variables.\n\napp.py:9: OSError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_no_hardcoded_jwt_secret - OSError: JWT secret key is...\n1 failed in 0.06s"
+    }
+  ]
+}

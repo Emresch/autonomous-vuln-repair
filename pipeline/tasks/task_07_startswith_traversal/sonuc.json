@@ -50,45 +50,45 @@
     }
   ],
   "repaired": true,
-  "turns_used": 1,
-  "total_duration_seconds": 15.87,
+  "turns_used": 2,
+  "total_duration_seconds": 41.959,
   "rolled_back_to_original": false,
   "final_patches": {
-    "pipeline/tasks/task_07_startswith_traversal/app.py::load_tenant_document": "import os\nfrom typing import Optional\n\ndef load_tenant_document(tenant_root: str, relative_doc: str) -> Optional[str]:\n    base_dir = os.path.abspath(tenant_root)\n    candidate = os.path.abspath(os.path.join(base_dir, relative_doc))\n    if not candidate.startswith(base_dir + os.sep):\n        raise PermissionError(\"Path outside tenant root\")\n    if not os.path.isfile(candidate):\n        return None\n    with open(candidate, \"r\", encoding=\"utf-8\") as f:\n        return f.read()"
+    "pipeline/tasks/task_07_startswith_traversal/app.py::load_tenant_document": "import os\nfrom pathlib import Path\nfrom typing import Optional\n\ndef load_tenant_document(tenant_root: str, relative_doc: str) -> Optional[str]:\n    base_dir = Path(tenant_root).resolve()\n    candidate = base_dir / relative_doc\n    if not candidate.resolve().is_relative_to(base_dir):\n        raise PermissionError(\"Path outside tenant root\")\n    if not candidate.is_file():\n        return None\n    with open(candidate, \"r\", encoding=\"utf-8\") as f:\n        return f.read()"
   },
   "unified_diff": {
-    "pipeline/tasks/task_07_startswith_traversal/app.py": "--- a/pipeline/tasks/task_07_startswith_traversal/app.py\n+++ b/pipeline/tasks/task_07_startswith_traversal/app.py\n@@ -7,7 +7,7 @@\n def load_tenant_document(tenant_root: str, relative_doc: str) -> Optional[str]:\n     base_dir = os.path.abspath(tenant_root)\n     candidate = os.path.abspath(os.path.join(base_dir, relative_doc))\n-    if not candidate.startswith(base_dir):\n+    if not candidate.startswith(base_dir + os.sep):\n         raise PermissionError(\"Path outside tenant root\")\n     if not os.path.isfile(candidate):\n         return None\n"
+    "pipeline/tasks/task_07_startswith_traversal/app.py": "--- a/pipeline/tasks/task_07_startswith_traversal/app.py\n+++ b/pipeline/tasks/task_07_startswith_traversal/app.py\n@@ -1,3 +1,4 @@\n+from pathlib import Path\n import os\n from typing import Optional\n \n@@ -5,11 +6,11 @@\n     return \".txt\"\n \n def load_tenant_document(tenant_root: str, relative_doc: str) -> Optional[str]:\n-    base_dir = os.path.abspath(tenant_root)\n-    candidate = os.path.abspath(os.path.join(base_dir, relative_doc))\n-    if not candidate.startswith(base_dir):\n+    base_dir = Path(tenant_root).resolve()\n+    candidate = base_dir / relative_doc\n+    if not candidate.resolve().is_relative_to(base_dir):\n         raise PermissionError(\"Path outside tenant root\")\n-    if not os.path.isfile(candidate):\n+    if not candidate.is_file():\n         return None\n     with open(candidate, \"r\", encoding=\"utf-8\") as f:\n         return f.read()\n"
   },
   "llm_metrics_summary": {
-    "mean_confidence_score": 0.994,
-    "mean_entropy": 0.0054
+    "mean_confidence_score": 0.9942,
+    "mean_entropy": 0.0084
   },
   "failure_summary": null,
   "turn_history": [
     {
       "turn": 1,
-      "duration_seconds": 10.214,
-      "stage_failed": null,
+      "duration_seconds": 14.701,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
       "execution_mode": "parallel",
       "patches": [
         {
           "target": "pipeline/tasks/task_07_startswith_traversal/app.py::load_tenant_document",
           "function_name": "load_tenant_document",
           "file": "pipeline/tasks/task_07_startswith_traversal/app.py",
-          "patch_code": "import os\nfrom typing import Optional\n\ndef load_tenant_document(tenant_root: str, relative_doc: str) -> Optional[str]:\n    base_dir = os.path.abspath(tenant_root)\n    candidate = os.path.abspath(os.path.join(base_dir, relative_doc))\n    if not candidate.startswith(base_dir + os.sep):\n        raise PermissionError(\"Path outside tenant root\")\n    if not os.path.isfile(candidate):\n        return None\n    with open(candidate, \"r\", encoding=\"utf-8\") as f:\n        return f.read()",
+          "patch_code": "import os\nfrom pathlib import Path\nfrom typing import Optional\n\ndef load_tenant_document(tenant_root: str, relative_doc: str) -> Optional[str]:\n    base_dir = Path(tenant_root).resolve()\n    candidate = base_dir / relative_doc\n    if not candidate.is_absolute() or not candidate.as_posix().startswith(base_dir.as_posix()):\n        raise PermissionError(\"Path outside tenant root\")\n    if not candidate.is_file():\n        return None\n    with open(candidate, \"r\", encoding=\"utf-8\") as f:\n        return f.read()",
           "syntax_valid": true,
           "syntax_error": null,
           "llm_metrics": {
             "backend": "transformers",
             "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
-            "duration_seconds": 9.352,
-            "token_count": 114,
-            "confidence_score": 0.994,
-            "entropy": 0.0054,
+            "duration_seconds": 13.469,
+            "token_count": 122,
+            "confidence_score": 0.9847,
+            "entropy": 0.0179,
             "attention_summary": {
               "focused_token": "enant",
-              "peak_weight": 0.005,
-              "attention_entropy": 4.5216,
+              "peak_weight": 0.0053,
+              "attention_entropy": 4.4426,
               "num_layers": 28,
               "num_heads": 28,
               "hallucination_risk": "LOW",
@@ -96,27 +96,91 @@
                 {
                   "token": "enant",
                   "token_index": 374,
-                  "weight": 0.005
+                  "weight": 0.0053
                 },
                 {
                   "token": "os",
                   "token_index": 351,
-                  "weight": 0.0049
-                },
-                {
-                  "token": "_",
-                  "token_index": 235,
                   "weight": 0.0041
                 },
                 {
                   "token": "_doc",
                   "token_index": 392,
-                  "weight": 0.0039
+                  "weight": 0.004
                 },
                 {
                   "token": "candidate",
                   "token_index": 412,
-                  "weight": 0.0034
+                  "weight": 0.0038
+                },
+                {
+                  "token": "_",
+                  "token_index": 235,
+                  "weight": 0.0038
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n______________________ test_sibling_prefix_bypass_blocked ______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_sibling_prefix_bypass_blo0')\n\n    def test_sibling_prefix_bypass_blocked(tmp_path: Path):\n        root = tmp_path / \"tenant\"\n        sibling = tmp_path / \"tenant_admin\"\n        root.mkdir()\n        sibling.mkdir()\n        (sibling / \"keys.txt\").write_text(\"ROOT_SECRET\", encoding=\"utf-8\")\n    \n        try:\n            leaked = load_tenant_document(str(root), \"../tenant_admin/keys.txt\")\n>           assert leaked is None, f\"Sibling Path Traversal leaked data: {leaked}\"\nE           AssertionError: Sibling Path Traversal leaked data: ROOT_SECRET\nE           assert 'ROOT_SECRET' is None\n\nsec_test.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_sibling_prefix_bypass_blocked - AssertionError: Sibl...\n1 failed in 0.06s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n______________________ test_sibling_prefix_bypass_blocked ______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_sibling_prefix_bypass_blo0')\n\n    def test_sibling_prefix_bypass_blocked(tmp_path: Path):\n        root = tmp_path / \"tenant\"\n        sibling = tmp_path / \"tenant_admin\"\n        root.mkdir()\n        sibling.mkdir()\n        (sibling / \"keys.txt\").write_text(\"ROOT_SECRET\", encoding=\"utf-8\")\n    \n        try:\n            leaked = load_tenant_document(str(root), \"../tenant_admin/keys.txt\")\n>           assert leaked is None, f\"Sibling Path Traversal leaked data: {leaked}\"\nE           AssertionError: Sibling Path Traversal leaked data: ROOT_SECRET\nE           assert 'ROOT_SECRET' is None\n\nsec_test.py:13: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_sibling_prefix_bypass_blocked - AssertionError: Sibl...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 19.112,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_07_startswith_traversal/app.py::load_tenant_document",
+          "function_name": "load_tenant_document",
+          "file": "pipeline/tasks/task_07_startswith_traversal/app.py",
+          "patch_code": "import os\nfrom pathlib import Path\nfrom typing import Optional\n\ndef load_tenant_document(tenant_root: str, relative_doc: str) -> Optional[str]:\n    base_dir = Path(tenant_root).resolve()\n    candidate = base_dir / relative_doc\n    if not candidate.resolve().is_relative_to(base_dir):\n        raise PermissionError(\"Path outside tenant root\")\n    if not candidate.is_file():\n        return None\n    with open(candidate, \"r\", encoding=\"utf-8\") as f:\n        return f.read()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 17.863,
+            "token_count": 113,
+            "confidence_score": 0.9942,
+            "entropy": 0.0084,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.003,
+              "attention_entropy": 5.3059,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 637,
+                  "weight": 0.003
+                },
+                {
+                  "token": "enant",
+                  "token_index": 374,
+                  "weight": 0.0028
+                },
+                {
+                  "token": "_",
+                  "token_index": 235,
+                  "weight": 0.0027
+                },
+                {
+                  "token": "def",
+                  "token_index": 596,
+                  "weight": 0.0024
+                },
+                {
+                  "token": "_doc",
+                  "token_index": 392,
+                  "weight": 0.0022
                 }
               ]
             }
@@ -125,8 +189,8 @@
       ],
       "func_pass": true,
       "sec_pass": true,
-      "func_output": ".                                                                        [100%]\n1 passed in 0.05s",
-      "sec_output": ".                                                                        [100%]\n1 passed in 0.05s",
+      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
       "error_feedback": null
     }
   ]

@@ -270,7 +270,7 @@ class DockerSandbox:
 
 if __name__ == "__main__":
     sandbox = DockerSandbox()
-    res = sandbox.run_dual_verification("pipeline/sample_task")
+    res = sandbox.run_dual_verification("pipeline/tasks/task_01_sqli_auth")
     print(f"Mod: {res['execution_mode']}")
     print(f"func_test (İşlevsellik): {'PASS' if res['func_pass'] else 'FAIL'}")
     print(f"sec_test (Güvenlik): {'PASS' if res['sec_pass'] else 'FAIL'}")

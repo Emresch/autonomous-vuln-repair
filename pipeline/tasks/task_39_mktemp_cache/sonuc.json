@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_39_mktemp_cache",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B306",
+      "cwe_id": "CWE-377",
+      "file_path": "pipeline/tasks/task_39_mktemp_cache/app.py",
+      "line_number": 7,
+      "end_line_number": 7,
+      "severity": "MEDIUM",
+      "confidence": "HIGH",
+      "code_snippet": "6 def write_temp_cache(cache_dir: str, data: str) -> str:\n7     path = tempfile.mktemp(prefix=\"avr_cache_\", suffix=\".tmp\", dir=cache_dir)\n8     with open(path, \"w\", encoding=\"utf-8\") as fh:",
+      "message": "Use of insecure and deprecated function (mktemp).",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_39_mktemp_cache/app.py",
+      "test_id": "B306",
+      "cwe": "CWE-377",
+      "issue_text": "Use of insecure and deprecated function (mktemp).",
+      "code": "6 def write_temp_cache(cache_dir: str, data: str) -> str:\n7     path = tempfile.mktemp(prefix=\"avr_cache_\", suffix=\".tmp\", dir=cache_dir)\n8     with open(path, \"w\", encoding=\"utf-8\") as fh:"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 14.464,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_39_mktemp_cache/app.py::write_temp_cache": "import tempfile\n\ndef write_temp_cache(cache_dir: str, data: str) -> str:\n    with tempfile.NamedTemporaryFile(mode=\"w\", encoding=\"utf-8\", delete=False, prefix=\"avr_cache_\", suffix=\".tmp\", dir=cache_dir) as fh:\n        path = fh.name\n        fh.write(data)\n    return path"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_39_mktemp_cache/app.py": "--- a/pipeline/tasks/task_39_mktemp_cache/app.py\n+++ b/pipeline/tasks/task_39_mktemp_cache/app.py\n@@ -4,7 +4,7 @@\n     return \"avr_cache_\"\n \n def write_temp_cache(cache_dir: str, data: str) -> str:\n-    path = tempfile.mktemp(prefix=\"avr_cache_\", suffix=\".tmp\", dir=cache_dir)\n-    with open(path, \"w\", encoding=\"utf-8\") as fh:\n+    with tempfile.NamedTemporaryFile(mode=\"w\", encoding=\"utf-8\", delete=False, prefix=\"avr_cache_\", suffix=\".tmp\", dir=cache_dir) as fh:\n+        path = fh.name\n         fh.write(data)\n     return path\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9785,
+    "mean_entropy": 0.0321
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 7.396,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_39_mktemp_cache/app.py::write_temp_cache",
+          "function_name": "write_temp_cache",
+          "file": "pipeline/tasks/task_39_mktemp_cache/app.py",
+          "patch_code": "import tempfile\n\ndef write_temp_cache(cache_dir: str, data: str) -> str:\n    with tempfile.NamedTemporaryFile(mode=\"w\", encoding=\"utf-8\", delete=False, prefix=\"avr_cache_\", suffix=\".tmp\", dir=cache_dir) as fh:\n        path = fh.name\n        fh.write(data)\n    return path",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 6.35,
+            "token_count": 75,
+            "confidence_score": 0.9785,
+            "entropy": 0.0321,
+            "attention_summary": {
+              "focused_token": "avr",
+              "peak_weight": 0.006,
+              "attention_entropy": 4.177,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "avr",
+                  "token_index": 217,
+                  "weight": 0.006
+                },
+                {
+                  "token": "_\",",
+                  "token_index": 219,
+                  "weight": 0.0052
+                },
+                {
+                  "token": "(prefix",
+                  "token_index": 215,
+                  "weight": 0.0044
+                },
+                {
+                  "token": "def",
+                  "token_index": 193,
+                  "weight": 0.0039
+                },
+                {
+                  "token": "_dir",
+                  "token_index": 198,
+                  "weight": 0.0038
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}

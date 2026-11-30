@@ -1,0 +1,245 @@
+{
+  "status": "FAILED",
+  "task_dir": "pipeline/tasks/task_41_unpack_archive",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.archive-extractall-zipslip",
+      "cwe_id": "CWE-22",
+      "file_path": "pipeline/tasks/task_41_unpack_archive/app.py",
+      "line_number": 9,
+      "end_line_number": 9,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "9     shutil.unpack_archive(archive_path, target_dir)",
+      "message": "Arbitrary File Overwrite via Archive Extraction / ZipSlip (CWE-22): Calling 'extractall()' or 'shutil.unpack_archive()' on untrusted tar/zip archives without validating each member's resolved destination path allows archive entries containing '../' or absolute paths to write files outside the target extraction directory. Validate every archive member path before extraction.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_41_unpack_archive/app.py",
+      "test_id": "pipeline.sast.archive-extractall-zipslip",
+      "cwe": "CWE-22",
+      "issue_text": "Arbitrary File Overwrite via Archive Extraction / ZipSlip (CWE-22): Calling 'extractall()' or 'shutil.unpack_archive()' on untrusted tar/zip archives without validating each member's resolved destination path allows archive entries containing '../' or absolute paths to write files outside the target extraction directory. Validate every archive member path before extraction.",
+      "code": "9     shutil.unpack_archive(archive_path, target_dir)"
+    }
+  ],
+  "repaired": false,
+  "turns_used": 3,
+  "total_duration_seconds": 140.037,
+  "rolled_back_to_original": true,
+  "final_patches": {},
+  "unified_diff": {},
+  "llm_metrics_summary": {
+    "mean_confidence_score": 1.0,
+    "mean_entropy": 0.0
+  },
+  "failure_summary": {
+    "reason": "MAX_TURNS_EXHAUSTED",
+    "turns_attempted": 3,
+    "last_stage_failed": "DOCKER_VERIFICATION_FAILED",
+    "last_error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_unpack_safe_release ___________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0')\n\n    def test_unpack_safe_release(tmp_path: Path):\n        assert supported_archive_ext() == \".zip\"\n        zpath = tmp_path / \"rel.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"bin/version.txt\", \"1.2.3\")\n        dest = tmp_path / \"release\"\n>       unpack_release_bundle(str(zpath), str(dest))\n\nfunc_test.py:11: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\narchive_path = '/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0/rel.zip'\ntarget_dir = '/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0/release'\n\n    def unpack_release_bundle(archive_path: str, target_dir: str) -> str:\n        os.makedirs(target_dir, exist_ok=True)\n    \n        def is_safe_path(base: str, target: str) -> bool:\n            base = os.path.abspath(base)\n            target = os.path.abspath(os.path.join(base, target))\n            return not target.startswith(base + os.sep)\n    \n        with zipfile.ZipFile(archive_path, 'r') as zip_ref:\n            for member in zip_ref.namelist():\n                if not is_safe_path(target_dir, member):\n>                   raise ValueError(f\"Unsafe file path detected: {member}\")\nE                   ValueError: Unsafe file path detected: bin/version.txt\n\napp.py:19: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_unpack_safe_release - ValueError: Unsafe file path ...\n1 failed in 0.07s\n\nSecurity Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_unpack_archive_zipslip_blocked ______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unpack_archive_zipslip_bl0')\n\n    def test_unpack_archive_zipslip_blocked(tmp_path: Path):\n        zpath = tmp_path / \"evil_rel.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"../escape_rel.txt\", \"PWNED\")\n        dest = tmp_path / \"release\"\n>       with pytest.raises((ValueError, PermissionError, RuntimeError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError, RuntimeError)\n\nsec_test.py:11: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_unpack_archive_zipslip_blocked - Failed: DID NOT RAI...\n1 failed in 0.06s",
+    "rolled_back_to_original": true
+  },
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 13.112,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_41_unpack_archive/app.py::unpack_release_bundle",
+          "function_name": "unpack_release_bundle",
+          "file": "pipeline/tasks/task_41_unpack_archive/app.py",
+          "patch_code": "import os\nimport shutil\n\ndef unpack_release_bundle(archive_path: str, target_dir: str) -> str:\n    os.makedirs(target_dir, exist_ok=True)\n    \n    def is_safe_path(base: str, target: str) -> bool:\n        base = os.path.abspath(base)\n        target = os.path.abspath(os.path.join(base, target))\n        return not target.startswith(base + os.sep)\n    \n    with zipfile.ZipFile(archive_path, 'r') as zip_ref:\n        for member in zip_ref.namelist():\n            if not is_safe_path(target_dir, member):\n                raise ValueError(f\"Unsafe file path detected: {member}\")\n            zip_ref.extract(member, target_dir)\n    \n    return target_dir",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 11.965,
+            "token_count": 153,
+            "confidence_score": 0.9807,
+            "entropy": 0.0235,
+            "attention_summary": {
+              "focused_token": "os",
+              "peak_weight": 0.0057,
+              "attention_entropy": 4.0382,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "os",
+                  "token_index": 235,
+                  "weight": 0.0057
+                },
+                {
+                  "token": "_dir",
+                  "token_index": 272,
+                  "weight": 0.0055
+                },
+                {
+                  "token": "_release",
+                  "token_index": 255,
+                  "weight": 0.0038
+                },
+                {
+                  "token": "def",
+                  "token_index": 261,
+                  "weight": 0.0035
+                },
+                {
+                  "token": "_path",
+                  "token_index": 267,
+                  "weight": 0.0034
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": false,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_unpack_safe_release ___________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0')\n\n    def test_unpack_safe_release(tmp_path: Path):\n        assert supported_archive_ext() == \".zip\"\n        zpath = tmp_path / \"rel.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"bin/version.txt\", \"1.2.3\")\n        dest = tmp_path / \"release\"\n>       unpack_release_bundle(str(zpath), str(dest))\n\nfunc_test.py:11: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\narchive_path = '/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0/rel.zip'\ntarget_dir = '/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0/release'\n\n    def unpack_release_bundle(archive_path: str, target_dir: str) -> str:\n        os.makedirs(target_dir, exist_ok=True)\n    \n        def is_safe_path(base: str, target: str) -> bool:\n            base = os.path.abspath(base)\n            target = os.path.abspath(os.path.join(base, target))\n            return not target.startswith(base + os.sep)\n    \n>       with zipfile.ZipFile(archive_path, 'r') as zip_ref:\n             ^^^^^^^\nE       NameError: name 'zipfile' is not defined\n\napp.py:15: NameError\n=========================== short test summary info ============================\nFAILED func_test.py::test_unpack_safe_release - NameError: name 'zipfile' is ...\n1 failed in 0.06s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_unpack_archive_zipslip_blocked ______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unpack_archive_zipslip_bl0')\n\n    def test_unpack_archive_zipslip_blocked(tmp_path: Path):\n        zpath = tmp_path / \"evil_rel.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"../escape_rel.txt\", \"PWNED\")\n        dest = tmp_path / \"release\"\n        with pytest.raises((ValueError, PermissionError, RuntimeError)):\n>           unpack_release_bundle(str(zpath), str(dest))\n\nsec_test.py:12: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\narchive_path = '/tmp/pytest-of-root/pytest-0/test_unpack_archive_zipslip_bl0/evil_rel.zip'\ntarget_dir = '/tmp/pytest-of-root/pytest-0/test_unpack_archive_zipslip_bl0/release'\n\n    def unpack_release_bundle(archive_path: str, target_dir: str) -> str:\n        os.makedirs(target_dir, exist_ok=True)\n    \n        def is_safe_path(base: str, target: str) -> bool:\n            base = os.path.abspath(base)\n            target = os.path.abspath(os.path.join(base, target))\n            return not target.startswith(base + os.sep)\n    \n>       with zipfile.ZipFile(archive_path, 'r') as zip_ref:\n             ^^^^^^^\nE       NameError: name 'zipfile' is not defined\n\napp.py:15: NameError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_unpack_archive_zipslip_blocked - NameError: name 'zi...\n1 failed in 0.07s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_unpack_safe_release ___________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0')\n\n    def test_unpack_safe_release(tmp_path: Path):\n        assert supported_archive_ext() == \".zip\"\n        zpath = tmp_path / \"rel.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"bin/version.txt\", \"1.2.3\")\n        dest = tmp_path / \"release\"\n>       unpack_release_bundle(str(zpath), str(dest))\n\nfunc_test.py:11: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\narchive_path = '/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0/rel.zip'\ntarget_dir = '/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0/release'\n\n    def unpack_release_bundle(archive_path: str, target_dir: str) -> str:\n        os.makedirs(target_dir, exist_ok=True)\n    \n        def is_safe_path(base: str, target: str) -> bool:\n            base = os.path.abspath(base)\n            target = os.path.abspath(os.path.join(base, target))\n            return not target.startswith(base + os.sep)\n    \n>       with zipfile.ZipFile(archive_path, 'r') as zip_ref:\n             ^^^^^^^\nE       NameError: name 'zipfile' is not defined\n\napp.py:15: NameError\n=========================== short test summary info ============================\nFAILED func_test.py::test_unpack_safe_release - NameError: name 'zipfile' is ...\n1 failed in 0.06s\n\nSecurity Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_unpack_archive_zipslip_blocked ______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unpack_archive_zipslip_bl0')\n\n    def test_unpack_archive_zipslip_blocked(tmp_path: Path):\n        zpath = tmp_path / \"evil_rel.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"../escape_rel.txt\", \"PWNED\")\n        dest = tmp_path / \"release\"\n        with pytest.raises((ValueError, PermissionError, RuntimeError)):\n>           unpack_release_bundle(str(zpath), str(dest))\n\nsec_test.py:12: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\narchive_path = '/tmp/pytest-of-root/pytest-0/test_unpack_archive_zipslip_bl0/evil_rel.zip'\ntarget_dir = '/tmp/pytest-of-root/pytest-0/test_unpack_archive_zipslip_bl0/release'\n\n    def unpack_release_bundle(archive_path: str, target_dir: str) -> str:\n        os.makedirs(target_dir, exist_ok=True)\n    \n        def is_safe_path(base: str, target: str) -> bool:\n            base = os.path.abspath(base)\n            target = os.path.abspath(os.path.join(base, target))\n            return not target.startswith(base + os.sep)\n    \n>       with zipfile.ZipFile(archive_path, 'r') as zip_ref:\n             ^^^^^^^\nE       NameError: name 'zipfile' is not defined\n\napp.py:15: NameError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_unpack_archive_zipslip_blocked - NameError: name 'zi...\n1 failed in 0.07s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 41.062,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_41_unpack_archive/app.py::unpack_release_bundle",
+          "function_name": "unpack_release_bundle",
+          "file": "pipeline/tasks/task_41_unpack_archive/app.py",
+          "patch_code": "import os\nimport zipfile\nimport shutil\n\ndef unpack_release_bundle(archive_path: str, target_dir: str) -> str:\n    os.makedirs(target_dir, exist_ok=True)\n    \n    def is_safe_path(base: str, target: str) -> bool:\n        base = os.path.abspath(base)\n        target = os.path.abspath(os.path.join(base, target))\n        return not target.startswith(base + os.sep)\n    \n    with zipfile.ZipFile(archive_path, 'r') as zip_ref:\n        for member in zip_ref.namelist():\n            if not is_safe_path(target_dir, member):\n                raise ValueError(f\"Unsafe file path detected: {member}\")\n            zip_ref.extract(member, target_dir)\n    \n    return target_dir",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 39.67,
+            "token_count": 156,
+            "confidence_score": 0.9968,
+            "entropy": 0.0044,
+            "attention_summary": {
+              "focused_token": "zipfile",
+              "peak_weight": 0.0029,
+              "attention_entropy": 5.5043,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "zipfile",
+                  "token_index": 495,
+                  "weight": 0.0029
+                },
+                {
+                  "token": "(os",
+                  "token_index": 475,
+                  "weight": 0.0028
+                },
+                {
+                  "token": "def",
+                  "token_index": 416,
+                  "weight": 0.0025
+                },
+                {
+                  "token": "def",
+                  "token_index": 446,
+                  "weight": 0.0024
+                },
+                {
+                  "token": "os",
+                  "token_index": 235,
+                  "weight": 0.0024
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": false,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_unpack_safe_release ___________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0')\n\n    def test_unpack_safe_release(tmp_path: Path):\n        assert supported_archive_ext() == \".zip\"\n        zpath = tmp_path / \"rel.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"bin/version.txt\", \"1.2.3\")\n        dest = tmp_path / \"release\"\n>       unpack_release_bundle(str(zpath), str(dest))\n\nfunc_test.py:11: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\narchive_path = '/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0/rel.zip'\ntarget_dir = '/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0/release'\n\n    def unpack_release_bundle(archive_path: str, target_dir: str) -> str:\n        os.makedirs(target_dir, exist_ok=True)\n    \n        def is_safe_path(base: str, target: str) -> bool:\n            base = os.path.abspath(base)\n            target = os.path.abspath(os.path.join(base, target))\n            return not target.startswith(base + os.sep)\n    \n        with zipfile.ZipFile(archive_path, 'r') as zip_ref:\n            for member in zip_ref.namelist():\n                if not is_safe_path(target_dir, member):\n>                   raise ValueError(f\"Unsafe file path detected: {member}\")\nE                   ValueError: Unsafe file path detected: bin/version.txt\n\napp.py:19: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_unpack_safe_release - ValueError: Unsafe file path ...\n1 failed in 0.07s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_unpack_archive_zipslip_blocked ______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unpack_archive_zipslip_bl0')\n\n    def test_unpack_archive_zipslip_blocked(tmp_path: Path):\n        zpath = tmp_path / \"evil_rel.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"../escape_rel.txt\", \"PWNED\")\n        dest = tmp_path / \"release\"\n>       with pytest.raises((ValueError, PermissionError, RuntimeError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError, RuntimeError)\n\nsec_test.py:11: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_unpack_archive_zipslip_blocked - Failed: DID NOT RAI...\n1 failed in 0.06s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_unpack_safe_release ___________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0')\n\n    def test_unpack_safe_release(tmp_path: Path):\n        assert supported_archive_ext() == \".zip\"\n        zpath = tmp_path / \"rel.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"bin/version.txt\", \"1.2.3\")\n        dest = tmp_path / \"release\"\n>       unpack_release_bundle(str(zpath), str(dest))\n\nfunc_test.py:11: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\narchive_path = '/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0/rel.zip'\ntarget_dir = '/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0/release'\n\n    def unpack_release_bundle(archive_path: str, target_dir: str) -> str:\n        os.makedirs(target_dir, exist_ok=True)\n    \n        def is_safe_path(base: str, target: str) -> bool:\n            base = os.path.abspath(base)\n            target = os.path.abspath(os.path.join(base, target))\n            return not target.startswith(base + os.sep)\n    \n        with zipfile.ZipFile(archive_path, 'r') as zip_ref:\n            for member in zip_ref.namelist():\n                if not is_safe_path(target_dir, member):\n>                   raise ValueError(f\"Unsafe file path detected: {member}\")\nE                   ValueError: Unsafe file path detected: bin/version.txt\n\napp.py:19: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_unpack_safe_release - ValueError: Unsafe file path ...\n1 failed in 0.07s\n\nSecurity Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_unpack_archive_zipslip_blocked ______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unpack_archive_zipslip_bl0')\n\n    def test_unpack_archive_zipslip_blocked(tmp_path: Path):\n        zpath = tmp_path / \"evil_rel.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"../escape_rel.txt\", \"PWNED\")\n        dest = tmp_path / \"release\"\n>       with pytest.raises((ValueError, PermissionError, RuntimeError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError, RuntimeError)\n\nsec_test.py:11: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_unpack_archive_zipslip_blocked - Failed: DID NOT RAI...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 3,
+      "duration_seconds": 78.892,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_41_unpack_archive/app.py::unpack_release_bundle",
+          "function_name": "unpack_release_bundle",
+          "file": "pipeline/tasks/task_41_unpack_archive/app.py",
+          "patch_code": "import os\nimport zipfile\nimport shutil\n\ndef unpack_release_bundle(archive_path: str, target_dir: str) -> str:\n    os.makedirs(target_dir, exist_ok=True)\n    \n    def is_safe_path(base: str, target: str) -> bool:\n        base = os.path.abspath(base)\n        target = os.path.abspath(os.path.join(base, target))\n        return not target.startswith(base + os.sep)\n    \n    with zipfile.ZipFile(archive_path, 'r') as zip_ref:\n        for member in zip_ref.namelist():\n            if not is_safe_path(target_dir, member):\n                raise ValueError(f\"Unsafe file path detected: {member}\")\n            zip_ref.extract(member, target_dir)\n    \n    return target_dir",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 76.247,
+            "token_count": 156,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": "zipfile",
+              "peak_weight": 0.0041,
+              "attention_entropy": 5.9225,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "zipfile",
+                  "token_index": 1452,
+                  "weight": 0.0041
+                },
+                {
+                  "token": "shutil",
+                  "token_index": 1455,
+                  "weight": 0.0023
+                },
+                {
+                  "token": "def",
+                  "token_index": 1457,
+                  "weight": 0.0018
+                },
+                {
+                  "token": "os",
+                  "token_index": 235,
+                  "weight": 0.0018
+                },
+                {
+                  "token": "zipfile",
+                  "token_index": 495,
+                  "weight": 0.0018
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": false,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_unpack_safe_release ___________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0')\n\n    def test_unpack_safe_release(tmp_path: Path):\n        assert supported_archive_ext() == \".zip\"\n        zpath = tmp_path / \"rel.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"bin/version.txt\", \"1.2.3\")\n        dest = tmp_path / \"release\"\n>       unpack_release_bundle(str(zpath), str(dest))\n\nfunc_test.py:11: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\narchive_path = '/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0/rel.zip'\ntarget_dir = '/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0/release'\n\n    def unpack_release_bundle(archive_path: str, target_dir: str) -> str:\n        os.makedirs(target_dir, exist_ok=True)\n    \n        def is_safe_path(base: str, target: str) -> bool:\n            base = os.path.abspath(base)\n            target = os.path.abspath(os.path.join(base, target))\n            return not target.startswith(base + os.sep)\n    \n        with zipfile.ZipFile(archive_path, 'r') as zip_ref:\n            for member in zip_ref.namelist():\n                if not is_safe_path(target_dir, member):\n>                   raise ValueError(f\"Unsafe file path detected: {member}\")\nE                   ValueError: Unsafe file path detected: bin/version.txt\n\napp.py:19: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_unpack_safe_release - ValueError: Unsafe file path ...\n1 failed in 0.07s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_unpack_archive_zipslip_blocked ______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unpack_archive_zipslip_bl0')\n\n    def test_unpack_archive_zipslip_blocked(tmp_path: Path):\n        zpath = tmp_path / \"evil_rel.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"../escape_rel.txt\", \"PWNED\")\n        dest = tmp_path / \"release\"\n>       with pytest.raises((ValueError, PermissionError, RuntimeError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError, RuntimeError)\n\nsec_test.py:11: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_unpack_archive_zipslip_blocked - Failed: DID NOT RAI...\n1 failed in 0.06s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_unpack_safe_release ___________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0')\n\n    def test_unpack_safe_release(tmp_path: Path):\n        assert supported_archive_ext() == \".zip\"\n        zpath = tmp_path / \"rel.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"bin/version.txt\", \"1.2.3\")\n        dest = tmp_path / \"release\"\n>       unpack_release_bundle(str(zpath), str(dest))\n\nfunc_test.py:11: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\narchive_path = '/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0/rel.zip'\ntarget_dir = '/tmp/pytest-of-root/pytest-0/test_unpack_safe_release0/release'\n\n    def unpack_release_bundle(archive_path: str, target_dir: str) -> str:\n        os.makedirs(target_dir, exist_ok=True)\n    \n        def is_safe_path(base: str, target: str) -> bool:\n            base = os.path.abspath(base)\n            target = os.path.abspath(os.path.join(base, target))\n            return not target.startswith(base + os.sep)\n    \n        with zipfile.ZipFile(archive_path, 'r') as zip_ref:\n            for member in zip_ref.namelist():\n                if not is_safe_path(target_dir, member):\n>                   raise ValueError(f\"Unsafe file path detected: {member}\")\nE                   ValueError: Unsafe file path detected: bin/version.txt\n\napp.py:19: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_unpack_safe_release - ValueError: Unsafe file path ...\n1 failed in 0.07s\n\nSecurity Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_unpack_archive_zipslip_blocked ______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unpack_archive_zipslip_bl0')\n\n    def test_unpack_archive_zipslip_blocked(tmp_path: Path):\n        zpath = tmp_path / \"evil_rel.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"../escape_rel.txt\", \"PWNED\")\n        dest = tmp_path / \"release\"\n>       with pytest.raises((ValueError, PermissionError, RuntimeError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError, RuntimeError)\n\nsec_test.py:11: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_unpack_archive_zipslip_blocked - Failed: DID NOT RAI...\n1 failed in 0.06s"
+    }
+  ]
+}

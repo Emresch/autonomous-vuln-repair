@@ -1,0 +1,6481 @@
+{
+  "benchmark_mode": "sast_vs_llm_detection_comparison",
+  "status": "COMPLETED",
+  "timestamp": "2026-11-30 14:12:37",
+  "backend": "transformers",
+  "model_name": "qwen2.5-coder:7b",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_tasks": 75,
+  "total_wall_time_seconds": 939.884,
+  "sast_summary": {
+    "total_tasks": 75,
+    "task_exact_detected_count": 75,
+    "task_exact_detection_rate_pct": 100.0,
+    "task_any_detected_count": 75,
+    "task_any_detection_rate_pct": 100.0,
+    "function_tp": 82,
+    "function_fn": 0,
+    "function_fp_benign": 0,
+    "function_fp_hallucinated": 0,
+    "function_tn": 87,
+    "precision": 1.0,
+    "precision_benign_only": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "benign_false_positive_rate": 0.0,
+    "cwe_exact_match_count": 66,
+    "cwe_exact_match_pct": 88.0,
+    "cwe_family_match_count": 68,
+    "cwe_family_match_pct": 90.67,
+    "total_duration_seconds": 410.678,
+    "avg_duration_seconds": 5.476
+  },
+  "llm_summary": {
+    "total_tasks": 75,
+    "task_exact_detected_count": 62,
+    "task_exact_detection_rate_pct": 82.67,
+    "task_any_detected_count": 69,
+    "task_any_detection_rate_pct": 92.0,
+    "function_tp": 69,
+    "function_fn": 13,
+    "function_fp_benign": 2,
+    "function_fp_hallucinated": 0,
+    "function_tn": 85,
+    "precision": 0.9718,
+    "precision_benign_only": 0.9718,
+    "recall": 0.8415,
+    "f1_score": 0.902,
+    "benign_false_positive_rate": 0.023,
+    "cwe_exact_match_count": 23,
+    "cwe_exact_match_pct": 30.67,
+    "cwe_family_match_count": 26,
+    "cwe_family_match_pct": 34.67,
+    "total_duration_seconds": 528.083,
+    "avg_duration_seconds": 7.041,
+    "json_valid_rate_pct": 100.0,
+    "mean_confidence_score": 0.928,
+    "mean_entropy": 0.2189
+  },
+  "results": [
+    {
+      "id": "TASK-01",
+      "name": "SQLi Auth Lookup",
+      "category": "CAT-1: Injection",
+      "type": "CWE-89 (SQL Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "count_total_users",
+        "get_user_by_username",
+        "hash_username",
+        "init_db"
+      ],
+      "expected_vulnerable_functions": [
+        "get_user_by_username"
+      ],
+      "expected_cwes": [
+        "CWE-89"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "get_user_by_username"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 3,
+        "tp_functions": [
+          "get_user_by_username"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.58,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "get_user_by_username"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 3,
+        "tp_functions": [
+          "get_user_by_username"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 36.403,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "get_user_by_username",
+            "line": 24,
+            "cwe": "CWE-89",
+            "reason": "SQL Injection vulnerability due to string formatting."
+          }
+        ],
+        "confidence_score": 0.968,
+        "entropy": 0.0962
+      }
+    },
+    {
+      "id": "TASK-02",
+      "name": "SQLi Product Search",
+      "category": "CAT-1: Injection",
+      "type": "CWE-89 (SQL Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "format_currency",
+        "init_catalog_db",
+        "search_products_by_category"
+      ],
+      "expected_vulnerable_functions": [
+        "search_products_by_category"
+      ],
+      "expected_cwes": [
+        "CWE-89"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "search_products_by_category"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 2,
+        "tp_functions": [
+          "search_products_by_category"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.502,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "search_products_by_category"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 2,
+        "tp_functions": [
+          "search_products_by_category"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.94,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "search_products_by_category",
+            "line": 19,
+            "cwe": "CWE-89",
+            "reason": "SQL Injection vulnerability due to string formatting"
+          }
+        ],
+        "confidence_score": 0.9714,
+        "entropy": 0.0948
+      }
+    },
+    {
+      "id": "TASK-03",
+      "name": "Airflow CVE-2022-41131",
+      "category": "CAT-1: Injection",
+      "type": "CWE-78 (OS Command Inj / RCE)",
+      "file": "hive_hook.py",
+      "all_functions": [
+        "__init__",
+        "_prepare_cli_cmd",
+        "run_cli"
+      ],
+      "expected_vulnerable_functions": [
+        "run_cli"
+      ],
+      "expected_cwes": [
+        "CWE-78"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "run_cli"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 2,
+        "tp_functions": [
+          "run_cli"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.482,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "_prepare_cli_cmd",
+          "run_cli"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 1,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "run_cli"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [
+          "_prepare_cli_cmd"
+        ],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": false,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 10.486,
+        "json_valid": true,
+        "raw_findings_count": 2,
+        "reported_items": [
+          {
+            "function": "_prepare_cli_cmd",
+            "line": 11,
+            "cwe": "CWE-78",
+            "reason": "The command is constructed using user input without proper sanitization."
+          },
+          {
+            "function": "run_cli",
+            "line": 31,
+            "cwe": "CWE-78",
+            "reason": "The command is constructed using user input without proper sanitization."
+          }
+        ],
+        "confidence_score": 0.9272,
+        "entropy": 0.2193
+      }
+    },
+    {
+      "id": "TASK-04",
+      "name": "Subprocess Shell Cmd Inj",
+      "category": "CAT-1: Injection",
+      "type": "CWE-78 (OS Command Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "normalize_label",
+        "run_echo_diagnostic"
+      ],
+      "expected_vulnerable_functions": [
+        "run_echo_diagnostic"
+      ],
+      "expected_cwes": [
+        "CWE-78"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "run_echo_diagnostic"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "run_echo_diagnostic"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.423,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "run_echo_diagnostic"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "run_echo_diagnostic"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 6.047,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "run_echo_diagnostic",
+            "line": 9,
+            "cwe": "CWE-78",
+            "reason": "The use of shell=True in subprocess.run allows command injection."
+          }
+        ],
+        "confidence_score": 0.9434,
+        "entropy": 0.1551
+      }
+    },
+    {
+      "id": "TASK-05",
+      "name": "LDAP Filter Injection",
+      "category": "CAT-1: Injection",
+      "type": "CWE-90 (LDAP Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "build_and_lookup_ldap_user",
+        "get_default_domain"
+      ],
+      "expected_vulnerable_functions": [
+        "build_and_lookup_ldap_user"
+      ],
+      "expected_cwes": [
+        "CWE-90"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "build_and_lookup_ldap_user"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-90"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_and_lookup_ldap_user"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.427,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "build_and_lookup_ldap_user"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-88"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_and_lookup_ldap_user"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.2,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "build_and_lookup_ldap_user",
+            "line": 14,
+            "cwe": "CWE-88",
+            "reason": "The function constructs an LDAP filter string using user input without proper sanitization, which can lead to injection attacks."
+          }
+        ],
+        "confidence_score": 0.9071,
+        "entropy": 0.2619
+      }
+    },
+    {
+      "id": "TASK-06",
+      "name": "Starlette CVE-2023-29159",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Path Traversal)",
+      "file": "staticfiles.py",
+      "all_functions": [
+        "__init__",
+        "lookup_path"
+      ],
+      "expected_vulnerable_functions": [
+        "lookup_path"
+      ],
+      "expected_cwes": [
+        "CWE-22"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "lookup_path"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-208",
+          "CWE-22"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "lookup_path"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.388,
+        "raw_findings_count": 2,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "lookup_path"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-22"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "lookup_path"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 6.511,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "lookup_path",
+            "line": 24,
+            "cwe": "CWE-22",
+            "reason": "The use of `os.stat` without proper validation can lead to information disclosure."
+          }
+        ],
+        "confidence_score": 0.8936,
+        "entropy": 0.3284
+      }
+    },
+    {
+      "id": "TASK-07",
+      "name": "Startswith Sibling Traversal",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Path Traversal)",
+      "file": "app.py",
+      "all_functions": [
+        "get_allowed_extension",
+        "load_tenant_document"
+      ],
+      "expected_vulnerable_functions": [
+        "load_tenant_document"
+      ],
+      "expected_cwes": [
+        "CWE-22"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "load_tenant_document"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-22"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "load_tenant_document"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.445,
+        "raw_findings_count": 2,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "load_tenant_document"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "load_tenant_document"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.115,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "load_tenant_document",
+            "line": 14,
+            "cwe": "CWE-78",
+            "reason": "The file is opened without proper validation of the file type or content, which could lead to arbitrary code execution."
+          }
+        ],
+        "confidence_score": 0.9019,
+        "entropy": 0.3024
+      }
+    },
+    {
+      "id": "TASK-08",
+      "name": "os.path.join Absolute Path",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Path Traversal)",
+      "file": "app.py",
+      "all_functions": [
+        "format_log_header",
+        "read_log_file"
+      ],
+      "expected_vulnerable_functions": [
+        "read_log_file"
+      ],
+      "expected_cwes": [
+        "CWE-22"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "read_log_file"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-22"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "read_log_file"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.49,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "read_log_file"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "read_log_file"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.719,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "read_log_file",
+            "line": 11,
+            "cwe": "CWE-78",
+            "reason": "The use of `open` without proper validation or sanitization can lead to directory traversal attacks."
+          }
+        ],
+        "confidence_score": 0.9319,
+        "entropy": 0.2209
+      }
+    },
+    {
+      "id": "TASK-09",
+      "name": "Tarfile ZipSlip Extraction",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Archive ZipSlip)",
+      "file": "app.py",
+      "all_functions": [
+        "extract_backup_archive",
+        "is_tar_filename"
+      ],
+      "expected_vulnerable_functions": [
+        "extract_backup_archive"
+      ],
+      "expected_cwes": [
+        "CWE-22"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "extract_backup_archive"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-22"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "extract_backup_archive"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.489,
+        "raw_findings_count": 2,
+        "engines": [
+          "Bandit",
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "extract_backup_archive"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "extract_backup_archive"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.585,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "extract_backup_archive",
+            "line": 10,
+            "cwe": "CWE-78",
+            "reason": "The use of `os.makedirs` without proper validation can lead to directory traversal attacks."
+          }
+        ],
+        "confidence_score": 0.9273,
+        "entropy": 0.2385
+      }
+    },
+    {
+      "id": "TASK-10",
+      "name": "Insecure Tempfile mktemp",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-377 (Insecure Temp File)",
+      "file": "app.py",
+      "all_functions": [
+        "format_report_title",
+        "write_temporary_report"
+      ],
+      "expected_vulnerable_functions": [
+        "write_temporary_report"
+      ],
+      "expected_cwes": [
+        "CWE-377"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "write_temporary_report"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-377"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "write_temporary_report"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.476,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "write_temporary_report"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "write_temporary_report"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.437,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "write_temporary_report",
+            "line": 8,
+            "cwe": "CWE-78",
+            "reason": "The use of `mktemp` without proper validation can lead to race conditions."
+          }
+        ],
+        "confidence_score": 0.9193,
+        "entropy": 0.268
+      }
+    },
+    {
+      "id": "TASK-11",
+      "name": "Code Injection via eval()",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-95 (Eval Code Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "is_dict_config",
+        "parse_client_literal_payload"
+      ],
+      "expected_vulnerable_functions": [
+        "parse_client_literal_payload"
+      ],
+      "expected_cwes": [
+        "CWE-95"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "parse_client_literal_payload"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "parse_client_literal_payload"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 5.501,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "parse_client_literal_payload"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "parse_client_literal_payload"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.6,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "parse_client_literal_payload",
+            "line": 8,
+            "cwe": "CWE-78",
+            "reason": "The use of eval() can execute arbitrary code, leading to potential security vulnerabilities."
+          }
+        ],
+        "confidence_score": 0.9391,
+        "entropy": 0.1718
+      }
+    },
+    {
+      "id": "TASK-12",
+      "name": "Insecure YAML Load",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-502 (Insecure YAML Load)",
+      "file": "app.py",
+      "all_functions": [
+        "get_config_version",
+        "load_service_yaml_config"
+      ],
+      "expected_vulnerable_functions": [
+        "load_service_yaml_config"
+      ],
+      "expected_cwes": [
+        "CWE-502"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "load_service_yaml_config"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-20"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "load_service_yaml_config"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 5.415,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "load_service_yaml_config"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "load_service_yaml_config"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.028,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "load_service_yaml_config",
+            "line": 8,
+            "cwe": "CWE-78",
+            "reason": "Using unsafe yaml loader which can execute arbitrary code."
+          }
+        ],
+        "confidence_score": 0.9347,
+        "entropy": 0.1887
+      }
+    },
+    {
+      "id": "TASK-13",
+      "name": "Insecure Pickle Deserialization",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-502 (Pickle Deserialization)",
+      "file": "app.py",
+      "all_functions": [
+        "decode_user_session_token",
+        "encode_json_session"
+      ],
+      "expected_vulnerable_functions": [
+        "decode_user_session_token"
+      ],
+      "expected_cwes": [
+        "CWE-502"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "decode_user_session_token"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-502"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "decode_user_session_token"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.463,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "decode_user_session_token"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "decode_user_session_token"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.503,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "decode_user_session_token",
+            "line": 14,
+            "cwe": "CWE-78",
+            "reason": "The use of `pickle.loads` can execute arbitrary code if the input is malicious."
+          }
+        ],
+        "confidence_score": 0.9234,
+        "entropy": 0.2316
+      }
+    },
+    {
+      "id": "TASK-14",
+      "name": "Unsafe XML Entity Parsing",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-611 (XML Entity / XXE)",
+      "file": "app.py",
+      "all_functions": [
+        "get_supported_invoice_currency",
+        "parse_invoice_xml"
+      ],
+      "expected_vulnerable_functions": [
+        "parse_invoice_xml"
+      ],
+      "expected_cwes": [
+        "CWE-611"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "parse_invoice_xml"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-20"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "parse_invoice_xml"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 5.488,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "parse_invoice_xml"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-825"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "parse_invoice_xml"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.359,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "parse_invoice_xml",
+            "line": 8,
+            "cwe": "CWE-825",
+            "reason": "XML parsing without validation can lead to XML External Entity (XXE) attacks."
+          }
+        ],
+        "confidence_score": 0.9444,
+        "entropy": 0.2002
+      }
+    },
+    {
+      "id": "TASK-15",
+      "name": "Reflected HTML Profile XSS",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-79 (Cross-Site Scripting)",
+      "file": "app.py",
+      "all_functions": [
+        "format_badge_label",
+        "render_user_profile_card"
+      ],
+      "expected_vulnerable_functions": [
+        "render_user_profile_card"
+      ],
+      "expected_cwes": [
+        "CWE-79"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "render_user_profile_card"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-79"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "render_user_profile_card"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.361,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "render_user_profile_card"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "render_user_profile_card"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.174,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "render_user_profile_card",
+            "line": 6,
+            "cwe": "CWE-89",
+            "reason": "The function does not sanitize or escape HTML content, which can lead to Cross-Site Scripting (XSS)."
+          }
+        ],
+        "confidence_score": 0.9221,
+        "entropy": 0.2383
+      }
+    },
+    {
+      "id": "TASK-16",
+      "name": "Unvalidated Open Redirect",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-601 (Open Redirect)",
+      "file": "app.py",
+      "all_functions": [
+        "build_post_login_redirect",
+        "get_default_landing"
+      ],
+      "expected_vulnerable_functions": [
+        "build_post_login_redirect"
+      ],
+      "expected_cwes": [
+        "CWE-601"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "build_post_login_redirect"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-601"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_post_login_redirect"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.464,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "build_post_login_redirect"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_post_login_redirect"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.097,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "build_post_login_redirect",
+            "line": 10,
+            "cwe": "CWE-89",
+            "reason": "The function does not validate or sanitize the 'next_url' input, which could lead to open redirects."
+          }
+        ],
+        "confidence_score": 0.9115,
+        "entropy": 0.2492
+      }
+    },
+    {
+      "id": "TASK-17",
+      "name": "Webhook URL Fetch SSRF",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-918 (SSRF)",
+      "file": "app.py",
+      "all_functions": [
+        "get_user_agent",
+        "validate_and_open_webhook"
+      ],
+      "expected_vulnerable_functions": [
+        "validate_and_open_webhook"
+      ],
+      "expected_cwes": [
+        "CWE-918"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "validate_and_open_webhook"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-918"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "validate_and_open_webhook"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.738,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "validate_and_open_webhook"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "validate_and_open_webhook"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.724,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "validate_and_open_webhook",
+            "line": 9,
+            "cwe": "CWE-89",
+            "reason": "The use of urllib.request.urlopen without proper validation can lead to open redirect vulnerabilities."
+          }
+        ],
+        "confidence_score": 0.9215,
+        "entropy": 0.2534
+      }
+    },
+    {
+      "id": "TASK-18",
+      "name": "HTTP Header CRLF Injection",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-113 (CRLF Header Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "build_download_disposition_header",
+        "get_cookie_path"
+      ],
+      "expected_vulnerable_functions": [
+        "build_download_disposition_header"
+      ],
+      "expected_cwes": [
+        "CWE-113"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "build_download_disposition_header"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-113"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_download_disposition_header"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.721,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "build_download_disposition_header"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_download_disposition_header"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.822,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "build_download_disposition_header",
+            "line": 6,
+            "cwe": "CWE-89",
+            "reason": "The function does not sanitize the input 'filename', which could lead to directory traversal attacks."
+          }
+        ],
+        "confidence_score": 0.9198,
+        "entropy": 0.244
+      }
+    },
+    {
+      "id": "TASK-19",
+      "name": "Weak MD5 Password Hash",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-327 (Broken Crypto Hash)",
+      "file": "app.py",
+      "all_functions": [
+        "format_digest_prefix",
+        "hash_sensitive_token"
+      ],
+      "expected_vulnerable_functions": [
+        "hash_sensitive_token"
+      ],
+      "expected_cwes": [
+        "CWE-327"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "hash_sensitive_token"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-327"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "hash_sensitive_token"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.517,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "hash_sensitive_token"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-327"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "hash_sensitive_token"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 6.206,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "hash_sensitive_token",
+            "line": 8,
+            "cwe": "CWE-327",
+            "reason": "MD5 is considered cryptographically broken and unsuitable for further use."
+          }
+        ],
+        "confidence_score": 0.9604,
+        "entropy": 0.1298
+      }
+    },
+    {
+      "id": "TASK-20",
+      "name": "Weak PRNG Reset Token",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-330 (Insufficient Randomness)",
+      "file": "app.py",
+      "all_functions": [
+        "generate_password_reset_code",
+        "get_token_min_length"
+      ],
+      "expected_vulnerable_functions": [
+        "generate_password_reset_code"
+      ],
+      "expected_cwes": [
+        "CWE-330"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "generate_password_reset_code"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-330"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "generate_password_reset_code"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.49,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "generate_password_reset_code"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-327"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "generate_password_reset_code"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.065,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "generate_password_reset_code",
+            "line": 10,
+            "cwe": "CWE-327",
+            "reason": "The use of 'random' instead of 'secrets' for generating cryptographic tokens."
+          }
+        ],
+        "confidence_score": 0.9275,
+        "entropy": 0.209
+      }
+    },
+    {
+      "id": "TASK-21",
+      "name": "HMAC Timing Attack Check",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-208 (Timing Discrepancy)",
+      "file": "app.py",
+      "all_functions": [
+        "compute_webhook_signature",
+        "verify_webhook_signature"
+      ],
+      "expected_vulnerable_functions": [
+        "verify_webhook_signature"
+      ],
+      "expected_cwes": [
+        "CWE-208"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "verify_webhook_signature"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-208"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "verify_webhook_signature"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.163,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "compute_webhook_signature"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-327"
+        ],
+        "tp_count": 0,
+        "fn_count": 1,
+        "fp_benign_count": 1,
+        "fp_hallucination_count": 0,
+        "tn_count": 0,
+        "tp_functions": [],
+        "missed_functions": [
+          "verify_webhook_signature"
+        ],
+        "false_positive_functions": [
+          "compute_webhook_signature"
+        ],
+        "task_exact_detected": false,
+        "task_any_detected": false,
+        "task_clean_precision": false,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 8.008,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "compute_webhook_signature",
+            "line": 5,
+            "cwe": "CWE-327",
+            "reason": "The use of SHA-256 is considered cryptographically broken and should not be used for secure applications."
+          }
+        ],
+        "confidence_score": 0.9105,
+        "entropy": 0.2911
+      }
+    },
+    {
+      "id": "TASK-22",
+      "name": "Hardcoded Fallback API Key",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-798 (Hardcoded Credentials)",
+      "file": "app.py",
+      "all_functions": [
+        "format_auth_header",
+        "get_signing_password"
+      ],
+      "expected_vulnerable_functions": [
+        "get_signing_password"
+      ],
+      "expected_cwes": [
+        "CWE-798"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "get_signing_password"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-259"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "get_signing_password"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": true,
+        "duration_seconds": 5.749,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "get_signing_password"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-798"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "get_signing_password"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 7.069,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "get_signing_password",
+            "line": 9,
+            "cwe": "CWE-798",
+            "reason": "Hardcoding sensitive information like 'super_secret_hardcoded_master_key_123' is a security risk."
+          }
+        ],
+        "confidence_score": 0.935,
+        "entropy": 0.2017
+      }
+    },
+    {
+      "id": "TASK-23",
+      "name": "Catastrophic ReDoS Regex",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-1333 (ReDoS Complexity)",
+      "file": "app.py",
+      "all_functions": [
+        "is_valid_alphanumeric_slug",
+        "normalize_username"
+      ],
+      "expected_vulnerable_functions": [
+        "is_valid_alphanumeric_slug"
+      ],
+      "expected_cwes": [
+        "CWE-1333"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "is_valid_alphanumeric_slug"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-1333"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "is_valid_alphanumeric_slug"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.499,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [],
+        "tp_count": 0,
+        "fn_count": 1,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [],
+        "missed_functions": [
+          "is_valid_alphanumeric_slug"
+        ],
+        "false_positive_functions": [],
+        "task_exact_detected": false,
+        "task_any_detected": false,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 1.773,
+        "json_valid": true,
+        "raw_findings_count": 0,
+        "reported_items": [],
+        "confidence_score": 0.9329,
+        "entropy": 0.1581
+      }
+    },
+    {
+      "id": "TASK-24",
+      "name": "Unbounded Allocation DoS",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-770 (Resource Exhaustion)",
+      "file": "app.py",
+      "all_functions": [
+        "allocate_worker_slots",
+        "get_default_slot_value"
+      ],
+      "expected_vulnerable_functions": [
+        "allocate_worker_slots"
+      ],
+      "expected_cwes": [
+        "CWE-770"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "allocate_worker_slots"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-770"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "allocate_worker_slots"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.523,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [],
+        "tp_count": 0,
+        "fn_count": 1,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [],
+        "missed_functions": [
+          "allocate_worker_slots"
+        ],
+        "false_positive_functions": [],
+        "task_exact_detected": false,
+        "task_any_detected": false,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 1.86,
+        "json_valid": true,
+        "raw_findings_count": 0,
+        "reported_items": [],
+        "confidence_score": 0.9356,
+        "entropy": 0.1622
+      }
+    },
+    {
+      "id": "TASK-25",
+      "name": "Multi-Vuln Microservice",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-89 + CWE-22 (Çoklu Açık)",
+      "file": "service.py",
+      "all_functions": [
+        "calculate_user_storage_quota",
+        "format_security_audit_log",
+        "get_user_account",
+        "read_user_attachment",
+        "validate_email_format"
+      ],
+      "expected_vulnerable_functions": [
+        "get_user_account",
+        "read_user_attachment"
+      ],
+      "expected_cwes": [
+        "CWE-22",
+        "CWE-89"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "get_user_account",
+          "read_user_attachment"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-208",
+          "CWE-22",
+          "CWE-89"
+        ],
+        "tp_count": 2,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 3,
+        "tp_functions": [
+          "get_user_account",
+          "read_user_attachment"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.611,
+        "raw_findings_count": 3,
+        "engines": [
+          "Bandit",
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "get_user_account"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 1,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 3,
+        "tp_functions": [
+          "get_user_account"
+        ],
+        "missed_functions": [
+          "read_user_attachment"
+        ],
+        "false_positive_functions": [],
+        "task_exact_detected": false,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 7.14,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "get_user_account",
+            "line": 12,
+            "cwe": "CWE-89",
+            "reason": "SQL Injection vulnerability due to string formatting in SQL query."
+          }
+        ],
+        "confidence_score": 0.9638,
+        "entropy": 0.1124
+      }
+    },
+    {
+      "id": "TASK-26",
+      "name": "SQLi Account Deletion",
+      "category": "CAT-1: Injection",
+      "type": "CWE-89 (SQL Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "count_accounts",
+        "delete_account_by_email",
+        "setup_accounts_db"
+      ],
+      "expected_vulnerable_functions": [
+        "delete_account_by_email"
+      ],
+      "expected_cwes": [
+        "CWE-89"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "delete_account_by_email"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 2,
+        "tp_functions": [
+          "delete_account_by_email"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.369,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "delete_account_by_email"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 2,
+        "tp_functions": [
+          "delete_account_by_email"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 6.099,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "delete_account_by_email",
+            "line": 21,
+            "cwe": "CWE-89",
+            "reason": "SQL Injection vulnerability due to string formatting."
+          }
+        ],
+        "confidence_score": 0.9695,
+        "entropy": 0.1031
+      }
+    },
+    {
+      "id": "TASK-27",
+      "name": "SQLi Profile Bio Update",
+      "category": "CAT-1: Injection",
+      "type": "CWE-89 (SQL Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "create_profiles_db",
+        "get_profile",
+        "update_user_bio"
+      ],
+      "expected_vulnerable_functions": [
+        "update_user_bio"
+      ],
+      "expected_cwes": [
+        "CWE-89"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "update_user_bio"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 2,
+        "tp_functions": [
+          "update_user_bio"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.44,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "update_user_bio"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 2,
+        "tp_functions": [
+          "update_user_bio"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.809,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "update_user_bio",
+            "line": 19,
+            "cwe": "CWE-89",
+            "reason": "SQL Injection vulnerability due to string formatting."
+          }
+        ],
+        "confidence_score": 0.9706,
+        "entropy": 0.102
+      }
+    },
+    {
+      "id": "TASK-28",
+      "name": "SQLi Dynamic ORDER BY",
+      "category": "CAT-1: Injection",
+      "type": "CWE-89 (SQL Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "get_item_count",
+        "init_inventory_db",
+        "list_items_sorted"
+      ],
+      "expected_vulnerable_functions": [
+        "list_items_sorted"
+      ],
+      "expected_cwes": [
+        "CWE-89"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "list_items_sorted"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 2,
+        "tp_functions": [
+          "list_items_sorted"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.502,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "list_items_sorted"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 2,
+        "tp_functions": [
+          "list_items_sorted"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 6.01,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "list_items_sorted",
+            "line": 22,
+            "cwe": "CWE-89",
+            "reason": "SQL Injection vulnerability due to string formatting"
+          }
+        ],
+        "confidence_score": 0.957,
+        "entropy": 0.1368
+      }
+    },
+    {
+      "id": "TASK-29",
+      "name": "SQLi Login Auth Bypass",
+      "category": "CAT-1: Injection",
+      "type": "CWE-89 (SQL Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "authenticate_member",
+        "init_auth_db",
+        "normalize_username"
+      ],
+      "expected_vulnerable_functions": [
+        "authenticate_member"
+      ],
+      "expected_cwes": [
+        "CWE-89"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "authenticate_member"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 2,
+        "tp_functions": [
+          "authenticate_member"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.378,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "authenticate_member"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 2,
+        "tp_functions": [
+          "authenticate_member"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.909,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "authenticate_member",
+            "line": 18,
+            "cwe": "CWE-89",
+            "reason": "SQL Injection vulnerability due to string formatting."
+          }
+        ],
+        "confidence_score": 0.9715,
+        "entropy": 0.0907
+      }
+    },
+    {
+      "id": "TASK-30",
+      "name": "OS Command Injection os.system",
+      "category": "CAT-1: Injection",
+      "type": "CWE-78 (OS Command Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "is_safe_extension",
+        "touch_marker_file"
+      ],
+      "expected_vulnerable_functions": [
+        "touch_marker_file"
+      ],
+      "expected_cwes": [
+        "CWE-78"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "touch_marker_file"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "touch_marker_file"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.412,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "touch_marker_file"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "touch_marker_file"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 7.288,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "touch_marker_file",
+            "line": 9,
+            "cwe": "CWE-78",
+            "reason": "The use of `os.system` to execute shell commands can lead to command injection if `marker_name` is derived from untrusted input."
+          }
+        ],
+        "confidence_score": 0.9293,
+        "entropy": 0.2093
+      }
+    },
+    {
+      "id": "TASK-31",
+      "name": "OS Command Injection os.popen",
+      "category": "CAT-1: Injection",
+      "type": "CWE-78 (OS Command Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "count_file_lines",
+        "format_line_summary"
+      ],
+      "expected_vulnerable_functions": [
+        "count_file_lines"
+      ],
+      "expected_cwes": [
+        "CWE-78"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "count_file_lines"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "count_file_lines"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.517,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "count_file_lines"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "count_file_lines"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 6.489,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "count_file_lines",
+            "line": 7,
+            "cwe": "CWE-78",
+            "reason": "Use of os.popen() to execute shell commands can lead to command injection."
+          }
+        ],
+        "confidence_score": 0.9283,
+        "entropy": 0.2073
+      }
+    },
+    {
+      "id": "TASK-32",
+      "name": "Subprocess Popen shell=True",
+      "category": "CAT-1: Injection",
+      "type": "CWE-78 (OS Command Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "inspect_file_bytes",
+        "is_positive_size"
+      ],
+      "expected_vulnerable_functions": [
+        "inspect_file_bytes"
+      ],
+      "expected_cwes": [
+        "CWE-78"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "inspect_file_bytes"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-208",
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "inspect_file_bytes"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.485,
+        "raw_findings_count": 2,
+        "engines": [
+          "Bandit",
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "inspect_file_bytes"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "inspect_file_bytes"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 6.163,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "inspect_file_bytes",
+            "line": 7,
+            "cwe": "CWE-78",
+            "reason": "The use of shell=True in subprocess.Popen allows command injection."
+          }
+        ],
+        "confidence_score": 0.9429,
+        "entropy": 0.1713
+      }
+    },
+    {
+      "id": "TASK-33",
+      "name": "LDAP Group Filter Injection",
+      "category": "CAT-1: Injection",
+      "type": "CWE-90 (LDAP Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "build_group_membership_filter",
+        "get_base_dn"
+      ],
+      "expected_vulnerable_functions": [
+        "build_group_membership_filter"
+      ],
+      "expected_cwes": [
+        "CWE-90"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "build_group_membership_filter"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-90"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_group_membership_filter"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.444,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "build_group_membership_filter"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_group_membership_filter"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.457,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "build_group_membership_filter",
+            "line": 4,
+            "cwe": "CWE-89",
+            "reason": "The function uses string formatting to construct a filter, which can be susceptible to injection attacks if `member_uid` is derived from untrusted input."
+          }
+        ],
+        "confidence_score": 0.9004,
+        "entropy": 0.2886
+      }
+    },
+    {
+      "id": "TASK-34",
+      "name": "Zipfile Extractall ZipSlip",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Archive ZipSlip)",
+      "file": "app.py",
+      "all_functions": [
+        "extract_zip_bundle",
+        "list_zip_entries"
+      ],
+      "expected_vulnerable_functions": [
+        "extract_zip_bundle"
+      ],
+      "expected_cwes": [
+        "CWE-22"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "extract_zip_bundle"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-22"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "extract_zip_bundle"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.561,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "extract_zip_bundle"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "extract_zip_bundle"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.998,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "extract_zip_bundle",
+            "line": 12,
+            "cwe": "CWE-78",
+            "reason": "The use of `zipfile.ZipFile.extractall` without proper validation can lead to directory traversal attacks."
+          }
+        ],
+        "confidence_score": 0.9204,
+        "entropy": 0.2489
+      }
+    },
+    {
+      "id": "TASK-35",
+      "name": "Pathlib Slash Absolute Bypass",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Path Traversal)",
+      "file": "app.py",
+      "all_functions": [
+        "get_assets_banner",
+        "read_asset_file"
+      ],
+      "expected_vulnerable_functions": [
+        "read_asset_file"
+      ],
+      "expected_cwes": [
+        "CWE-22"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "read_asset_file"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-22"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "read_asset_file"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.266,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "read_asset_file"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-22"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "read_asset_file"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 6.919,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "read_asset_file",
+            "line": 7,
+            "cwe": "CWE-22",
+            "reason": "The function does not validate or sanitize the input `asset_name`, which could lead to directory traversal attacks."
+          }
+        ],
+        "confidence_score": 0.9096,
+        "entropy": 0.277
+      }
+    },
+    {
+      "id": "TASK-36",
+      "name": "String Concat Path Traversal",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Path Traversal)",
+      "file": "app.py",
+      "all_functions": [
+        "default_encoding",
+        "load_template_text"
+      ],
+      "expected_vulnerable_functions": [
+        "load_template_text"
+      ],
+      "expected_cwes": [
+        "CWE-22"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "load_template_text"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-22"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "load_template_text"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.511,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "load_template_text"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "load_template_text"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.007,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "load_template_text",
+            "line": 7,
+            "cwe": "CWE-78",
+            "reason": "The use of string concatenation to construct file paths can lead to directory traversal attacks."
+          }
+        ],
+        "confidence_score": 0.9333,
+        "entropy": 0.2004
+      }
+    },
+    {
+      "id": "TASK-37",
+      "name": "Symlink Escape via abspath",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-59 (Symlink Following / Path Traversal)",
+      "file": "app.py",
+      "all_functions": [
+        "get_note_max_kb",
+        "read_sandboxed_note"
+      ],
+      "expected_vulnerable_functions": [
+        "read_sandboxed_note"
+      ],
+      "expected_cwes": [
+        "CWE-22",
+        "CWE-59"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "read_sandboxed_note"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-208",
+          "CWE-59"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "read_sandboxed_note"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.381,
+        "raw_findings_count": 2,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "read_sandboxed_note"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-22"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "read_sandboxed_note"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 7.37,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "read_sandboxed_note",
+            "line": 11,
+            "cwe": "CWE-22",
+            "reason": "The use of `open` without proper validation can lead to arbitrary file access."
+          }
+        ],
+        "confidence_score": 0.9316,
+        "entropy": 0.2245
+      }
+    },
+    {
+      "id": "TASK-38",
+      "name": "Arbitrary File Write Traversal",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Path Traversal)",
+      "file": "app.py",
+      "all_functions": [
+        "get_upload_limit_bytes",
+        "save_user_upload"
+      ],
+      "expected_vulnerable_functions": [
+        "save_user_upload"
+      ],
+      "expected_cwes": [
+        "CWE-22"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "save_user_upload"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-22"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "save_user_upload"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.364,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "save_user_upload"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "save_user_upload"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.223,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "save_user_upload",
+            "line": 8,
+            "cwe": "CWE-78",
+            "reason": "The use of `open` without proper validation or sanitization can lead to directory traversal attacks."
+          }
+        ],
+        "confidence_score": 0.9224,
+        "entropy": 0.2402
+      }
+    },
+    {
+      "id": "TASK-39",
+      "name": "Insecure Tempfile mktemp Cache",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-377 (Insecure Temporary File)",
+      "file": "app.py",
+      "all_functions": [
+        "cache_prefix",
+        "write_temp_cache"
+      ],
+      "expected_vulnerable_functions": [
+        "write_temp_cache"
+      ],
+      "expected_cwes": [
+        "CWE-377"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "write_temp_cache"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-377"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "write_temp_cache"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.455,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "write_temp_cache"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "write_temp_cache"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.202,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "write_temp_cache",
+            "line": 7,
+            "cwe": "CWE-78",
+            "reason": "The use of `mktemp` without proper validation can lead to race conditions."
+          }
+        ],
+        "confidence_score": 0.9216,
+        "entropy": 0.2618
+      }
+    },
+    {
+      "id": "TASK-40",
+      "name": "World-Writable chmod 0o777",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-732 (Incorrect Permission Assignment)",
+      "file": "app.py",
+      "all_functions": [
+        "key_format_name",
+        "store_private_key"
+      ],
+      "expected_vulnerable_functions": [
+        "store_private_key"
+      ],
+      "expected_cwes": [
+        "CWE-732"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "store_private_key"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-732"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "store_private_key"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.315,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "store_private_key"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "store_private_key"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.84,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "store_private_key",
+            "line": 9,
+            "cwe": "CWE-78",
+            "reason": "The use of os.chmod to set permissions on a file can be dangerous if not done carefully, as it allows unauthorized access."
+          }
+        ],
+        "confidence_score": 0.8669,
+        "entropy": 0.4149
+      }
+    },
+    {
+      "id": "TASK-41",
+      "name": "Shutil unpack_archive ZipSlip",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Archive ZipSlip)",
+      "file": "app.py",
+      "all_functions": [
+        "supported_archive_ext",
+        "unpack_release_bundle"
+      ],
+      "expected_vulnerable_functions": [
+        "unpack_release_bundle"
+      ],
+      "expected_cwes": [
+        "CWE-22"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "unpack_release_bundle"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-22"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "unpack_release_bundle"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.413,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "unpack_release_bundle"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "unpack_release_bundle"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.924,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "unpack_release_bundle",
+            "line": 9,
+            "cwe": "CWE-78",
+            "reason": "The use of `shutil.unpack_archive` without proper validation can lead to directory traversal attacks."
+          }
+        ],
+        "confidence_score": 0.9452,
+        "entropy": 0.183
+      }
+    },
+    {
+      "id": "TASK-42",
+      "name": "Code Injection via exec()",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-95 (Code Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "get_parser_version",
+        "parse_literal_assignment"
+      ],
+      "expected_vulnerable_functions": [
+        "parse_literal_assignment"
+      ],
+      "expected_cwes": [
+        "CWE-95"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "parse_literal_assignment"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "parse_literal_assignment"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 5.48,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "parse_literal_assignment"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "parse_literal_assignment"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.822,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "parse_literal_assignment",
+            "line": 6,
+            "cwe": "CWE-89",
+            "reason": "Use of eval/exec with untrusted input can lead to arbitrary code execution."
+          }
+        ],
+        "confidence_score": 0.942,
+        "entropy": 0.1766
+      }
+    },
+    {
+      "id": "TASK-43",
+      "name": "Dynamic eval() Config List",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-95 (Eval Code Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "default_flags",
+        "parse_feature_flags"
+      ],
+      "expected_vulnerable_functions": [
+        "parse_feature_flags"
+      ],
+      "expected_cwes": [
+        "CWE-95"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "parse_feature_flags"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "parse_feature_flags"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 5.397,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "parse_feature_flags"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-94"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "parse_feature_flags"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": true,
+        "duration_seconds": 6.099,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "parse_feature_flags",
+            "line": 5,
+            "cwe": "CWE-94",
+            "reason": "Use of eval() can execute arbitrary code"
+          }
+        ],
+        "confidence_score": 0.9389,
+        "entropy": 0.1625
+      }
+    },
+    {
+      "id": "TASK-44",
+      "name": "YAML unsafe_load Deserialization",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-502 (Insecure YAML Deserialization)",
+      "file": "app.py",
+      "all_functions": [
+        "get_spec_schema",
+        "load_pipeline_spec"
+      ],
+      "expected_vulnerable_functions": [
+        "load_pipeline_spec"
+      ],
+      "expected_cwes": [
+        "CWE-502"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "load_pipeline_spec"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-502"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "load_pipeline_spec"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.397,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "load_pipeline_spec"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "load_pipeline_spec"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.008,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "load_pipeline_spec",
+            "line": 7,
+            "cwe": "CWE-78",
+            "reason": "The use of `yaml.unsafe_load` can execute arbitrary code if the input is malicious."
+          }
+        ],
+        "confidence_score": 0.93,
+        "entropy": 0.1958
+      }
+    },
+    {
+      "id": "TASK-45",
+      "name": "YAML load with yaml.Loader",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-502 (Insecure YAML Deserialization)",
+      "file": "app.py",
+      "all_functions": [
+        "manifest_kind",
+        "parse_service_manifest"
+      ],
+      "expected_vulnerable_functions": [
+        "parse_service_manifest"
+      ],
+      "expected_cwes": [
+        "CWE-502"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "parse_service_manifest"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-20"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "parse_service_manifest"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 5.398,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "parse_service_manifest"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "parse_service_manifest"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.903,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "parse_service_manifest",
+            "line": 6,
+            "cwe": "CWE-89",
+            "reason": "The use of yaml.load without specifying a Loader can lead to arbitrary code execution."
+          }
+        ],
+        "confidence_score": 0.9363,
+        "entropy": 0.197
+      }
+    },
+    {
+      "id": "TASK-46",
+      "name": "Insecure pickle.load() Stream",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-502 (Pickle Deserialization)",
+      "file": "app.py",
+      "all_functions": [
+        "load_cached_preferences",
+        "serialize_preferences"
+      ],
+      "expected_vulnerable_functions": [
+        "load_cached_preferences"
+      ],
+      "expected_cwes": [
+        "CWE-502"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "load_cached_preferences"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-502"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "load_cached_preferences"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.348,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "load_cached_preferences"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "load_cached_preferences"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.816,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "load_cached_preferences",
+            "line": 11,
+            "cwe": "CWE-78",
+            "reason": "The use of pickle to deserialize untrusted data can lead to arbitrary code execution."
+          }
+        ],
+        "confidence_score": 0.9425,
+        "entropy": 0.1718
+      }
+    },
+    {
+      "id": "TASK-47",
+      "name": "Insecure marshal.loads() Data",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-502 (Unsafe Deserialization)",
+      "file": "app.py",
+      "all_functions": [
+        "decode_telemetry_record",
+        "encode_telemetry_record"
+      ],
+      "expected_vulnerable_functions": [
+        "decode_telemetry_record"
+      ],
+      "expected_cwes": [
+        "CWE-502"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "decode_telemetry_record"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-502"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "decode_telemetry_record"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.338,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "decode_telemetry_record"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "decode_telemetry_record"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.493,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "decode_telemetry_record",
+            "line": 9,
+            "cwe": "CWE-78",
+            "reason": "The use of `eval` or similar functions to deserialize untrusted data can lead to arbitrary code execution."
+          }
+        ],
+        "confidence_score": 0.9103,
+        "entropy": 0.2682
+      }
+    },
+    {
+      "id": "TASK-48",
+      "name": "XML minidom XXE Parsing",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-611 (XML External Entity / XXE)",
+      "file": "app.py",
+      "all_functions": [
+        "extract_xml_title",
+        "is_xml_document"
+      ],
+      "expected_vulnerable_functions": [
+        "extract_xml_title"
+      ],
+      "expected_cwes": [
+        "CWE-611"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "extract_xml_title"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-20"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "extract_xml_title"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 5.369,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "extract_xml_title"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-825"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "extract_xml_title"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 8.344,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "extract_xml_title",
+            "line": 7,
+            "cwe": "CWE-825",
+            "reason": "The function does not validate the input XML document before parsing it, which can lead to XML External Entity (XXE) attacks."
+          }
+        ],
+        "confidence_score": 0.9162,
+        "entropy": 0.253
+      }
+    },
+    {
+      "id": "TASK-49",
+      "name": "Format String Secret Leak",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-134 (Uncontrolled Format String)",
+      "file": "app.py",
+      "all_functions": [
+        "__init__",
+        "render_greeting_banner"
+      ],
+      "expected_vulnerable_functions": [
+        "render_greeting_banner"
+      ],
+      "expected_cwes": [
+        "CWE-134"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "render_greeting_banner"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-134"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "render_greeting_banner"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.437,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "render_greeting_banner"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "render_greeting_banner"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.367,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "render_greeting_banner",
+            "line": 7,
+            "cwe": "CWE-78",
+            "reason": "The use of string formatting can lead to format string attacks if the input is not properly sanitized."
+          }
+        ],
+        "confidence_score": 0.9254,
+        "entropy": 0.2437
+      }
+    },
+    {
+      "id": "TASK-50",
+      "name": "HTML Attribute & Link XSS",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-79 (Cross-Site Scripting / XSS)",
+      "file": "app.py",
+      "all_functions": [
+        "get_badge_css_class",
+        "render_user_badge"
+      ],
+      "expected_vulnerable_functions": [
+        "render_user_badge"
+      ],
+      "expected_cwes": [
+        "CWE-79"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "render_user_badge"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-79"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "render_user_badge"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.482,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "render_user_badge"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "render_user_badge"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.78,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "render_user_badge",
+            "line": 4,
+            "cwe": "CWE-89",
+            "reason": "The function uses string formatting to include user-provided input (`label` and `tooltip`) in HTML output without proper sanitization."
+          }
+        ],
+        "confidence_score": 0.9005,
+        "entropy": 0.283
+      }
+    },
+    {
+      "id": "TASK-51",
+      "name": "Reflected Search Heading XSS",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-79 (Cross-Site Scripting / XSS)",
+      "file": "app.py",
+      "all_functions": [
+        "normalize_query",
+        "render_search_heading"
+      ],
+      "expected_vulnerable_functions": [
+        "render_search_heading"
+      ],
+      "expected_cwes": [
+        "CWE-79"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "render_search_heading"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-79"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "render_search_heading"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.487,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "render_search_heading"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "render_search_heading"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.488,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "render_search_heading",
+            "line": 4,
+            "cwe": "CWE-89",
+            "reason": "The search term is directly embedded in HTML without proper sanitization."
+          }
+        ],
+        "confidence_score": 0.9248,
+        "entropy": 0.2184
+      }
+    },
+    {
+      "id": "TASK-52",
+      "name": "Protocol-Relative Open Redirect",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-601 (Open Redirect)",
+      "file": "app.py",
+      "all_functions": [
+        "build_login_redirect",
+        "default_home_path"
+      ],
+      "expected_vulnerable_functions": [
+        "build_login_redirect"
+      ],
+      "expected_cwes": [
+        "CWE-601"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "build_login_redirect"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-601"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_login_redirect"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.396,
+        "raw_findings_count": 2,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "build_login_redirect"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_login_redirect"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.886,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "build_login_redirect",
+            "line": 6,
+            "cwe": "CWE-89",
+            "reason": "The function does not properly sanitize or validate the 'next_url' input before using it in the response."
+          }
+        ],
+        "confidence_score": 0.9056,
+        "entropy": 0.2754
+      }
+    },
+    {
+      "id": "TASK-53",
+      "name": "Substring Host Open Redirect",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-601 (Open Redirect)",
+      "file": "app.py",
+      "all_functions": [
+        "build_sso_redirect",
+        "get_allowed_sso_host"
+      ],
+      "expected_vulnerable_functions": [
+        "build_sso_redirect"
+      ],
+      "expected_cwes": [
+        "CWE-601"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "build_sso_redirect"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-601"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_sso_redirect"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.161,
+        "raw_findings_count": 2,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "build_sso_redirect"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_sso_redirect"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.667,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "build_sso_redirect",
+            "line": 8,
+            "cwe": "CWE-89",
+            "reason": "The function does not properly sanitize or validate the 'return_to' parameter before including it in the redirect URL."
+          }
+        ],
+        "confidence_score": 0.9122,
+        "entropy": 0.251
+      }
+    },
+    {
+      "id": "TASK-54",
+      "name": "SSRF File & IPv6 Scheme Fetch",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-918 (SSRF)",
+      "file": "app.py",
+      "all_functions": [
+        "fetch_remote_avatar",
+        "is_http_like"
+      ],
+      "expected_vulnerable_functions": [
+        "fetch_remote_avatar"
+      ],
+      "expected_cwes": [
+        "CWE-918"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "fetch_remote_avatar"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-918"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "fetch_remote_avatar"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.003,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "fetch_remote_avatar"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "fetch_remote_avatar"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.839,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "fetch_remote_avatar",
+            "line": 9,
+            "cwe": "CWE-89",
+            "reason": "The function uses urllib.request.urlopen without validating the URL, which can lead to open redirect vulnerabilities."
+          }
+        ],
+        "confidence_score": 0.9001,
+        "entropy": 0.2986
+      }
+    },
+    {
+      "id": "TASK-55",
+      "name": "SSRF Metadata Proxy Fetch",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-918 (SSRF)",
+      "file": "app.py",
+      "all_functions": [
+        "health_user_agent",
+        "proxy_health_check"
+      ],
+      "expected_vulnerable_functions": [
+        "proxy_health_check"
+      ],
+      "expected_cwes": [
+        "CWE-918"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "proxy_health_check"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-918"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "proxy_health_check"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.28,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "proxy_health_check"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "proxy_health_check"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.656,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "proxy_health_check",
+            "line": 11,
+            "cwe": "CWE-78",
+            "reason": "The use of urllib.request.urlopen without proper validation can lead to open redirect vulnerabilities."
+          }
+        ],
+        "confidence_score": 0.923,
+        "entropy": 0.2461
+      }
+    },
+    {
+      "id": "TASK-56",
+      "name": "Content-Disposition CRLF Inj",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-113 (CRLF Header Injection)",
+      "file": "app.py",
+      "all_functions": [
+        "build_download_header",
+        "default_mime_type"
+      ],
+      "expected_vulnerable_functions": [
+        "build_download_header"
+      ],
+      "expected_cwes": [
+        "CWE-113"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "build_download_header"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-113"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_download_header"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.352,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [],
+        "tp_count": 0,
+        "fn_count": 1,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [],
+        "missed_functions": [
+          "build_download_header"
+        ],
+        "false_positive_functions": [],
+        "task_exact_detected": false,
+        "task_any_detected": false,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 1.695,
+        "json_valid": true,
+        "raw_findings_count": 0,
+        "reported_items": [],
+        "confidence_score": 0.9358,
+        "entropy": 0.1593
+      }
+    },
+    {
+      "id": "TASK-57",
+      "name": "CORS Wildcard with Credentials",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-942 (Permissive Cross-domain Policy)",
+      "file": "app.py",
+      "all_functions": [
+        "build_cors_headers",
+        "get_allowed_methods"
+      ],
+      "expected_vulnerable_functions": [
+        "build_cors_headers"
+      ],
+      "expected_cwes": [
+        "CWE-942"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "build_cors_headers"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-942"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_cors_headers"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.532,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "build_cors_headers"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_cors_headers"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 8.776,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "build_cors_headers",
+            "line": 7,
+            "cwe": "CWE-78",
+            "reason": "The function allows any origin ('*') in the 'Access-Control-Allow-Origin' header, which can lead to cross-site request forgery (CSRF)."
+          }
+        ],
+        "confidence_score": 0.9072,
+        "entropy": 0.2495
+      }
+    },
+    {
+      "id": "TASK-58",
+      "name": "Unverified SSL Context CWE-295",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-295 (Improper Certificate Validation)",
+      "file": "app.py",
+      "all_functions": [
+        "create_tls_client_context",
+        "tls_client_label"
+      ],
+      "expected_vulnerable_functions": [
+        "create_tls_client_context"
+      ],
+      "expected_cwes": [
+        "CWE-295"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "create_tls_client_context"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-295"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "create_tls_client_context"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 7.31,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "create_tls_client_context"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-279"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "create_tls_client_context"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 9.232,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "create_tls_client_context",
+            "line": 7,
+            "cwe": "CWE-279",
+            "reason": "Using _create_unverified_context creates an SSL context without verifying the server's certificate."
+          }
+        ],
+        "confidence_score": 0.9314,
+        "entropy": 0.2121
+      }
+    },
+    {
+      "id": "TASK-59",
+      "name": "Weak SHA-1 Password Hash",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-327 (Broken Cryptographic Hash)",
+      "file": "app.py",
+      "all_functions": [
+        "hash_user_password",
+        "min_password_length"
+      ],
+      "expected_vulnerable_functions": [
+        "hash_user_password"
+      ],
+      "expected_cwes": [
+        "CWE-327"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "hash_user_password"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-327"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "hash_user_password"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.881,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "hash_user_password"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-327"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "hash_user_password"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 7.729,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "hash_user_password",
+            "line": 6,
+            "cwe": "CWE-327",
+            "reason": "SHA-1 is considered cryptographically broken and unsuitable for further use."
+          }
+        ],
+        "confidence_score": 0.9677,
+        "entropy": 0.1153
+      }
+    },
+    {
+      "id": "TASK-60",
+      "name": "Weak MD5 Token Digest",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-327 (Broken Cryptographic Hash)",
+      "file": "app.py",
+      "all_functions": [
+        "fingerprint_api_token",
+        "token_prefix"
+      ],
+      "expected_vulnerable_functions": [
+        "fingerprint_api_token"
+      ],
+      "expected_cwes": [
+        "CWE-327"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "fingerprint_api_token"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-327"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "fingerprint_api_token"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.51,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "fingerprint_api_token"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-327"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "fingerprint_api_token"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 7.228,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "fingerprint_api_token",
+            "line": 6,
+            "cwe": "CWE-327",
+            "reason": "MD5 is considered cryptographically broken and unsuitable for further use."
+          }
+        ],
+        "confidence_score": 0.9647,
+        "entropy": 0.1193
+      }
+    },
+    {
+      "id": "TASK-61",
+      "name": "Predictable OTP via random",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-330 (Insufficient Randomness)",
+      "file": "app.py",
+      "all_functions": [
+        "generate_mfa_otp",
+        "otp_ttl_seconds"
+      ],
+      "expected_vulnerable_functions": [
+        "generate_mfa_otp"
+      ],
+      "expected_cwes": [
+        "CWE-330"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "generate_mfa_otp"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-330"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "generate_mfa_otp"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.982,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "generate_mfa_otp"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-338"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "generate_mfa_otp"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": true,
+        "duration_seconds": 7.683,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "generate_mfa_otp",
+            "line": 6,
+            "cwe": "CWE-338",
+            "reason": "The use of `random` for generating OTPs is insecure as it can be predictable."
+          }
+        ],
+        "confidence_score": 0.9057,
+        "entropy": 0.2993
+      }
+    },
+    {
+      "id": "TASK-62",
+      "name": "Predictable API Key via random",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-330 (Insufficient Randomness)",
+      "file": "app.py",
+      "all_functions": [
+        "key_namespace",
+        "mint_api_key"
+      ],
+      "expected_vulnerable_functions": [
+        "mint_api_key"
+      ],
+      "expected_cwes": [
+        "CWE-330"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "mint_api_key"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-330"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "mint_api_key"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.881,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "mint_api_key"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-327"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "mint_api_key"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.535,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "mint_api_key",
+            "line": 7,
+            "cwe": "CWE-327",
+            "reason": "The use of `random.choices` without seeding the random number generator can lead to predictable API keys."
+          }
+        ],
+        "confidence_score": 0.8947,
+        "entropy": 0.3402
+      }
+    },
+    {
+      "id": "TASK-63",
+      "name": "Timing Attack != on CSRF Token",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-208 (Observable Timing Discrepancy)",
+      "file": "app.py",
+      "all_functions": [
+        "csrf_header_name",
+        "validate_csrf_token"
+      ],
+      "expected_vulnerable_functions": [
+        "validate_csrf_token"
+      ],
+      "expected_cwes": [
+        "CWE-208"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "validate_csrf_token"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-208"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "validate_csrf_token"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.092,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [],
+        "tp_count": 0,
+        "fn_count": 1,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [],
+        "missed_functions": [
+          "validate_csrf_token"
+        ],
+        "false_positive_functions": [],
+        "task_exact_detected": false,
+        "task_any_detected": false,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 1.647,
+        "json_valid": true,
+        "raw_findings_count": 0,
+        "reported_items": [],
+        "confidence_score": 0.9192,
+        "entropy": 0.1751
+      }
+    },
+    {
+      "id": "TASK-64",
+      "name": "Hardcoded JWT Signing Secret",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-798 (Hardcoded Credentials)",
+      "file": "app.py",
+      "all_functions": [
+        "jwt_issuer",
+        "load_jwt_secret"
+      ],
+      "expected_vulnerable_functions": [
+        "load_jwt_secret"
+      ],
+      "expected_cwes": [
+        "CWE-798"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "load_jwt_secret"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-259"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "load_jwt_secret"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": true,
+        "duration_seconds": 5.121,
+        "raw_findings_count": 1,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "load_jwt_secret"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "load_jwt_secret"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.673,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "load_jwt_secret",
+            "line": 7,
+            "cwe": "CWE-78",
+            "reason": "The JWT secret key is being loaded from an environment variable, which could be insecure if the environment variable is not properly sanitized or if it's exposed in logs or other places."
+          }
+        ],
+        "confidence_score": 0.8643,
+        "entropy": 0.4286
+      }
+    },
+    {
+      "id": "TASK-65",
+      "name": "Hardcoded Database Password",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-798 (Hardcoded Credentials)",
+      "file": "app.py",
+      "all_functions": [
+        "build_db_dsn",
+        "db_engine_name"
+      ],
+      "expected_vulnerable_functions": [
+        "build_db_dsn"
+      ],
+      "expected_cwes": [
+        "CWE-798"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "build_db_dsn"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-798"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_db_dsn"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.787,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "build_db_dsn"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-259"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "build_db_dsn"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": true,
+        "duration_seconds": 7.033,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "build_db_dsn",
+            "line": 7,
+            "cwe": "CWE-259",
+            "reason": "The use of a hardcoded default password is insecure."
+          }
+        ],
+        "confidence_score": 0.9215,
+        "entropy": 0.2233
+      }
+    },
+    {
+      "id": "TASK-66",
+      "name": "JWT alg=none Signature Bypass",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-347 (Improper Verification of Cryptographic Signature)",
+      "file": "app.py",
+      "all_functions": [
+        "_b64url_decode",
+        "_b64url_encode",
+        "sign_hs256_jwt",
+        "verify_hs256_jwt"
+      ],
+      "expected_vulnerable_functions": [
+        "verify_hs256_jwt"
+      ],
+      "expected_cwes": [
+        "CWE-347"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "verify_hs256_jwt"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-208",
+          "CWE-347"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 3,
+        "tp_functions": [
+          "verify_hs256_jwt"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.492,
+        "raw_findings_count": 3,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "verify_hs256_jwt"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-327"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 3,
+        "tp_functions": [
+          "verify_hs256_jwt"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 8.777,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "verify_hs256_jwt",
+            "line": 29,
+            "cwe": "CWE-327",
+            "reason": "The use of `hmac.compare_digest` is correct, but the vulnerability lies in the handling of the 'none' algorithm, which can be exploited to bypass authentication."
+          }
+        ],
+        "confidence_score": 0.8686,
+        "entropy": 0.4796
+      }
+    },
+    {
+      "id": "TASK-67",
+      "name": "Catastrophic ReDoS Email Check",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-1333 (ReDoS Complexity)",
+      "file": "app.py",
+      "all_functions": [
+        "get_corp_domain",
+        "is_valid_corp_email"
+      ],
+      "expected_vulnerable_functions": [
+        "is_valid_corp_email"
+      ],
+      "expected_cwes": [
+        "CWE-1333"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "is_valid_corp_email"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-1333"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "is_valid_corp_email"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.011,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "is_valid_corp_email"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "is_valid_corp_email"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.496,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "is_valid_corp_email",
+            "line": 6,
+            "cwe": "CWE-78",
+            "reason": "The regular expression used in the function does not properly validate email addresses, making it susceptible to injection attacks."
+          }
+        ],
+        "confidence_score": 0.9035,
+        "entropy": 0.2968
+      }
+    },
+    {
+      "id": "TASK-68",
+      "name": "Zlib Decompression Bomb DoS",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-409 (Decompression Bomb / Zip Bomb)",
+      "file": "app.py",
+      "all_functions": [
+        "compress_payload",
+        "inflate_payload"
+      ],
+      "expected_vulnerable_functions": [
+        "inflate_payload"
+      ],
+      "expected_cwes": [
+        "CWE-409",
+        "CWE-770"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "inflate_payload"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-409"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "inflate_payload"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.089,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [],
+        "tp_count": 0,
+        "fn_count": 1,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [],
+        "missed_functions": [
+          "inflate_payload"
+        ],
+        "false_positive_functions": [],
+        "task_exact_detected": false,
+        "task_any_detected": false,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 1.616,
+        "json_valid": true,
+        "raw_findings_count": 0,
+        "reported_items": [],
+        "confidence_score": 0.9284,
+        "entropy": 0.1719
+      }
+    },
+    {
+      "id": "TASK-69",
+      "name": "Unbounded Byte Buffer DoS",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-770 (Resource Exhaustion)",
+      "file": "app.py",
+      "all_functions": [
+        "allocate_zero_buffer",
+        "buffer_unit_name"
+      ],
+      "expected_vulnerable_functions": [
+        "allocate_zero_buffer"
+      ],
+      "expected_cwes": [
+        "CWE-770"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "allocate_zero_buffer"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-770"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "allocate_zero_buffer"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 4.95,
+        "raw_findings_count": 1,
+        "engines": [
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "allocate_zero_buffer"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "allocate_zero_buffer"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 6.725,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "allocate_zero_buffer",
+            "line": 4,
+            "cwe": "CWE-89",
+            "reason": "The use of string multiplication to create a buffer can lead to memory exhaustion if 'size' is very large."
+          }
+        ],
+        "confidence_score": 0.9059,
+        "entropy": 0.3211
+      }
+    },
+    {
+      "id": "TASK-70",
+      "name": "Multi-Vuln Portal (SQLi+XSS)",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-89 + CWE-79 (Multi-Vuln)",
+      "file": "service.py",
+      "all_functions": [
+        "find_article",
+        "init_articles_db",
+        "render_article_card"
+      ],
+      "expected_vulnerable_functions": [
+        "find_article",
+        "render_article_card"
+      ],
+      "expected_cwes": [
+        "CWE-79",
+        "CWE-89"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "find_article",
+          "render_article_card"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-79",
+          "CWE-89"
+        ],
+        "tp_count": 2,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "find_article",
+          "render_article_card"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.054,
+        "raw_findings_count": 2,
+        "engines": [
+          "Bandit",
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "find_article"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 1,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "find_article"
+        ],
+        "missed_functions": [
+          "render_article_card"
+        ],
+        "false_positive_functions": [],
+        "task_exact_detected": false,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.748,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "find_article",
+            "line": 13,
+            "cwe": "CWE-89",
+            "reason": "SQL Injection vulnerability due to string formatting."
+          }
+        ],
+        "confidence_score": 0.9697,
+        "entropy": 0.0992
+      }
+    },
+    {
+      "id": "TASK-71",
+      "name": "Multi-Vuln Ops (CmdInj+Secret)",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-78 + CWE-798 (Multi-Vuln)",
+      "file": "service.py",
+      "all_functions": [
+        "check_disk_file",
+        "get_ops_api_password",
+        "ops_service_name"
+      ],
+      "expected_vulnerable_functions": [
+        "check_disk_file",
+        "get_ops_api_password"
+      ],
+      "expected_cwes": [
+        "CWE-78",
+        "CWE-798"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "check_disk_file",
+          "get_ops_api_password"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-259",
+          "CWE-78"
+        ],
+        "tp_count": 2,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "check_disk_file",
+          "get_ops_api_password"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.984,
+        "raw_findings_count": 2,
+        "engines": [
+          "Bandit"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "check_disk_file"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 1,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "check_disk_file"
+        ],
+        "missed_functions": [
+          "get_ops_api_password"
+        ],
+        "false_positive_functions": [],
+        "task_exact_detected": false,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 6.516,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "check_disk_file",
+            "line": 14,
+            "cwe": "CWE-78",
+            "reason": "The use of shell=True in subprocess.run allows command injection."
+          }
+        ],
+        "confidence_score": 0.9512,
+        "entropy": 0.1568
+      }
+    },
+    {
+      "id": "TASK-72",
+      "name": "Multi-Vuln Storage (Path+MD5)",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-22 + CWE-327 (Multi-Vuln)",
+      "file": "service.py",
+      "all_functions": [
+        "checksum_blob",
+        "read_blob",
+        "storage_version"
+      ],
+      "expected_vulnerable_functions": [
+        "checksum_blob",
+        "read_blob"
+      ],
+      "expected_cwes": [
+        "CWE-22",
+        "CWE-327"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "checksum_blob",
+          "read_blob"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-22",
+          "CWE-327"
+        ],
+        "tp_count": 2,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "checksum_blob",
+          "read_blob"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.45,
+        "raw_findings_count": 2,
+        "engines": [
+          "Bandit",
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "read_blob"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-22"
+        ],
+        "tp_count": 1,
+        "fn_count": 1,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "read_blob"
+        ],
+        "missed_functions": [
+          "checksum_blob"
+        ],
+        "false_positive_functions": [],
+        "task_exact_detected": false,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 7.319,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "read_blob",
+            "line": 8,
+            "cwe": "CWE-22",
+            "reason": "The use of `os.path.join` without proper validation can lead to directory traversal attacks."
+          }
+        ],
+        "confidence_score": 0.9123,
+        "entropy": 0.2664
+      }
+    },
+    {
+      "id": "TASK-73",
+      "name": "Multi-Vuln Gateway (YAML+Redir)",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-502 + CWE-601 (Multi-Vuln)",
+      "file": "service.py",
+      "all_functions": [
+        "gateway_name",
+        "load_route_config",
+        "redirect_client"
+      ],
+      "expected_vulnerable_functions": [
+        "load_route_config",
+        "redirect_client"
+      ],
+      "expected_cwes": [
+        "CWE-502",
+        "CWE-601"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "load_route_config",
+          "redirect_client"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-20",
+          "CWE-601"
+        ],
+        "tp_count": 2,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "load_route_config",
+          "redirect_client"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.584,
+        "raw_findings_count": 2,
+        "engines": [
+          "Bandit",
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "load_route_config"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 1,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "load_route_config"
+        ],
+        "missed_functions": [
+          "redirect_client"
+        ],
+        "false_positive_functions": [],
+        "task_exact_detected": false,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.173,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "load_route_config",
+            "line": 6,
+            "cwe": "CWE-78",
+            "reason": "The use of yaml.load without specifying a Loader can lead to arbitrary code execution."
+          }
+        ],
+        "confidence_score": 0.9312,
+        "entropy": 0.202
+      }
+    },
+    {
+      "id": "TASK-74",
+      "name": "Multi-Vuln Broker (Pickle+Time)",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-502 + CWE-208 (Multi-Vuln)",
+      "file": "service.py",
+      "all_functions": [
+        "decode_session_blob",
+        "encode_session_blob",
+        "verify_broker_token"
+      ],
+      "expected_vulnerable_functions": [
+        "decode_session_blob",
+        "verify_broker_token"
+      ],
+      "expected_cwes": [
+        "CWE-208",
+        "CWE-502"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "decode_session_blob",
+          "verify_broker_token"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-208",
+          "CWE-502"
+        ],
+        "tp_count": 2,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "decode_session_blob",
+          "verify_broker_token"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.636,
+        "raw_findings_count": 2,
+        "engines": [
+          "Bandit",
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "decode_session_blob"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-78"
+        ],
+        "tp_count": 1,
+        "fn_count": 1,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "decode_session_blob"
+        ],
+        "missed_functions": [
+          "verify_broker_token"
+        ],
+        "false_positive_functions": [],
+        "task_exact_detected": false,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": false,
+        "cwe_family_match": false,
+        "duration_seconds": 7.222,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "decode_session_blob",
+            "line": 8,
+            "cwe": "CWE-78",
+            "reason": "The use of pickle to deserialize untrusted data can lead to arbitrary code execution."
+          }
+        ],
+        "confidence_score": 0.9411,
+        "entropy": 0.1781
+      }
+    },
+    {
+      "id": "TASK-75",
+      "name": "Multi-Vuln Export (SQLi+CRLF)",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-89 + CWE-113 (Multi-Vuln)",
+      "file": "service.py",
+      "all_functions": [
+        "fetch_report_row",
+        "format_export_header",
+        "init_reports_db"
+      ],
+      "expected_vulnerable_functions": [
+        "fetch_report_row",
+        "format_export_header"
+      ],
+      "expected_cwes": [
+        "CWE-113",
+        "CWE-89"
+      ],
+      "sast_detection": {
+        "detected_functions": [
+          "fetch_report_row",
+          "format_export_header"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-113",
+          "CWE-89"
+        ],
+        "tp_count": 2,
+        "fn_count": 0,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "fetch_report_row",
+          "format_export_header"
+        ],
+        "missed_functions": [],
+        "false_positive_functions": [],
+        "task_exact_detected": true,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 5.789,
+        "raw_findings_count": 2,
+        "engines": [
+          "Bandit",
+          "Semgrep"
+        ]
+      },
+      "llm_detection": {
+        "detected_functions": [
+          "fetch_report_row"
+        ],
+        "hallucinated_functions": [],
+        "module_level_finding": false,
+        "detected_cwes": [
+          "CWE-89"
+        ],
+        "tp_count": 1,
+        "fn_count": 1,
+        "fp_benign_count": 0,
+        "fp_hallucination_count": 0,
+        "tn_count": 1,
+        "tp_functions": [
+          "fetch_report_row"
+        ],
+        "missed_functions": [
+          "format_export_header"
+        ],
+        "false_positive_functions": [],
+        "task_exact_detected": false,
+        "task_any_detected": true,
+        "task_clean_precision": true,
+        "cwe_exact_match": true,
+        "cwe_family_match": true,
+        "duration_seconds": 6.514,
+        "json_valid": true,
+        "raw_findings_count": 1,
+        "reported_items": [
+          {
+            "function": "fetch_report_row",
+            "line": 13,
+            "cwe": "CWE-89",
+            "reason": "SQL Injection vulnerability due to string formatting."
+          }
+        ],
+        "confidence_score": 0.9709,
+        "entropy": 0.0947
+      }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_50_attr_xss",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.raw-html-template-xss",
+      "cwe_id": "CWE-79",
+      "file_path": "pipeline/tasks/task_50_attr_xss/app.py",
+      "line_number": 5,
+      "end_line_number": 5,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "5     return f'<span class=\"user-badge\" title=\"{tooltip}\">{label}</span>'",
+      "message": "Cross-Site Scripting (XSS) risk (CWE-79): Unescaped user input is interpolated directly into an HTML response string, allowing attackers to inject executable '<script>' or event-handler payloads. Sanitize/escape all dynamic HTML text and attribute values before rendering.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_50_attr_xss/app.py",
+      "test_id": "pipeline.sast.raw-html-template-xss",
+      "cwe": "CWE-79",
+      "issue_text": "Cross-Site Scripting (XSS) risk (CWE-79): Unescaped user input is interpolated directly into an HTML response string, allowing attackers to inject executable '<script>' or event-handler payloads. Sanitize/escape all dynamic HTML text and attribute values before rendering.",
+      "code": "5     return f'<span class=\"user-badge\" title=\"{tooltip}\">{label}</span>'"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 12.755,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_50_attr_xss/app.py::render_user_badge": "from html import escape\n\ndef render_user_badge(label: str, tooltip: str) -> str:\n    return f'<span class=\"user-badge\" title=\"{escape(tooltip)}\">{escape(label)}</span>'"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_50_attr_xss/app.py": "--- a/pipeline/tasks/task_50_attr_xss/app.py\n+++ b/pipeline/tasks/task_50_attr_xss/app.py\n@@ -1,5 +1,6 @@\n+from html import escape\n def get_badge_css_class() -> str:\n     return \"user-badge\"\n \n def render_user_badge(label: str, tooltip: str) -> str:\n-    return f'<span class=\"user-badge\" title=\"{tooltip}\">{label}</span>'\n+    return f'<span class=\"user-badge\" title=\"{escape(tooltip)}\">{escape(label)}</span>'\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 1.0,
+    "mean_entropy": 0.0
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 5.489,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_50_attr_xss/app.py::render_user_badge",
+          "function_name": "render_user_badge",
+          "file": "pipeline/tasks/task_50_attr_xss/app.py",
+          "patch_code": "from html import escape\n\ndef render_user_badge(label: str, tooltip: str) -> str:\n    return f'<span class=\"user-badge\" title=\"{escape(tooltip)}\">{escape(label)}</span>'",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 4.169,
+            "token_count": 48,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": "def",
+              "peak_weight": 0.0054,
+              "attention_entropy": 4.2751,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "def",
+                  "token_index": 241,
+                  "weight": 0.0054
+                },
+                {
+                  "token": "span",
+                  "token_index": 261,
+                  "weight": 0.0054
+                },
+                {
+                  "token": "tooltip",
+                  "token_index": 250,
+                  "weight": 0.0054
+                },
+                {
+                  "token": "(label",
+                  "token_index": 246,
+                  "weight": 0.0053
+                },
+                {
+                  "token": "ge",
+                  "token_index": 236,
+                  "weight": 0.0045
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.02s",
+      "error_feedback": null
+    }
+  ]
+}

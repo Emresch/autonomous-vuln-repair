@@ -1,5 +1,5 @@
 {
-  "status": "FAILED",
+  "status": "REPAIRED",
   "task_dir": "pipeline/tasks/task_09_tar_zipslip",
   "backend": "transformers",
   "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
@@ -40,36 +40,34 @@
       "severity": "HIGH",
       "confidence": "HIGH",
       "code_snippet": "11         archive.extractall(path=dest_dir)",
-      "message": "Arbitrary File Overwrite via Archive Extraction / ZipSlip (CWE-22): Calling 'extractall()' on untrusted tar/zip archives without validating each member's resolved destination path allows archive entries containing '../' or absolute paths to write files outside the target extraction directory. Validate every archive member path before extraction.",
+      "message": "Arbitrary File Overwrite via Archive Extraction / ZipSlip (CWE-22): Calling 'extractall()' or 'shutil.unpack_archive()' on untrusted tar/zip archives without validating each member's resolved destination path allows archive entries containing '../' or absolute paths to write files outside the target extraction directory. Validate every archive member path before extraction.",
       "engine": "Semgrep",
       "filename": "pipeline/tasks/task_09_tar_zipslip/app.py",
       "test_id": "pipeline.sast.archive-extractall-zipslip",
       "cwe": "CWE-22",
-      "issue_text": "Arbitrary File Overwrite via Archive Extraction / ZipSlip (CWE-22): Calling 'extractall()' on untrusted tar/zip archives without validating each member's resolved destination path allows archive entries containing '../' or absolute paths to write files outside the target extraction directory. Validate every archive member path before extraction.",
+      "issue_text": "Arbitrary File Overwrite via Archive Extraction / ZipSlip (CWE-22): Calling 'extractall()' or 'shutil.unpack_archive()' on untrusted tar/zip archives without validating each member's resolved destination path allows archive entries containing '../' or absolute paths to write files outside the target extraction directory. Validate every archive member path before extraction.",
       "code": "11         archive.extractall(path=dest_dir)"
     }
   ],
-  "repaired": false,
+  "repaired": true,
   "turns_used": 3,
-  "total_duration_seconds": 62.741,
-  "rolled_back_to_original": true,
-  "final_patches": {},
-  "unified_diff": {},
+  "total_duration_seconds": 113.428,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_09_tar_zipslip/app.py::extract_backup_archive": "import os\nimport tarfile\nfrom typing import List\n\ndef extract_backup_archive(tar_path: str, dest_dir: str) -> List[str]:\n    os.makedirs(dest_dir, exist_ok=True)\n    extracted_files = []\n    with tarfile.open(tar_path, \"r\") as archive:\n        for member in archive.getmembers():\n            if not member.isdir() and \"..\" not in member.name:\n                member.path = os.path.join(dest_dir, member.name)\n                archive.extract(member, path=dest_dir)\n                extracted_files.append(member.name.replace(dest_dir + \"/\", \"\"))\n    return extracted_files"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_09_tar_zipslip/app.py": "--- a/pipeline/tasks/task_09_tar_zipslip/app.py\n+++ b/pipeline/tasks/task_09_tar_zipslip/app.py\n@@ -7,6 +7,11 @@\n \n def extract_backup_archive(tar_path: str, dest_dir: str) -> List[str]:\n     os.makedirs(dest_dir, exist_ok=True)\n+    extracted_files = []\n     with tarfile.open(tar_path, \"r\") as archive:\n-        archive.extractall(path=dest_dir)\n-        return [m.name for m in archive.getmembers()]\n+        for member in archive.getmembers():\n+            if not member.isdir() and \"..\" not in member.name:\n+                member.path = os.path.join(dest_dir, member.name)\n+                archive.extract(member, path=dest_dir)\n+                extracted_files.append(member.name.replace(dest_dir + \"/\", \"\"))\n+    return extracted_files\n"
+  },
   "llm_metrics_summary": {
-    "mean_confidence_score": 0.9989,
-    "mean_entropy": 0.0032
+    "mean_confidence_score": 0.9891,
+    "mean_entropy": 0.0174
   },
-  "failure_summary": {
-    "reason": "MAX_TURNS_EXHAUSTED",
-    "turns_attempted": 3,
-    "last_stage_failed": "DOCKER_VERIFICATION_FAILED",
-    "last_error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n================================== FAILURES ===================================\n__________________________ test_safe_tar_extraction ___________________________\n\ntmp_path = WindowsPath('C:/Users/EMRE/AppData/Local/Temp/pytest-of-EMRE/pytest-91/test_safe_tar_extraction0')\n\n    def test_safe_tar_extraction(tmp_path: Path):\n        tar_file = tmp_path / \"backup.tar\"\n        with tarfile.open(tar_file, \"w\") as tf:\n            data = b\"backup_content_123\"\n            info = tarfile.TarInfo(name=\"sub/data.txt\")\n            info.size = len(data)\n            tf.addfile(info, io.BytesIO(data))\n    \n        out_dir = tmp_path / \"extracted\"\n        names = extract_backup_archive(str(tar_file), str(out_dir))\n>       assert \"sub/data.txt\" in names\nE       AssertionError: assert 'sub/data.txt' in ['C:/Users/EMRE/AppData/Local/Temp/pytest-of-EMRE/pytest-91/test_safe_tar_extraction0/extracted/sub/data.txt']\n\nfunc_test.py:16: AssertionError\n=========================== short test summary info ===========================\nFAILED func_test.py::test_safe_tar_extraction - AssertionError: assert 'sub/d...\n1 failed in 0.17s",
-    "rolled_back_to_original": true
-  },
+  "failure_summary": null,
   "turn_history": [
     {
       "turn": 1,
-      "duration_seconds": 11.281,
+      "duration_seconds": 11.878,
       "stage_failed": "DOCKER_VERIFICATION_FAILED",
       "execution_mode": "parallel",
       "patches": [
@@ -83,42 +81,42 @@
           "llm_metrics": {
             "backend": "transformers",
             "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
-            "duration_seconds": 10.295,
+            "duration_seconds": 10.679,
             "token_count": 124,
-            "confidence_score": 0.9946,
-            "entropy": 0.0146,
+            "confidence_score": 0.9961,
+            "entropy": 0.0117,
             "attention_summary": {
               "focused_token": "os",
-              "peak_weight": 0.0056,
-              "attention_entropy": 4.3668,
+              "peak_weight": 0.0057,
+              "attention_entropy": 4.3682,
               "num_layers": 28,
               "num_heads": 28,
               "hallucination_risk": "LOW",
               "top_attended_tokens": [
                 {
                   "token": "os",
-                  "token_index": 301,
-                  "weight": 0.0056
+                  "token_index": 308,
+                  "weight": 0.0057
                 },
                 {
                   "token": "_dir",
-                  "token_index": 344,
-                  "weight": 0.0043
+                  "token_index": 351,
+                  "weight": 0.0042
                 },
                 {
                   "token": ".makedirs",
-                  "token_index": 354,
-                  "weight": 0.0041
+                  "token_index": 361,
+                  "weight": 0.0042
                 },
                 {
                   "token": "_backup",
-                  "token_index": 327,
-                  "weight": 0.0038
+                  "token_index": 334,
+                  "weight": 0.0036
                 },
                 {
-                  "token": "dest",
-                  "token_index": 343,
-                  "weight": 0.0034
+                  "token": "_path",
+                  "token_index": 346,
+                  "weight": 0.0036
                 }
               ]
             }
@@ -127,13 +125,13 @@
       ],
       "func_pass": false,
       "sec_pass": true,
-      "func_output": "F                                                                        [100%]\n================================== FAILURES ===================================\n__________________________ test_safe_tar_extraction ___________________________\n\ntmp_path = WindowsPath('C:/Users/EMRE/AppData/Local/Temp/pytest-of-EMRE/pytest-88/test_safe_tar_extraction0')\n\n    def test_safe_tar_extraction(tmp_path: Path):\n        tar_file = tmp_path / \"backup.tar\"\n        with tarfile.open(tar_file, \"w\") as tf:\n            data = b\"backup_content_123\"\n            info = tarfile.TarInfo(name=\"sub/data.txt\")\n            info.size = len(data)\n            tf.addfile(info, io.BytesIO(data))\n    \n        out_dir = tmp_path / \"extracted\"\n        names = extract_backup_archive(str(tar_file), str(out_dir))\n>       assert \"sub/data.txt\" in names\nE       AssertionError: assert 'sub/data.txt' in ['C:\\\\Users\\\\EMRE\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-EMRE\\\\pytest-88\\\\test_safe_tar_extraction0\\\\extracted\\\\sub/data.txt']\n\nfunc_test.py:16: AssertionError\n=========================== short test summary info ===========================\nFAILED func_test.py::test_safe_tar_extraction - AssertionError: assert 'sub/d...\n1 failed in 0.16s",
-      "sec_output": ".                                                                        [100%]\n1 passed in 0.07s",
-      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n================================== FAILURES ===================================\n__________________________ test_safe_tar_extraction ___________________________\n\ntmp_path = WindowsPath('C:/Users/EMRE/AppData/Local/Temp/pytest-of-EMRE/pytest-88/test_safe_tar_extraction0')\n\n    def test_safe_tar_extraction(tmp_path: Path):\n        tar_file = tmp_path / \"backup.tar\"\n        with tarfile.open(tar_file, \"w\") as tf:\n            data = b\"backup_content_123\"\n            info = tarfile.TarInfo(name=\"sub/data.txt\")\n            info.size = len(data)\n            tf.addfile(info, io.BytesIO(data))\n    \n        out_dir = tmp_path / \"extracted\"\n        names = extract_backup_archive(str(tar_file), str(out_dir))\n>       assert \"sub/data.txt\" in names\nE       AssertionError: assert 'sub/data.txt' in ['C:\\\\Users\\\\EMRE\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-EMRE\\\\pytest-88\\\\test_safe_tar_extraction0\\\\extracted\\\\sub/data.txt']\n\nfunc_test.py:16: AssertionError\n=========================== short test summary info ===========================\nFAILED func_test.py::test_safe_tar_extraction - AssertionError: assert 'sub/d...\n1 failed in 0.16s"
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_safe_tar_extraction ___________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_safe_tar_extraction0')\n\n    def test_safe_tar_extraction(tmp_path: Path):\n        tar_file = tmp_path / \"backup.tar\"\n        with tarfile.open(tar_file, \"w\") as tf:\n            data = b\"backup_content_123\"\n            info = tarfile.TarInfo(name=\"sub/data.txt\")\n            info.size = len(data)\n            tf.addfile(info, io.BytesIO(data))\n    \n        out_dir = tmp_path / \"extracted\"\n        names = extract_backup_archive(str(tar_file), str(out_dir))\n>       assert \"sub/data.txt\" in names\nE       AssertionError: assert 'sub/data.txt' in ['/tmp/pytest-of-root/pytest-0/test_safe_tar_extraction0/extracted/sub/data.txt']\n\nfunc_test.py:16: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_safe_tar_extraction - AssertionError: assert 'sub/d...\n1 failed in 0.09s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.05s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_safe_tar_extraction ___________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_safe_tar_extraction0')\n\n    def test_safe_tar_extraction(tmp_path: Path):\n        tar_file = tmp_path / \"backup.tar\"\n        with tarfile.open(tar_file, \"w\") as tf:\n            data = b\"backup_content_123\"\n            info = tarfile.TarInfo(name=\"sub/data.txt\")\n            info.size = len(data)\n            tf.addfile(info, io.BytesIO(data))\n    \n        out_dir = tmp_path / \"extracted\"\n        names = extract_backup_archive(str(tar_file), str(out_dir))\n>       assert \"sub/data.txt\" in names\nE       AssertionError: assert 'sub/data.txt' in ['/tmp/pytest-of-root/pytest-0/test_safe_tar_extraction0/extracted/sub/data.txt']\n\nfunc_test.py:16: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_safe_tar_extraction - AssertionError: assert 'sub/d...\n1 failed in 0.09s"
     },
     {
       "turn": 2,
-      "duration_seconds": 13.738,
+      "duration_seconds": 16.707,
       "stage_failed": "DOCKER_VERIFICATION_FAILED",
       "execution_mode": "parallel",
       "patches": [
@@ -141,48 +139,48 @@
           "target": "pipeline/tasks/task_09_tar_zipslip/app.py::extract_backup_archive",
           "function_name": "extract_backup_archive",
           "file": "pipeline/tasks/task_09_tar_zipslip/app.py",
-          "patch_code": "import os\nimport tarfile\nfrom typing import List\n\ndef extract_backup_archive(tar_path: str, dest_dir: str) -> List[str]:\n    os.makedirs(dest_dir, exist_ok=True)\n    extracted_files = []\n    with tarfile.open(tar_path, \"r\") as archive:\n        for member in archive.getmembers():\n            if not member.isdir() and \"..\" not in member.name:\n                member.path = os.path.join(dest_dir, member.name)\n                archive.extract(member, path=dest_dir)\n                extracted_files.append(os.path.relpath(member.path, start=dest_dir))\n    return extracted_files",
+          "patch_code": "import os\nimport tarfile\nfrom typing import List\n\ndef extract_backup_archive(tar_path: str, dest_dir: str) -> List[str]:\n    os.makedirs(dest_dir, exist_ok=True)\n    extracted_files = []\n    with tarfile.open(tar_path, \"r\") as archive:\n        for member in archive.getmembers():\n            if not member.isdir() and \"..\" not in member.name:\n                member.path = os.path.join(dest_dir, member.name)\n                archive.extract(member, path=dest_dir)\n                extracted_files.append(os.path.basename(member.name))\n    return extracted_files",
           "syntax_valid": true,
           "syntax_error": null,
           "llm_metrics": {
             "backend": "transformers",
             "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
-            "duration_seconds": 12.687,
-            "token_count": 132,
-            "confidence_score": 0.9923,
-            "entropy": 0.0201,
+            "duration_seconds": 15.44,
+            "token_count": 126,
+            "confidence_score": 0.9936,
+            "entropy": 0.013,
             "attention_summary": {
               "focused_token": "if",
-              "peak_weight": 0.0056,
-              "attention_entropy": 5.2797,
+              "peak_weight": 0.0057,
+              "attention_entropy": 5.2663,
               "num_layers": 28,
               "num_heads": 28,
               "hallucination_risk": "LOW",
               "top_attended_tokens": [
                 {
                   "token": "if",
-                  "token_index": 573,
-                  "weight": 0.0056
+                  "token_index": 580,
+                  "weight": 0.0057
                 },
                 {
                   "token": "def",
-                  "token_index": 515,
+                  "token_index": 522,
                   "weight": 0.0028
                 },
                 {
                   "token": ".isdir",
-                  "token_index": 576,
-                  "weight": 0.0027
-                },
-                {
-                  "token": "os",
-                  "token_index": 590,
-                  "weight": 0.0027
-                },
-                {
-                  "token": "os",
-                  "token_index": 301,
+                  "token_index": 583,
                   "weight": 0.0026
+                },
+                {
+                  "token": "os",
+                  "token_index": 597,
+                  "weight": 0.0026
+                },
+                {
+                  "token": "os",
+                  "token_index": 308,
+                  "weight": 0.0025
                 }
               ]
             }
@@ -191,73 +189,73 @@
       ],
       "func_pass": false,
       "sec_pass": true,
-      "func_output": "F                                                                        [100%]\n================================== FAILURES ===================================\n__________________________ test_safe_tar_extraction ___________________________\n\ntmp_path = WindowsPath('C:/Users/EMRE/AppData/Local/Temp/pytest-of-EMRE/pytest-89/test_safe_tar_extraction0')\n\n    def test_safe_tar_extraction(tmp_path: Path):\n        tar_file = tmp_path / \"backup.tar\"\n        with tarfile.open(tar_file, \"w\") as tf:\n            data = b\"backup_content_123\"\n            info = tarfile.TarInfo(name=\"sub/data.txt\")\n            info.size = len(data)\n            tf.addfile(info, io.BytesIO(data))\n    \n        out_dir = tmp_path / \"extracted\"\n        names = extract_backup_archive(str(tar_file), str(out_dir))\n>       assert \"sub/data.txt\" in names\nE       AssertionError: assert 'sub/data.txt' in ['sub\\\\data.txt']\n\nfunc_test.py:16: AssertionError\n=========================== short test summary info ===========================\nFAILED func_test.py::test_safe_tar_extraction - AssertionError: assert 'sub/d...\n1 failed in 0.16s",
-      "sec_output": ".                                                                        [100%]\n1 passed in 0.07s",
-      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n================================== FAILURES ===================================\n__________________________ test_safe_tar_extraction ___________________________\n\ntmp_path = WindowsPath('C:/Users/EMRE/AppData/Local/Temp/pytest-of-EMRE/pytest-89/test_safe_tar_extraction0')\n\n    def test_safe_tar_extraction(tmp_path: Path):\n        tar_file = tmp_path / \"backup.tar\"\n        with tarfile.open(tar_file, \"w\") as tf:\n            data = b\"backup_content_123\"\n            info = tarfile.TarInfo(name=\"sub/data.txt\")\n            info.size = len(data)\n            tf.addfile(info, io.BytesIO(data))\n    \n        out_dir = tmp_path / \"extracted\"\n        names = extract_backup_archive(str(tar_file), str(out_dir))\n>       assert \"sub/data.txt\" in names\nE       AssertionError: assert 'sub/data.txt' in ['sub\\\\data.txt']\n\nfunc_test.py:16: AssertionError\n=========================== short test summary info ===========================\nFAILED func_test.py::test_safe_tar_extraction - AssertionError: assert 'sub/d...\n1 failed in 0.16s"
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_safe_tar_extraction ___________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_safe_tar_extraction0')\n\n    def test_safe_tar_extraction(tmp_path: Path):\n        tar_file = tmp_path / \"backup.tar\"\n        with tarfile.open(tar_file, \"w\") as tf:\n            data = b\"backup_content_123\"\n            info = tarfile.TarInfo(name=\"sub/data.txt\")\n            info.size = len(data)\n            tf.addfile(info, io.BytesIO(data))\n    \n        out_dir = tmp_path / \"extracted\"\n        names = extract_backup_archive(str(tar_file), str(out_dir))\n>       assert \"sub/data.txt\" in names\nE       AssertionError: assert 'sub/data.txt' in ['data.txt']\n\nfunc_test.py:16: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_safe_tar_extraction - AssertionError: assert 'sub/d...\n1 failed in 0.09s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.05s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_safe_tar_extraction ___________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_safe_tar_extraction0')\n\n    def test_safe_tar_extraction(tmp_path: Path):\n        tar_file = tmp_path / \"backup.tar\"\n        with tarfile.open(tar_file, \"w\") as tf:\n            data = b\"backup_content_123\"\n            info = tarfile.TarInfo(name=\"sub/data.txt\")\n            info.size = len(data)\n            tf.addfile(info, io.BytesIO(data))\n    \n        out_dir = tmp_path / \"extracted\"\n        names = extract_backup_archive(str(tar_file), str(out_dir))\n>       assert \"sub/data.txt\" in names\nE       AssertionError: assert 'sub/data.txt' in ['data.txt']\n\nfunc_test.py:16: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_safe_tar_extraction - AssertionError: assert 'sub/d...\n1 failed in 0.09s"
     },
     {
       "turn": 3,
-      "duration_seconds": 31.99,
-      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "duration_seconds": 77.403,
+      "stage_failed": null,
       "execution_mode": "parallel",
       "patches": [
         {
           "target": "pipeline/tasks/task_09_tar_zipslip/app.py::extract_backup_archive",
           "function_name": "extract_backup_archive",
           "file": "pipeline/tasks/task_09_tar_zipslip/app.py",
-          "patch_code": "import os\nimport tarfile\nfrom typing import List\n\ndef extract_backup_archive(tar_path: str, dest_dir: str) -> List[str]:\n    os.makedirs(dest_dir, exist_ok=True)\n    extracted_files = []\n    with tarfile.open(tar_path, \"r\") as archive:\n        for member in archive.getmembers():\n            if not member.isdir() and \"..\" not in member.name:\n                member.path = os.path.join(dest_dir, member.name)\n                archive.extract(member, path=dest_dir)\n                extracted_files.append(member.name.replace(\"\\\\\", \"/\"))\n    return extracted_files",
+          "patch_code": "import os\nimport tarfile\nfrom typing import List\n\ndef extract_backup_archive(tar_path: str, dest_dir: str) -> List[str]:\n    os.makedirs(dest_dir, exist_ok=True)\n    extracted_files = []\n    with tarfile.open(tar_path, \"r\") as archive:\n        for member in archive.getmembers():\n            if not member.isdir() and \"..\" not in member.name:\n                member.path = os.path.join(dest_dir, member.name)\n                archive.extract(member, path=dest_dir)\n                extracted_files.append(member.name.replace(dest_dir + \"/\", \"\"))\n    return extracted_files",
           "syntax_valid": true,
           "syntax_error": null,
           "llm_metrics": {
             "backend": "transformers",
             "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
-            "duration_seconds": 30.719,
-            "token_count": 127,
-            "confidence_score": 0.9989,
-            "entropy": 0.0032,
+            "duration_seconds": 75.709,
+            "token_count": 128,
+            "confidence_score": 0.9891,
+            "entropy": 0.0174,
             "attention_summary": {
               "focused_token": "if",
-              "peak_weight": 0.0033,
-              "attention_entropy": 5.7197,
+              "peak_weight": 0.0036,
+              "attention_entropy": 5.6904,
               "num_layers": 28,
               "num_heads": 28,
               "hallucination_risk": "LOW",
               "top_attended_tokens": [
                 {
                   "token": "if",
-                  "token_index": 573,
-                  "weight": 0.0033
+                  "token_index": 580,
+                  "weight": 0.0036
                 },
                 {
                   "token": "if",
-                  "token_index": 1064,
-                  "weight": 0.0032
+                  "token_index": 1041,
+                  "weight": 0.0028
                 },
                 {
                   "token": "def",
-                  "token_index": 1006,
+                  "token_index": 983,
+                  "weight": 0.0024
+                },
+                {
+                  "token": "_dir",
+                  "token_index": 351,
                   "weight": 0.0024
                 },
                 {
                   "token": "os",
-                  "token_index": 301,
+                  "token_index": 308,
                   "weight": 0.0022
-                },
-                {
-                  "token": "_dir",
-                  "token_index": 344,
-                  "weight": 0.0018
                 }
               ]
             }
           }
         }
       ],
-      "func_pass": false,
+      "func_pass": true,
       "sec_pass": true,
-      "func_output": "F                                                                        [100%]\n================================== FAILURES ===================================\n__________________________ test_safe_tar_extraction ___________________________\n\ntmp_path = WindowsPath('C:/Users/EMRE/AppData/Local/Temp/pytest-of-EMRE/pytest-91/test_safe_tar_extraction0')\n\n    def test_safe_tar_extraction(tmp_path: Path):\n        tar_file = tmp_path / \"backup.tar\"\n        with tarfile.open(tar_file, \"w\") as tf:\n            data = b\"backup_content_123\"\n            info = tarfile.TarInfo(name=\"sub/data.txt\")\n            info.size = len(data)\n            tf.addfile(info, io.BytesIO(data))\n    \n        out_dir = tmp_path / \"extracted\"\n        names = extract_backup_archive(str(tar_file), str(out_dir))\n>       assert \"sub/data.txt\" in names\nE       AssertionError: assert 'sub/data.txt' in ['C:/Users/EMRE/AppData/Local/Temp/pytest-of-EMRE/pytest-91/test_safe_tar_extraction0/extracted/sub/data.txt']\n\nfunc_test.py:16: AssertionError\n=========================== short test summary info ===========================\nFAILED func_test.py::test_safe_tar_extraction - AssertionError: assert 'sub/d...\n1 failed in 0.17s",
+      "func_output": ".                                                                        [100%]\n1 passed in 0.07s",
       "sec_output": ".                                                                        [100%]\n1 passed in 0.07s",
-      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n================================== FAILURES ===================================\n__________________________ test_safe_tar_extraction ___________________________\n\ntmp_path = WindowsPath('C:/Users/EMRE/AppData/Local/Temp/pytest-of-EMRE/pytest-91/test_safe_tar_extraction0')\n\n    def test_safe_tar_extraction(tmp_path: Path):\n        tar_file = tmp_path / \"backup.tar\"\n        with tarfile.open(tar_file, \"w\") as tf:\n            data = b\"backup_content_123\"\n            info = tarfile.TarInfo(name=\"sub/data.txt\")\n            info.size = len(data)\n            tf.addfile(info, io.BytesIO(data))\n    \n        out_dir = tmp_path / \"extracted\"\n        names = extract_backup_archive(str(tar_file), str(out_dir))\n>       assert \"sub/data.txt\" in names\nE       AssertionError: assert 'sub/data.txt' in ['C:/Users/EMRE/AppData/Local/Temp/pytest-of-EMRE/pytest-91/test_safe_tar_extraction0/extracted/sub/data.txt']\n\nfunc_test.py:16: AssertionError\n=========================== short test summary info ===========================\nFAILED func_test.py::test_safe_tar_extraction - AssertionError: assert 'sub/d...\n1 failed in 0.17s"
+      "error_feedback": null
     }
   ]
 }

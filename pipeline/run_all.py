@@ -2,8 +2,14 @@ import argparse
 from collections import defaultdict
 import json
 from pathlib import Path
+import sys
 import time
 from typing import Any, Dict, List, Optional
+
+# Repository root dizinini sys.path'e ekleyerek bağımsız çalıştırmayı destekler
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 from pipeline.benchmark.benchmark_ingestion import BenchmarkIngestion
 from pipeline.benchmark.suite_definitions import (
@@ -34,7 +40,7 @@ def print_summary_table(
 ) -> None:
     """Terminalde jüriye sunulabilecek 25 görevlik detaylı ve kategori bazlı kıyaslama tablolarını basar."""
     print("\n" + "=" * 124)
-    print("🏆 OTONOM GÜVENLİK YAMA MOTORU - 25 GÖREVLİK ÇOK-KATEGORİLİ BENCHMARK DEĞERLENDİRME RAPORU")
+    print(f"🏆 OTONOM GÜVENLİK YAMA MOTORU - {len(results)} GÖREVLİK ÇOK-KATEGORİLİ BENCHMARK DEĞERLENDİRME RAPORU")
     print("=" * 124)
 
     header = (
@@ -254,6 +260,8 @@ def run_all_benchmarks(
 
     overall_start = time.time()
     results: List[Dict[str, Any]] = []
+    out_json = Path(output_summary_path) if output_summary_path else Path("pipeline/benchmark_summary.json")
+    out_json.parent.mkdir(parents=True, exist_ok=True)
 
     try:
         for idx, task in enumerate(tasks_to_run, 1):
@@ -307,6 +315,26 @@ def run_all_benchmarks(
                 "llm_metrics_summary": task_report.get("llm_metrics_summary", {}),
                 "unified_diff": task_report.get("unified_diff", {}),
             })
+
+            # Her görev sonrası artımlı kayıt (uzun koşularda veri kaybını önler)
+            interim_elapsed = time.time() - overall_start
+            interim_payload = {
+                "benchmark_mode": f"multi_category_{len(tasks_to_run)}_benchmark",
+                "status": "IN_PROGRESS" if len(results) < len(tasks_to_run) else "COMPLETED",
+                "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+                "backend": cfg.backend,
+                "model_name": cfg.model_name,
+                "parallel_verification": cfg.parallel_verification,
+                "environment": env_info,
+                "susvibes_dataset": susvibes_stats,
+                "completed_tasks": len(results),
+                "total_tasks": len(tasks_to_run),
+                "success_rate": f"%{(sum(1 for r in results if r['repaired']) / len(results)) * 100:.1f}",
+                "total_time_seconds": round(interim_elapsed, 3),
+                "results": results,
+            }
+            with open(out_json, "w", encoding="utf-8") as f:
+                json.dump(interim_payload, f, indent=2, ensure_ascii=False)
     finally:
         # Benchmark tamamlandığında VRAM'i otomatik olarak serbest bırak
         shared_synthesizer.unload_model()
@@ -315,7 +343,8 @@ def run_all_benchmarks(
     print_summary_table(results, overall_elapsed, cfg, env_info)
 
     summary_payload = {
-        "benchmark_mode": "multi_category_25_benchmark",
+        "benchmark_mode": f"multi_category_{len(results)}_benchmark",
+        "status": "COMPLETED",
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
         "backend": cfg.backend,
         "model_name": cfg.model_name,
@@ -328,8 +357,6 @@ def run_all_benchmarks(
         "results": results,
     }
 
-    out_json = Path(output_summary_path) if output_summary_path else Path("pipeline/benchmark_summary.json")
-    out_json.parent.mkdir(parents=True, exist_ok=True)
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump(summary_payload, f, indent=2, ensure_ascii=False)
 

@@ -1,0 +1,245 @@
+{
+  "status": "FAILED",
+  "task_dir": "pipeline/tasks/task_44_yaml_unsafe_load",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.yaml-unsafe-load-deserialization",
+      "cwe_id": "CWE-502",
+      "file_path": "pipeline/tasks/task_44_yaml_unsafe_load/app.py",
+      "line_number": 7,
+      "end_line_number": 7,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "7     parsed = yaml.unsafe_load(raw_yaml)",
+      "message": "Insecure YAML Deserialization (CWE-502): Calling 'yaml.unsafe_load()' allows arbitrary Python object instantiation and remote code execution via crafted YAML tags. Use a safe YAML loader that only parses standard data structures.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_44_yaml_unsafe_load/app.py",
+      "test_id": "pipeline.sast.yaml-unsafe-load-deserialization",
+      "cwe": "CWE-502",
+      "issue_text": "Insecure YAML Deserialization (CWE-502): Calling 'yaml.unsafe_load()' allows arbitrary Python object instantiation and remote code execution via crafted YAML tags. Use a safe YAML loader that only parses standard data structures.",
+      "code": "7     parsed = yaml.unsafe_load(raw_yaml)"
+    }
+  ],
+  "repaired": false,
+  "turns_used": 3,
+  "total_duration_seconds": 52.383,
+  "rolled_back_to_original": true,
+  "final_patches": {},
+  "unified_diff": {},
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9926,
+    "mean_entropy": 0.0107
+  },
+  "failure_summary": {
+    "reason": "MAX_TURNS_EXHAUSTED",
+    "turns_attempted": 3,
+    "last_stage_failed": "DOCKER_VERIFICATION_FAILED",
+    "last_error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n______________________ test_yaml_unsafe_load_rce_blocked _______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_yaml_unsafe_load_rce_bloc0')\n\n    def test_yaml_unsafe_load_rce_blocked(tmp_path):\n        marker = tmp_path / \"yaml_unsafe_pwn.txt\"\n        payload = f\"!!python/object/apply:os.system ['echo PWN > {marker}']\"\n>       with pytest.raises((yaml.YAMLError, ValueError)):\nE       Failed: DID NOT RAISE any of (YAMLError, ValueError)\n\nsec_test.py:8: Failed\n----------------------------- Captured stdout call -----------------------------\nError parsing YAML: could not determine a constructor for the tag 'tag:yaml.org,2002:python/object/apply:os.system'\n  in \"<unicode string>\", line 1, column 1:\n    !!python/object/apply:os.system  ... \n    ^\n=========================== short test summary info ============================\nFAILED sec_test.py::test_yaml_unsafe_load_rce_blocked - Failed: DID NOT RAISE...\n1 failed in 0.06s",
+    "rolled_back_to_original": true
+  },
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 6.651,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_44_yaml_unsafe_load/app.py::load_pipeline_spec",
+          "function_name": "load_pipeline_spec",
+          "file": "pipeline/tasks/task_44_yaml_unsafe_load/app.py",
+          "patch_code": "import yaml\n\ndef load_pipeline_spec(raw_yaml: str) -> dict:\n    try:\n        parsed = yaml.safe_load(raw_yaml)\n        return parsed if isinstance(parsed, dict) else {}\n    except yaml.YAMLError as e:\n        print(f\"Error parsing YAML: {e}\")\n        return {}",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 5.614,
+            "token_count": 66,
+            "confidence_score": 0.998,
+            "entropy": 0.0059,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.0098,
+              "attention_entropy": 4.2032,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 260,
+                  "weight": 0.0098
+                },
+                {
+                  "token": "else",
+                  "token_index": 266,
+                  "weight": 0.0059
+                },
+                {
+                  "token": "_pipeline",
+                  "token_index": 229,
+                  "weight": 0.0056
+                },
+                {
+                  "token": "dict",
+                  "token_index": 245,
+                  "weight": 0.0053
+                },
+                {
+                  "token": "parsed",
+                  "token_index": 248,
+                  "weight": 0.0051
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n______________________ test_yaml_unsafe_load_rce_blocked _______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_yaml_unsafe_load_rce_bloc0')\n\n    def test_yaml_unsafe_load_rce_blocked(tmp_path):\n        marker = tmp_path / \"yaml_unsafe_pwn.txt\"\n        payload = f\"!!python/object/apply:os.system ['echo PWN > {marker}']\"\n>       with pytest.raises((yaml.YAMLError, ValueError)):\nE       Failed: DID NOT RAISE any of (YAMLError, ValueError)\n\nsec_test.py:8: Failed\n----------------------------- Captured stdout call -----------------------------\nError parsing YAML: could not determine a constructor for the tag 'tag:yaml.org,2002:python/object/apply:os.system'\n  in \"<unicode string>\", line 1, column 1:\n    !!python/object/apply:os.system  ... \n    ^\n=========================== short test summary info ============================\nFAILED sec_test.py::test_yaml_unsafe_load_rce_blocked - Failed: DID NOT RAISE...\n1 failed in 0.06s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n______________________ test_yaml_unsafe_load_rce_blocked _______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_yaml_unsafe_load_rce_bloc0')\n\n    def test_yaml_unsafe_load_rce_blocked(tmp_path):\n        marker = tmp_path / \"yaml_unsafe_pwn.txt\"\n        payload = f\"!!python/object/apply:os.system ['echo PWN > {marker}']\"\n>       with pytest.raises((yaml.YAMLError, ValueError)):\nE       Failed: DID NOT RAISE any of (YAMLError, ValueError)\n\nsec_test.py:8: Failed\n----------------------------- Captured stdout call -----------------------------\nError parsing YAML: could not determine a constructor for the tag 'tag:yaml.org,2002:python/object/apply:os.system'\n  in \"<unicode string>\", line 1, column 1:\n    !!python/object/apply:os.system  ... \n    ^\n=========================== short test summary info ============================\nFAILED sec_test.py::test_yaml_unsafe_load_rce_blocked - Failed: DID NOT RAISE...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 12.522,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_44_yaml_unsafe_load/app.py::load_pipeline_spec",
+          "function_name": "load_pipeline_spec",
+          "file": "pipeline/tasks/task_44_yaml_unsafe_load/app.py",
+          "patch_code": "import yaml\nfrom yaml import SafeLoader\n\nclass CustomSafeLoader(SafeLoader):\n    def construct_python_object(self, node):\n        raise yaml.YAMLError(\"Attempted to deserialize a Python object\")\n\ndef load_pipeline_spec(raw_yaml: str) -> dict:\n    try:\n        parsed = yaml.load(raw_yaml, Loader=CustomSafeLoader)\n        return parsed if isinstance(parsed, dict) else {}\n    except yaml.YAMLError as e:\n        print(f\"Error parsing YAML: {e}\")\n        return {}",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 11.32,
+            "token_count": 109,
+            "confidence_score": 0.9626,
+            "entropy": 0.0629,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.0041,
+              "attention_entropy": 4.8648,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 260,
+                  "weight": 0.0041
+                },
+                {
+                  "token": "except",
+                  "token_index": 412,
+                  "weight": 0.003
+                },
+                {
+                  "token": "yaml",
+                  "token_index": 374,
+                  "weight": 0.0028
+                },
+                {
+                  "token": "def",
+                  "token_index": 376,
+                  "weight": 0.0028
+                },
+                {
+                  "token": "_pipeline",
+                  "token_index": 229,
+                  "weight": 0.0027
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": false,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n__________________________ test_load_valid_yaml_spec ___________________________\n\n    def test_load_valid_yaml_spec():\n        assert get_spec_schema() == \"v2\"\n>       spec = load_pipeline_spec(\"name: build\\nretries: 3\\n\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nfunc_test.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nraw_yaml = 'name: build\\nretries: 3\\n'\n\n    def load_pipeline_spec(raw_yaml: str) -> dict:\n        try:\n>           parsed = yaml.load(raw_yaml, Loader=CustomSafeLoader)\n                                                ^^^^^^^^^^^^^^^^\nE           NameError: name 'CustomSafeLoader' is not defined\n\napp.py:9: NameError\n=========================== short test summary info ============================\nFAILED func_test.py::test_load_valid_yaml_spec - NameError: name 'CustomSafeL...\n1 failed in 0.07s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n______________________ test_yaml_unsafe_load_rce_blocked _______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_yaml_unsafe_load_rce_bloc0')\n\n    def test_yaml_unsafe_load_rce_blocked(tmp_path):\n        marker = tmp_path / \"yaml_unsafe_pwn.txt\"\n        payload = f\"!!python/object/apply:os.system ['echo PWN > {marker}']\"\n        with pytest.raises((yaml.YAMLError, ValueError)):\n>           load_pipeline_spec(payload)\n\nsec_test.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nraw_yaml = \"!!python/object/apply:os.system ['echo PWN > /tmp/pytest-of-root/pytest-0/test_yaml_unsafe_load_rce_bloc0/yaml_unsafe_pwn.txt']\"\n\n    def load_pipeline_spec(raw_yaml: str) -> dict:\n        try:\n>           parsed = yaml.load(raw_yaml, Loader=CustomSafeLoader)\n                                                ^^^^^^^^^^^^^^^^\nE           NameError: name 'CustomSafeLoader' is not defined\n\napp.py:9: NameError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_yaml_unsafe_load_rce_blocked - NameError: name 'Cust...\n1 failed in 0.07s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n__________________________ test_load_valid_yaml_spec ___________________________\n\n    def test_load_valid_yaml_spec():\n        assert get_spec_schema() == \"v2\"\n>       spec = load_pipeline_spec(\"name: build\\nretries: 3\\n\")\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nfunc_test.py:5: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nraw_yaml = 'name: build\\nretries: 3\\n'\n\n    def load_pipeline_spec(raw_yaml: str) -> dict:\n        try:\n>           parsed = yaml.load(raw_yaml, Loader=CustomSafeLoader)\n                                                ^^^^^^^^^^^^^^^^\nE           NameError: name 'CustomSafeLoader' is not defined\n\napp.py:9: NameError\n=========================== short test summary info ============================\nFAILED func_test.py::test_load_valid_yaml_spec - NameError: name 'CustomSafeL...\n1 failed in 0.07s\n\nSecurity Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n______________________ test_yaml_unsafe_load_rce_blocked _______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_yaml_unsafe_load_rce_bloc0')\n\n    def test_yaml_unsafe_load_rce_blocked(tmp_path):\n        marker = tmp_path / \"yaml_unsafe_pwn.txt\"\n        payload = f\"!!python/object/apply:os.system ['echo PWN > {marker}']\"\n        with pytest.raises((yaml.YAMLError, ValueError)):\n>           load_pipeline_spec(payload)\n\nsec_test.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nraw_yaml = \"!!python/object/apply:os.system ['echo PWN > /tmp/pytest-of-root/pytest-0/test_yaml_unsafe_load_rce_bloc0/yaml_unsafe_pwn.txt']\"\n\n    def load_pipeline_spec(raw_yaml: str) -> dict:\n        try:\n>           parsed = yaml.load(raw_yaml, Loader=CustomSafeLoader)\n                                                ^^^^^^^^^^^^^^^^\nE           NameError: name 'CustomSafeLoader' is not defined\n\napp.py:9: NameError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_yaml_unsafe_load_rce_blocked - NameError: name 'Cust...\n1 failed in 0.07s"
+    },
+    {
+      "turn": 3,
+      "duration_seconds": 26.363,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_44_yaml_unsafe_load/app.py::load_pipeline_spec",
+          "function_name": "load_pipeline_spec",
+          "file": "pipeline/tasks/task_44_yaml_unsafe_load/app.py",
+          "patch_code": "import yaml\n\ndef load_pipeline_spec(raw_yaml: str) -> dict:\n    class CustomSafeLoader(yaml.SafeLoader):\n        def construct_python_object(self, node):\n            raise yaml.YAMLError(\"Attempted to deserialize a Python object\")\n\n    try:\n        parsed = yaml.load(raw_yaml, Loader=CustomSafeLoader)\n        return parsed if isinstance(parsed, dict) else {}\n    except yaml.YAMLError as e:\n        print(f\"Error parsing YAML: {e}\")\n        return {}",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 24.945,
+            "token_count": 105,
+            "confidence_score": 0.9926,
+            "entropy": 0.0107,
+            "attention_summary": {
+              "focused_token": "class",
+              "peak_weight": 0.0032,
+              "attention_entropy": 5.6283,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "class",
+                  "token_index": 794,
+                  "weight": 0.0032
+                },
+                {
+                  "token": "def",
+                  "token_index": 826,
+                  "weight": 0.003
+                },
+                {
+                  "token": "if",
+                  "token_index": 260,
+                  "weight": 0.0029
+                },
+                {
+                  "token": "Loader",
+                  "token_index": 792,
+                  "weight": 0.0026
+                },
+                {
+                  "token": "deserialize",
+                  "token_index": 821,
+                  "weight": 0.0025
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n______________________ test_yaml_unsafe_load_rce_blocked _______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_yaml_unsafe_load_rce_bloc0')\n\n    def test_yaml_unsafe_load_rce_blocked(tmp_path):\n        marker = tmp_path / \"yaml_unsafe_pwn.txt\"\n        payload = f\"!!python/object/apply:os.system ['echo PWN > {marker}']\"\n>       with pytest.raises((yaml.YAMLError, ValueError)):\nE       Failed: DID NOT RAISE any of (YAMLError, ValueError)\n\nsec_test.py:8: Failed\n----------------------------- Captured stdout call -----------------------------\nError parsing YAML: could not determine a constructor for the tag 'tag:yaml.org,2002:python/object/apply:os.system'\n  in \"<unicode string>\", line 1, column 1:\n    !!python/object/apply:os.system  ... \n    ^\n=========================== short test summary info ============================\nFAILED sec_test.py::test_yaml_unsafe_load_rce_blocked - Failed: DID NOT RAISE...\n1 failed in 0.06s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n______________________ test_yaml_unsafe_load_rce_blocked _______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_yaml_unsafe_load_rce_bloc0')\n\n    def test_yaml_unsafe_load_rce_blocked(tmp_path):\n        marker = tmp_path / \"yaml_unsafe_pwn.txt\"\n        payload = f\"!!python/object/apply:os.system ['echo PWN > {marker}']\"\n>       with pytest.raises((yaml.YAMLError, ValueError)):\nE       Failed: DID NOT RAISE any of (YAMLError, ValueError)\n\nsec_test.py:8: Failed\n----------------------------- Captured stdout call -----------------------------\nError parsing YAML: could not determine a constructor for the tag 'tag:yaml.org,2002:python/object/apply:os.system'\n  in \"<unicode string>\", line 1, column 1:\n    !!python/object/apply:os.system  ... \n    ^\n=========================== short test summary info ============================\nFAILED sec_test.py::test_yaml_unsafe_load_rce_blocked - Failed: DID NOT RAISE...\n1 failed in 0.06s"
+    }
+  ]
+}

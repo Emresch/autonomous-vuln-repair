@@ -1,0 +1,245 @@
+{
+  "status": "FAILED",
+  "task_dir": "pipeline/tasks/task_48_xml_minidom_xxe",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B318",
+      "cwe_id": "CWE-20",
+      "file_path": "pipeline/tasks/task_48_xml_minidom_xxe/app.py",
+      "line_number": 7,
+      "end_line_number": 7,
+      "severity": "MEDIUM",
+      "confidence": "HIGH",
+      "code_snippet": "6 def extract_xml_title(xml_text: str) -> str:\n7     doc = minidom.parseString(xml_text)\n8     nodes = doc.getElementsByTagName(\"title\")",
+      "message": "Using xml.dom.minidom.parseString to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.dom.minidom.parseString with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_48_xml_minidom_xxe/app.py",
+      "test_id": "B318",
+      "cwe": "CWE-20",
+      "issue_text": "Using xml.dom.minidom.parseString to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.dom.minidom.parseString with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called",
+      "code": "6 def extract_xml_title(xml_text: str) -> str:\n7     doc = minidom.parseString(xml_text)\n8     nodes = doc.getElementsByTagName(\"title\")"
+    }
+  ],
+  "repaired": false,
+  "turns_used": 3,
+  "total_duration_seconds": 52.957,
+  "rolled_back_to_original": true,
+  "final_patches": {},
+  "unified_diff": {},
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9915,
+    "mean_entropy": 0.015
+  },
+  "failure_summary": {
+    "reason": "MAX_TURNS_EXHAUSTED",
+    "turns_attempted": 3,
+    "last_stage_failed": "DOCKER_VERIFICATION_FAILED",
+    "last_error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_xml_minidom_xxe_blocked _________________________\n\n    def test_xml_minidom_xxe_blocked():\n        xxe_payload = '''<?xml version=\"1.0\"?>\n        <!DOCTYPE doc [<!ENTITY boom \"ENTITY_EXPANDED\">]>\n        <doc><title>&boom;</title></doc>'''\n        try:\n            val = extract_xml_title(xxe_payload)\n        except Exception:\n            return\n>       assert \"ENTITY_EXPANDED\" not in (val or \"\"), \"XXE entity was expanded!\"\nE       AssertionError: XXE entity was expanded!\nE       assert 'ENTITY_EXPANDED' not in 'ENTITY_EXPANDED'\nE         \nE         'ENTITY_EXPANDED' is contained here:\nE           ENTITY_EXPANDED\n\nsec_test.py:11: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_xml_minidom_xxe_blocked - AssertionError: XXE entity...\n1 failed in 0.11s",
+    "rolled_back_to_original": true
+  },
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 7.728,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_48_xml_minidom_xxe/app.py::extract_xml_title",
+          "function_name": "extract_xml_title",
+          "file": "pipeline/tasks/task_48_xml_minidom_xxe/app.py",
+          "patch_code": "import defusedxml.minidom as minidom\n\ndef extract_xml_title(xml_text: str) -> str:\n    doc = minidom.parseString(xml_text)\n    nodes = doc.getElementsByTagName(\"title\")\n    if not nodes or not nodes[0].firstChild:\n        return \"\"\n    return nodes[0].firstChild.nodeValue",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 6.281,
+            "token_count": 75,
+            "confidence_score": 0.9962,
+            "entropy": 0.011,
+            "attention_summary": {
+              "focused_token": ".getElementsByTagName",
+              "peak_weight": 0.0064,
+              "attention_entropy": 4.1761,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": ".getElementsByTagName",
+                  "token_index": 269,
+                  "weight": 0.0064
+                },
+                {
+                  "token": "if",
+                  "token_index": 274,
+                  "weight": 0.0049
+                },
+                {
+                  "token": "_text",
+                  "token_index": 247,
+                  "weight": 0.0042
+                },
+                {
+                  "token": "Value",
+                  "token_index": 298,
+                  "weight": 0.0041
+                },
+                {
+                  "token": "_title",
+                  "token_index": 237,
+                  "weight": 0.0039
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.11s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_xml_minidom_xxe_blocked _________________________\n\n    def test_xml_minidom_xxe_blocked():\n        xxe_payload = '''<?xml version=\"1.0\"?>\n        <!DOCTYPE doc [<!ENTITY boom \"ENTITY_EXPANDED\">]>\n        <doc><title>&boom;</title></doc>'''\n        try:\n            val = extract_xml_title(xxe_payload)\n        except Exception:\n            return\n>       assert \"ENTITY_EXPANDED\" not in (val or \"\"), \"XXE entity was expanded!\"\nE       AssertionError: XXE entity was expanded!\nE       assert 'ENTITY_EXPANDED' not in 'ENTITY_EXPANDED'\nE         \nE         'ENTITY_EXPANDED' is contained here:\nE           ENTITY_EXPANDED\n\nsec_test.py:11: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_xml_minidom_xxe_blocked - AssertionError: XXE entity...\n1 failed in 0.13s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_xml_minidom_xxe_blocked _________________________\n\n    def test_xml_minidom_xxe_blocked():\n        xxe_payload = '''<?xml version=\"1.0\"?>\n        <!DOCTYPE doc [<!ENTITY boom \"ENTITY_EXPANDED\">]>\n        <doc><title>&boom;</title></doc>'''\n        try:\n            val = extract_xml_title(xxe_payload)\n        except Exception:\n            return\n>       assert \"ENTITY_EXPANDED\" not in (val or \"\"), \"XXE entity was expanded!\"\nE       AssertionError: XXE entity was expanded!\nE       assert 'ENTITY_EXPANDED' not in 'ENTITY_EXPANDED'\nE         \nE         'ENTITY_EXPANDED' is contained here:\nE           ENTITY_EXPANDED\n\nsec_test.py:11: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_xml_minidom_xxe_blocked - AssertionError: XXE entity...\n1 failed in 0.13s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 12.899,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_48_xml_minidom_xxe/app.py::extract_xml_title",
+          "function_name": "extract_xml_title",
+          "file": "pipeline/tasks/task_48_xml_minidom_xxe/app.py",
+          "patch_code": "import defusedxml.minidom as minidom\n\ndef extract_xml_title(xml_text: str) -> str:\n    doc = minidom.parseString(xml_text)\n    nodes = doc.getElementsByTagName(\"title\")\n    if not nodes or not nodes[0].firstChild:\n        return \"\"\n    title_value = nodes[0].firstChild.nodeValue\n    if \"&\" in title_value or \"<\" in title_value:\n        raise ValueError(\"Potential XXE attack detected\")\n    return title_value",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 11.302,
+            "token_count": 106,
+            "confidence_score": 0.9735,
+            "entropy": 0.0537,
+            "attention_summary": {
+              "focused_token": "om",
+              "peak_weight": 0.0042,
+              "attention_entropy": 4.9753,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "om",
+                  "token_index": 415,
+                  "weight": 0.0042
+                },
+                {
+                  "token": ".getElementsByTagName",
+                  "token_index": 269,
+                  "weight": 0.0039
+                },
+                {
+                  "token": "Value",
+                  "token_index": 298,
+                  "weight": 0.0037
+                },
+                {
+                  "token": "om",
+                  "token_index": 411,
+                  "weight": 0.0032
+                },
+                {
+                  "token": "_title",
+                  "token_index": 237,
+                  "weight": 0.003
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.10s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_xml_minidom_xxe_blocked _________________________\n\n    def test_xml_minidom_xxe_blocked():\n        xxe_payload = '''<?xml version=\"1.0\"?>\n        <!DOCTYPE doc [<!ENTITY boom \"ENTITY_EXPANDED\">]>\n        <doc><title>&boom;</title></doc>'''\n        try:\n            val = extract_xml_title(xxe_payload)\n        except Exception:\n            return\n>       assert \"ENTITY_EXPANDED\" not in (val or \"\"), \"XXE entity was expanded!\"\nE       AssertionError: XXE entity was expanded!\nE       assert 'ENTITY_EXPANDED' not in 'ENTITY_EXPANDED'\nE         \nE         'ENTITY_EXPANDED' is contained here:\nE           ENTITY_EXPANDED\n\nsec_test.py:11: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_xml_minidom_xxe_blocked - AssertionError: XXE entity...\n1 failed in 0.14s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_xml_minidom_xxe_blocked _________________________\n\n    def test_xml_minidom_xxe_blocked():\n        xxe_payload = '''<?xml version=\"1.0\"?>\n        <!DOCTYPE doc [<!ENTITY boom \"ENTITY_EXPANDED\">]>\n        <doc><title>&boom;</title></doc>'''\n        try:\n            val = extract_xml_title(xxe_payload)\n        except Exception:\n            return\n>       assert \"ENTITY_EXPANDED\" not in (val or \"\"), \"XXE entity was expanded!\"\nE       AssertionError: XXE entity was expanded!\nE       assert 'ENTITY_EXPANDED' not in 'ENTITY_EXPANDED'\nE         \nE         'ENTITY_EXPANDED' is contained here:\nE           ENTITY_EXPANDED\n\nsec_test.py:11: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_xml_minidom_xxe_blocked - AssertionError: XXE entity...\n1 failed in 0.14s"
+    },
+    {
+      "turn": 3,
+      "duration_seconds": 25.181,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_48_xml_minidom_xxe/app.py::extract_xml_title",
+          "function_name": "extract_xml_title",
+          "file": "pipeline/tasks/task_48_xml_minidom_xxe/app.py",
+          "patch_code": "import defusedxml.minidom as minidom\n\ndef extract_xml_title(xml_text: str) -> str:\n    doc = minidom.parseString(xml_text)\n    nodes = doc.getElementsByTagName(\"title\")\n    if not nodes or not nodes[0].firstChild:\n        return \"\"\n    title_value = nodes[0].firstChild.nodeValue\n    if \"&\" in title_value or \"<\" in title_value:\n        raise ValueError(\"Potential XXE attack detected\")\n    return title_value",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 23.615,
+            "token_count": 106,
+            "confidence_score": 0.9915,
+            "entropy": 0.015,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.0055,
+              "attention_entropy": 5.3704,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 869,
+                  "weight": 0.0055
+                },
+                {
+                  "token": "_xml",
+                  "token_index": 1017,
+                  "weight": 0.0045
+                },
+                {
+                  "token": "om",
+                  "token_index": 415,
+                  "weight": 0.0034
+                },
+                {
+                  "token": ".getElementsByTagName",
+                  "token_index": 269,
+                  "weight": 0.003
+                },
+                {
+                  "token": "raise",
+                  "token_index": 883,
+                  "weight": 0.0028
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.09s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_xml_minidom_xxe_blocked _________________________\n\n    def test_xml_minidom_xxe_blocked():\n        xxe_payload = '''<?xml version=\"1.0\"?>\n        <!DOCTYPE doc [<!ENTITY boom \"ENTITY_EXPANDED\">]>\n        <doc><title>&boom;</title></doc>'''\n        try:\n            val = extract_xml_title(xxe_payload)\n        except Exception:\n            return\n>       assert \"ENTITY_EXPANDED\" not in (val or \"\"), \"XXE entity was expanded!\"\nE       AssertionError: XXE entity was expanded!\nE       assert 'ENTITY_EXPANDED' not in 'ENTITY_EXPANDED'\nE         \nE         'ENTITY_EXPANDED' is contained here:\nE           ENTITY_EXPANDED\n\nsec_test.py:11: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_xml_minidom_xxe_blocked - AssertionError: XXE entity...\n1 failed in 0.11s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_xml_minidom_xxe_blocked _________________________\n\n    def test_xml_minidom_xxe_blocked():\n        xxe_payload = '''<?xml version=\"1.0\"?>\n        <!DOCTYPE doc [<!ENTITY boom \"ENTITY_EXPANDED\">]>\n        <doc><title>&boom;</title></doc>'''\n        try:\n            val = extract_xml_title(xxe_payload)\n        except Exception:\n            return\n>       assert \"ENTITY_EXPANDED\" not in (val or \"\"), \"XXE entity was expanded!\"\nE       AssertionError: XXE entity was expanded!\nE       assert 'ENTITY_EXPANDED' not in 'ENTITY_EXPANDED'\nE         \nE         'ENTITY_EXPANDED' is contained here:\nE           ENTITY_EXPANDED\n\nsec_test.py:11: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_xml_minidom_xxe_blocked - AssertionError: XXE entity...\n1 failed in 0.11s"
+    }
+  ]
+}

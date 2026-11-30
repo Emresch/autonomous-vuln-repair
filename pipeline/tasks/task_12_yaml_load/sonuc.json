@@ -33,7 +33,7 @@
   ],
   "repaired": true,
   "turns_used": 1,
-  "total_duration_seconds": 12.441,
+  "total_duration_seconds": 13.739,
   "rolled_back_to_original": false,
   "final_patches": {
     "pipeline/tasks/task_12_yaml_load/app.py::load_service_yaml_config": "import yaml\nfrom typing import Any, Dict\n\ndef load_service_yaml_config(yaml_text: str) -> Dict[str, Any]:\n    data = yaml.safe_load(yaml_text)\n    if not isinstance(data, dict):\n        raise ValueError(\"Configuration root must be a mapping\")\n    return data"
@@ -49,7 +49,7 @@
   "turn_history": [
     {
       "turn": 1,
-      "duration_seconds": 6.753,
+      "duration_seconds": 6.727,
       "stage_failed": null,
       "execution_mode": "parallel",
       "patches": [
@@ -63,7 +63,7 @@
           "llm_metrics": {
             "backend": "transformers",
             "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
-            "duration_seconds": 5.854,
+            "duration_seconds": 5.602,
             "token_count": 65,
             "confidence_score": 0.9976,
             "entropy": 0.0066,
@@ -107,8 +107,8 @@
       ],
       "func_pass": true,
       "sec_pass": true,
-      "func_output": ".                                                                        [100%]\n1 passed in 0.09s",
-      "sec_output": ".                                                                        [100%]\n1 passed in 0.06s",
+      "func_output": ".                                                                        [100%]\n1 passed in 0.05s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
       "error_feedback": null
     }
   ]

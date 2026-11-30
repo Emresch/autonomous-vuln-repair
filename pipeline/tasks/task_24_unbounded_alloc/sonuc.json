@@ -33,7 +33,7 @@
   ],
   "repaired": true,
   "turns_used": 1,
-  "total_duration_seconds": 14.256,
+  "total_duration_seconds": 16.147,
   "rolled_back_to_original": false,
   "final_patches": {
     "pipeline/tasks/task_24_unbounded_alloc/app.py::allocate_worker_slots": "def allocate_worker_slots(count: int) -> List[int]:\n    if count < 0:\n        raise ValueError(\"Count cannot be negative\")\n    elif count > 1000:  # Assuming 1000 is a reasonable upper limit for demonstration purposes\n        raise ValueError(\"Count exceeds maximum allowed value\")\n    return [0] * count"
@@ -49,7 +49,7 @@
   "turn_history": [
     {
       "turn": 1,
-      "duration_seconds": 8.58,
+      "duration_seconds": 9.017,
       "stage_failed": null,
       "execution_mode": "parallel",
       "patches": [
@@ -63,7 +63,7 @@
           "llm_metrics": {
             "backend": "transformers",
             "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
-            "duration_seconds": 7.775,
+            "duration_seconds": 7.892,
             "token_count": 78,
             "confidence_score": 0.9946,
             "entropy": 0.0158,
@@ -107,8 +107,8 @@
       ],
       "func_pass": true,
       "sec_pass": true,
-      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
-      "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
       "error_feedback": null
     }
   ]

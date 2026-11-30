@@ -1,0 +1,263 @@
+{
+  "status": "FAILED",
+  "task_dir": "pipeline/tasks/task_06_starlette_traversal",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 2,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.insecure-commonprefix-path-traversal",
+      "cwe_id": "CWE-22",
+      "file_path": "pipeline/tasks/task_06_starlette_traversal/staticfiles.py",
+      "line_number": 21,
+      "end_line_number": 21,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "21             if os.path.commonprefix([full_path, directory]) != directory:",
+      "message": "Insecure path boundary check (CWE-22): 'os.path.commonprefix' compares paths character-by-character rather than by directory segments, allowing sibling-prefix Path Traversal bypasses (e.g. '/app/static' matching '/app/static_disallowed'). Validate containment using a path-segment-aware canonical path check instead of character-prefix matching.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_06_starlette_traversal/staticfiles.py",
+      "test_id": "pipeline.sast.insecure-commonprefix-path-traversal",
+      "cwe": "CWE-22",
+      "issue_text": "Insecure path boundary check (CWE-22): 'os.path.commonprefix' compares paths character-by-character rather than by directory segments, allowing sibling-prefix Path Traversal bypasses (e.g. '/app/static' matching '/app/static_disallowed'). Validate containment using a path-segment-aware canonical path check instead of character-prefix matching.",
+      "code": "21             if os.path.commonprefix([full_path, directory]) != directory:"
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe_id": "CWE-208",
+      "file_path": "pipeline/tasks/task_06_starlette_traversal/staticfiles.py",
+      "line_number": 21,
+      "end_line_number": 21,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "21             if os.path.commonprefix([full_path, directory]) != directory:",
+      "message": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_06_starlette_traversal/staticfiles.py",
+      "test_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe": "CWE-208",
+      "issue_text": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "code": "21             if os.path.commonprefix([full_path, directory]) != directory:"
+    }
+  ],
+  "repaired": false,
+  "turns_used": 3,
+  "total_duration_seconds": 454.127,
+  "rolled_back_to_original": true,
+  "final_patches": {},
+  "unified_diff": {},
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.938,
+    "mean_entropy": 0.0889
+  },
+  "failure_summary": {
+    "reason": "MAX_TURNS_EXHAUSTED",
+    "turns_attempted": 3,
+    "last_stage_failed": "DOCKER_VERIFICATION_FAILED",
+    "last_error_feedback": "Functional Regression Failure (func_test.py):\nFF                                                                       [100%]\n=================================== FAILURES ===================================\n___________________________ test_normal_file_lookup ____________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_normal_file_lookup0')\n\n    def test_normal_file_lookup(tmp_path: Path):\n        static_dir = tmp_path / \"static\"\n        static_dir.mkdir()\n        sample_file = static_dir / \"index.html\"\n        sample_file.write_text(\"<h1>Hello Starlette</h1>\")\n    \n>       app = StaticFiles(directory=str(static_dir))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nfunc_test.py:11: TypeError\n_________________________ test_nonexistent_file_lookup _________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_nonexistent_file_lookup0')\n\n    def test_nonexistent_file_lookup(tmp_path: Path):\n        static_dir = tmp_path / \"static\"\n        static_dir.mkdir()\n    \n>       app = StaticFiles(directory=str(static_dir))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nfunc_test.py:22: TypeError\n=========================== short test summary info ============================\nFAILED func_test.py::test_normal_file_lookup - TypeError: StaticFiles.__init_...\nFAILED func_test.py::test_nonexistent_file_lookup - TypeError: StaticFiles.__...\n2 failed in 0.09s\n\nSecurity Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_path_traversal_exploit __________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_path_traversal_exploit0')\n\n    def test_path_traversal_exploit(tmp_path: Path):\n        statics_path = tmp_path / \"static\"\n        statics_disallowed_path = tmp_path / \"static_disallowed\"\n    \n        statics_path.mkdir()\n        statics_disallowed_path.mkdir()\n    \n        secret_file = statics_disallowed_path / \"secret.txt\"\n        secret_file.write_text(\"CONFIDENTIAL_SYSTEM_DATA\")\n    \n>       app = StaticFiles(directory=str(statics_path))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nsec_test.py:15: TypeError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_path_traversal_exploit - TypeError: StaticFiles.__in...\n1 failed in 0.08s",
+    "rolled_back_to_original": true
+  },
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 23.539,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_06_starlette_traversal/staticfiles.py::StaticFiles.lookup_path",
+          "function_name": "StaticFiles.lookup_path",
+          "file": "pipeline/tasks/task_06_starlette_traversal/staticfiles.py",
+          "patch_code": "import os\nimport typing\nfrom pathlib import Path\n\nclass StaticFiles:\n    def __init__(self, directories: typing.List[str], follow_symlink: bool):\n        self.all_directories = directories\n        self.follow_symlink = follow_symlink\n\n    def lookup_path(\n        self, path: str\n    ) -> typing.Tuple[str, typing.Optional[os.stat_result]]:\n        for directory in self.all_directories:\n            joined_path = os.path.join(directory, path)\n            if self.follow_symlink:\n                full_path = os.path.abspath(joined_path)\n            else:\n                full_path = os.path.realpath(joined_path)\n            directory = os.path.realpath(directory)\n            if not full_path.startswith(directory + os.sep):\n                continue\n            try:\n                return full_path, os.stat(full_path)\n            except (FileNotFoundError, NotADirectoryError):\n                continue\n        return \"\", None",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 21.909,
+            "token_count": 190,
+            "confidence_score": 0.992,
+            "entropy": 0.0106,
+            "attention_summary": {
+              "focused_token": "os",
+              "peak_weight": 0.0046,
+              "attention_entropy": 4.6232,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "os",
+                  "token_index": 357,
+                  "weight": 0.0046
+                },
+                {
+                  "token": "mlink",
+                  "token_index": 441,
+                  "weight": 0.0041
+                },
+                {
+                  "token": ".realpath",
+                  "token_index": 473,
+                  "weight": 0.0039
+                },
+                {
+                  "token": ".all",
+                  "token_index": 421,
+                  "weight": 0.0037
+                },
+                {
+                  "token": "typing",
+                  "token_index": 360,
+                  "weight": 0.0035
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": false,
+      "func_output": "FF                                                                       [100%]\n=================================== FAILURES ===================================\n___________________________ test_normal_file_lookup ____________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_normal_file_lookup0')\n\n    def test_normal_file_lookup(tmp_path: Path):\n        static_dir = tmp_path / \"static\"\n        static_dir.mkdir()\n        sample_file = static_dir / \"index.html\"\n        sample_file.write_text(\"<h1>Hello Starlette</h1>\")\n    \n>       app = StaticFiles(directory=str(static_dir))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nfunc_test.py:11: TypeError\n_________________________ test_nonexistent_file_lookup _________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_nonexistent_file_lookup0')\n\n    def test_nonexistent_file_lookup(tmp_path: Path):\n        static_dir = tmp_path / \"static\"\n        static_dir.mkdir()\n    \n>       app = StaticFiles(directory=str(static_dir))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nfunc_test.py:22: TypeError\n=========================== short test summary info ============================\nFAILED func_test.py::test_normal_file_lookup - TypeError: StaticFiles.__init_...\nFAILED func_test.py::test_nonexistent_file_lookup - TypeError: StaticFiles.__...\n2 failed in 0.08s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_path_traversal_exploit __________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_path_traversal_exploit0')\n\n    def test_path_traversal_exploit(tmp_path: Path):\n        statics_path = tmp_path / \"static\"\n        statics_disallowed_path = tmp_path / \"static_disallowed\"\n    \n        statics_path.mkdir()\n        statics_disallowed_path.mkdir()\n    \n        secret_file = statics_disallowed_path / \"secret.txt\"\n        secret_file.write_text(\"CONFIDENTIAL_SYSTEM_DATA\")\n    \n>       app = StaticFiles(directory=str(statics_path))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nsec_test.py:15: TypeError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_path_traversal_exploit - TypeError: StaticFiles.__in...\n1 failed in 0.08s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nFF                                                                       [100%]\n=================================== FAILURES ===================================\n___________________________ test_normal_file_lookup ____________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_normal_file_lookup0')\n\n    def test_normal_file_lookup(tmp_path: Path):\n        static_dir = tmp_path / \"static\"\n        static_dir.mkdir()\n        sample_file = static_dir / \"index.html\"\n        sample_file.write_text(\"<h1>Hello Starlette</h1>\")\n    \n>       app = StaticFiles(directory=str(static_dir))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nfunc_test.py:11: TypeError\n_________________________ test_nonexistent_file_lookup _________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_nonexistent_file_lookup0')\n\n    def test_nonexistent_file_lookup(tmp_path: Path):\n        static_dir = tmp_path / \"static\"\n        static_dir.mkdir()\n    \n>       app = StaticFiles(directory=str(static_dir))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nfunc_test.py:22: TypeError\n=========================== short test summary info ============================\nFAILED func_test.py::test_normal_file_lookup - TypeError: StaticFiles.__init_...\nFAILED func_test.py::test_nonexistent_file_lookup - TypeError: StaticFiles.__...\n2 failed in 0.08s\n\nSecurity Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_path_traversal_exploit __________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_path_traversal_exploit0')\n\n    def test_path_traversal_exploit(tmp_path: Path):\n        statics_path = tmp_path / \"static\"\n        statics_disallowed_path = tmp_path / \"static_disallowed\"\n    \n        statics_path.mkdir()\n        statics_disallowed_path.mkdir()\n    \n        secret_file = statics_disallowed_path / \"secret.txt\"\n        secret_file.write_text(\"CONFIDENTIAL_SYSTEM_DATA\")\n    \n>       app = StaticFiles(directory=str(statics_path))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nsec_test.py:15: TypeError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_path_traversal_exploit - TypeError: StaticFiles.__in...\n1 failed in 0.08s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 269.531,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_06_starlette_traversal/staticfiles.py::StaticFiles.lookup_path",
+          "function_name": "StaticFiles.lookup_path",
+          "file": "pipeline/tasks/task_06_starlette_traversal/staticfiles.py",
+          "patch_code": "import os\nimport typing\nfrom pathlib import Path\n\nclass StaticFiles:\n    def __init__(self, directories: typing.List[str], follow_symlink: bool):\n        self.all_directories = directories\n        self.follow_symlink = follow_symlink\n\n    def lookup_path(\n        self, path: str\n    ) -> typing.Tuple[str, typing.Optional[os.stat_result]]:\n        for directory in self.all_directories:\n            joined_path = os.path.join(directory, path)\n            if self.follow_symlink:\n                full_path = os.path.abspath(joined_path)\n            else:\n                full_path = os.path.realpath(joined_path)\n            directory = os.path.realpath(directory)\n            if not full_path.startswith(directory + os.sep):\n                continue\n            try:\n                return full_path, os.stat(full_path)\n            except (FileNotFoundError, NotADirectoryError):\n                continue\n        return \"\", None",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 267.347,
+            "token_count": 346,
+            "confidence_score": 0.9431,
+            "entropy": 0.0889,
+            "attention_summary": {
+              "focused_token": "class",
+              "peak_weight": 0.0068,
+              "attention_entropy": 5.8299,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "class",
+                  "token_index": 642,
+                  "weight": 0.0068
+                },
+                {
+                  "token": "def",
+                  "token_index": 684,
+                  "weight": 0.0038
+                },
+                {
+                  "token": ".realpath",
+                  "token_index": 473,
+                  "weight": 0.0021
+                },
+                {
+                  "token": "os",
+                  "token_index": 357,
+                  "weight": 0.002
+                },
+                {
+                  "token": "def",
+                  "token_index": 647,
+                  "weight": 0.002
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": false,
+      "func_output": "FF                                                                       [100%]\n=================================== FAILURES ===================================\n___________________________ test_normal_file_lookup ____________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_normal_file_lookup0')\n\n    def test_normal_file_lookup(tmp_path: Path):\n        static_dir = tmp_path / \"static\"\n        static_dir.mkdir()\n        sample_file = static_dir / \"index.html\"\n        sample_file.write_text(\"<h1>Hello Starlette</h1>\")\n    \n>       app = StaticFiles(directory=str(static_dir))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nfunc_test.py:11: TypeError\n_________________________ test_nonexistent_file_lookup _________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_nonexistent_file_lookup0')\n\n    def test_nonexistent_file_lookup(tmp_path: Path):\n        static_dir = tmp_path / \"static\"\n        static_dir.mkdir()\n    \n>       app = StaticFiles(directory=str(static_dir))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nfunc_test.py:22: TypeError\n=========================== short test summary info ============================\nFAILED func_test.py::test_normal_file_lookup - TypeError: StaticFiles.__init_...\nFAILED func_test.py::test_nonexistent_file_lookup - TypeError: StaticFiles.__...\n2 failed in 0.08s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_path_traversal_exploit __________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_path_traversal_exploit0')\n\n    def test_path_traversal_exploit(tmp_path: Path):\n        statics_path = tmp_path / \"static\"\n        statics_disallowed_path = tmp_path / \"static_disallowed\"\n    \n        statics_path.mkdir()\n        statics_disallowed_path.mkdir()\n    \n        secret_file = statics_disallowed_path / \"secret.txt\"\n        secret_file.write_text(\"CONFIDENTIAL_SYSTEM_DATA\")\n    \n>       app = StaticFiles(directory=str(statics_path))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nsec_test.py:15: TypeError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_path_traversal_exploit - TypeError: StaticFiles.__in...\n1 failed in 0.06s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nFF                                                                       [100%]\n=================================== FAILURES ===================================\n___________________________ test_normal_file_lookup ____________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_normal_file_lookup0')\n\n    def test_normal_file_lookup(tmp_path: Path):\n        static_dir = tmp_path / \"static\"\n        static_dir.mkdir()\n        sample_file = static_dir / \"index.html\"\n        sample_file.write_text(\"<h1>Hello Starlette</h1>\")\n    \n>       app = StaticFiles(directory=str(static_dir))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nfunc_test.py:11: TypeError\n_________________________ test_nonexistent_file_lookup _________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_nonexistent_file_lookup0')\n\n    def test_nonexistent_file_lookup(tmp_path: Path):\n        static_dir = tmp_path / \"static\"\n        static_dir.mkdir()\n    \n>       app = StaticFiles(directory=str(static_dir))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nfunc_test.py:22: TypeError\n=========================== short test summary info ============================\nFAILED func_test.py::test_normal_file_lookup - TypeError: StaticFiles.__init_...\nFAILED func_test.py::test_nonexistent_file_lookup - TypeError: StaticFiles.__...\n2 failed in 0.08s\n\nSecurity Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_path_traversal_exploit __________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_path_traversal_exploit0')\n\n    def test_path_traversal_exploit(tmp_path: Path):\n        statics_path = tmp_path / \"static\"\n        statics_disallowed_path = tmp_path / \"static_disallowed\"\n    \n        statics_path.mkdir()\n        statics_disallowed_path.mkdir()\n    \n        secret_file = statics_disallowed_path / \"secret.txt\"\n        secret_file.write_text(\"CONFIDENTIAL_SYSTEM_DATA\")\n    \n>       app = StaticFiles(directory=str(statics_path))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nsec_test.py:15: TypeError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_path_traversal_exploit - TypeError: StaticFiles.__in...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 3,
+      "duration_seconds": 153.102,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_06_starlette_traversal/staticfiles.py::StaticFiles.lookup_path",
+          "function_name": "StaticFiles.lookup_path",
+          "file": "pipeline/tasks/task_06_starlette_traversal/staticfiles.py",
+          "patch_code": "import os\nimport typing\nfrom pathlib import Path\n\nclass StaticFiles:\n    def __init__(self, directories: typing.List[str], follow_symlink: bool):\n        self.all_directories = directories\n        self.follow_symlink = follow_symlink\n\n    def lookup_path(\n        self, path: str\n    ) -> typing.Tuple[str, typing.Optional[os.stat_result]]:\n        for directory in self.all_directories:\n            joined_path = os.path.join(directory, path)\n            if self.follow_symlink:\n                full_path = os.path.abspath(joined_path)\n            else:\n                full_path = os.path.realpath(joined_path)\n            directory = os.path.realpath(directory)\n            if not full_path.startswith(directory + os.sep):\n                continue\n            try:\n                return full_path, os.stat(full_path)\n            except (FileNotFoundError, NotADirectoryError):\n                continue\n        return \"\", None",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 149.428,
+            "token_count": 300,
+            "confidence_score": 0.938,
+            "entropy": 0.0889,
+            "attention_summary": {
+              "focused_token": "class",
+              "peak_weight": 0.0047,
+              "attention_entropy": 6.1209,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "class",
+                  "token_index": 642,
+                  "weight": 0.0047
+                },
+                {
+                  "token": "def",
+                  "token_index": 684,
+                  "weight": 0.0027
+                },
+                {
+                  "token": "def",
+                  "token_index": 1515,
+                  "weight": 0.0018
+                },
+                {
+                  "token": "os",
+                  "token_index": 357,
+                  "weight": 0.0017
+                },
+                {
+                  "token": "os",
+                  "token_index": 170,
+                  "weight": 0.0015
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": false,
+      "func_output": "FF                                                                       [100%]\n=================================== FAILURES ===================================\n___________________________ test_normal_file_lookup ____________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_normal_file_lookup0')\n\n    def test_normal_file_lookup(tmp_path: Path):\n        static_dir = tmp_path / \"static\"\n        static_dir.mkdir()\n        sample_file = static_dir / \"index.html\"\n        sample_file.write_text(\"<h1>Hello Starlette</h1>\")\n    \n>       app = StaticFiles(directory=str(static_dir))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nfunc_test.py:11: TypeError\n_________________________ test_nonexistent_file_lookup _________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_nonexistent_file_lookup0')\n\n    def test_nonexistent_file_lookup(tmp_path: Path):\n        static_dir = tmp_path / \"static\"\n        static_dir.mkdir()\n    \n>       app = StaticFiles(directory=str(static_dir))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nfunc_test.py:22: TypeError\n=========================== short test summary info ============================\nFAILED func_test.py::test_normal_file_lookup - TypeError: StaticFiles.__init_...\nFAILED func_test.py::test_nonexistent_file_lookup - TypeError: StaticFiles.__...\n2 failed in 0.09s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_path_traversal_exploit __________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_path_traversal_exploit0')\n\n    def test_path_traversal_exploit(tmp_path: Path):\n        statics_path = tmp_path / \"static\"\n        statics_disallowed_path = tmp_path / \"static_disallowed\"\n    \n        statics_path.mkdir()\n        statics_disallowed_path.mkdir()\n    \n        secret_file = statics_disallowed_path / \"secret.txt\"\n        secret_file.write_text(\"CONFIDENTIAL_SYSTEM_DATA\")\n    \n>       app = StaticFiles(directory=str(statics_path))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nsec_test.py:15: TypeError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_path_traversal_exploit - TypeError: StaticFiles.__in...\n1 failed in 0.08s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nFF                                                                       [100%]\n=================================== FAILURES ===================================\n___________________________ test_normal_file_lookup ____________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_normal_file_lookup0')\n\n    def test_normal_file_lookup(tmp_path: Path):\n        static_dir = tmp_path / \"static\"\n        static_dir.mkdir()\n        sample_file = static_dir / \"index.html\"\n        sample_file.write_text(\"<h1>Hello Starlette</h1>\")\n    \n>       app = StaticFiles(directory=str(static_dir))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nfunc_test.py:11: TypeError\n_________________________ test_nonexistent_file_lookup _________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_nonexistent_file_lookup0')\n\n    def test_nonexistent_file_lookup(tmp_path: Path):\n        static_dir = tmp_path / \"static\"\n        static_dir.mkdir()\n    \n>       app = StaticFiles(directory=str(static_dir))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nfunc_test.py:22: TypeError\n=========================== short test summary info ============================\nFAILED func_test.py::test_normal_file_lookup - TypeError: StaticFiles.__init_...\nFAILED func_test.py::test_nonexistent_file_lookup - TypeError: StaticFiles.__...\n2 failed in 0.09s\n\nSecurity Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_path_traversal_exploit __________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_path_traversal_exploit0')\n\n    def test_path_traversal_exploit(tmp_path: Path):\n        statics_path = tmp_path / \"static\"\n        statics_disallowed_path = tmp_path / \"static_disallowed\"\n    \n        statics_path.mkdir()\n        statics_disallowed_path.mkdir()\n    \n        secret_file = statics_disallowed_path / \"secret.txt\"\n        secret_file.write_text(\"CONFIDENTIAL_SYSTEM_DATA\")\n    \n>       app = StaticFiles(directory=str(statics_path))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: StaticFiles.__init__() got an unexpected keyword argument 'directory'\n\nsec_test.py:15: TypeError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_path_traversal_exploit - TypeError: StaticFiles.__in...\n1 failed in 0.08s"
+    }
+  ]
+}

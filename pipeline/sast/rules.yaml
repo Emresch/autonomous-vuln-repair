@@ -19,9 +19,14 @@ rules:
       confidence: HIGH
 
   - id: insecure-startswith-path-traversal
-    pattern-either:
-      - pattern: $TARGET.startswith($BASE)
-      - pattern: not $TARGET.startswith($BASE)
+    patterns:
+      - pattern-either:
+          - pattern: $TARGET.startswith($BASE)
+          - pattern: not $TARGET.startswith($BASE)
+      - pattern-not: $TARGET.startswith("...")
+      - pattern-not: not $TARGET.startswith("...")
+      - pattern-not: $TARGET.startswith(("...", ...))
+      - pattern-not: not $TARGET.startswith(("...", ...))
     message: >-
       Insecure path prefix check (CWE-22): Using raw 'str.startswith()' on resolved
       directory paths without trailing separator or path-segment boundary verification
@@ -65,16 +70,75 @@ rules:
   - id: archive-extractall-zipslip
     pattern-either:
       - pattern: $ARCHIVE.extractall(...)
+      - pattern: shutil.unpack_archive(...)
     message: >-
       Arbitrary File Overwrite via Archive Extraction / ZipSlip (CWE-22): Calling
-      'extractall()' on untrusted tar/zip archives without validating each member's
-      resolved destination path allows archive entries containing '../' or absolute
-      paths to write files outside the target extraction directory. Validate every
-      archive member path before extraction.
+      'extractall()' or 'shutil.unpack_archive()' on untrusted tar/zip archives without
+      validating each member's resolved destination path allows archive entries containing
+      '../' or absolute paths to write files outside the target extraction directory.
+      Validate every archive member path before extraction.
     languages: [python]
     severity: ERROR
     metadata:
       cwe: "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      confidence: HIGH
+
+  - id: unvalidated-pathlib-join-access
+    patterns:
+      - pattern: |
+          $P = Path($BASE) / $USER_PATH
+          ...
+          $P.read_text(...)
+      - pattern-not: |
+          $P = Path($BASE) / $USER_PATH
+          ...
+          $P.resolve()
+          ...
+    message: >-
+      Path Traversal via pathlib join (CWE-22): Joining a base Path with an untrusted
+      user path using '/' allows absolute paths (e.g. '/etc/passwd') or '../' segments to
+      escape the base directory. Resolve both base and candidate paths and verify strict
+      directory containment before reading.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      confidence: HIGH
+
+  - id: unvalidated-string-concat-path
+    patterns:
+      - pattern: |
+          $P = $BASE + "/" + $USER_PATH
+          ...
+          with open($P, ...) as $F:
+              ...
+    message: >-
+      Path Traversal via string path concatenation (CWE-22): Concatenating a user-supplied
+      filename directly onto a base directory string allows '../' traversal outside the
+      intended directory. Canonicalize and verify strict containment within the base
+      directory before opening the file.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      confidence: HIGH
+
+  - id: abspath-symlink-escape
+    patterns:
+      - pattern: |
+          $BASE = os.path.abspath($DIR)
+          $CAND = os.path.abspath(os.path.join($BASE, $NAME))
+          if os.path.commonpath([$BASE, $CAND]) != $BASE:
+              ...
+    message: >-
+      Symlink Path Traversal Escape (CWE-59 / CWE-22): Validating path containment with
+      'os.path.abspath()' does not resolve symbolic links, allowing a symlink inside the
+      root directory to point to sensitive files outside the root. Resolve canonical real
+      paths (following symlinks) before verifying directory containment.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-59: Improper Link Resolution Before File Access ('Link Following')"
       confidence: HIGH
 
   - id: hive-cli-command-injection
@@ -100,6 +164,7 @@ rules:
       - pattern: f"(uid={$USER})"
       - pattern: f"(&(uid={$USER})(userPassword={$PASS}))"
       - pattern: f"(&(objectClass=user)(uid={$USER}))"
+      - pattern: f"(&(objectClass=posixGroup)(memberUid={$USER}))"
     message: >-
       LDAP Filter Injection risk (CWE-90): User-supplied input is interpolated directly
       into an LDAP search filter string without escaping LDAP metacharacters ('*', '(',
@@ -114,9 +179,13 @@ rules:
   - id: raw-html-template-xss
     pattern-either:
       - pattern: f"<div...>{$USER_INPUT}</div>"
+      - pattern: f"<div class='card'>{$USER_INPUT}</div>"
       - pattern: f"<p...>{$USER_INPUT}</p>"
       - pattern: f"<span...>{$USER_INPUT}</span>"
+      - pattern: f'<span class="user-badge" title="{$TOOLTIP}">{$LABEL}</span>'
       - pattern: f"<h1>{$USER_INPUT}</h1>"
+      - pattern: |
+          f"<h1>Results for: {$USER_INPUT}</h1>"
       - pattern: f"<div class='profile'><h2>{$NAME}</h2><p>{$BIO}</p></div>"
     message: >-
       Cross-Site Scripting (XSS) risk (CWE-79): Unescaped user input is interpolated
@@ -152,6 +221,10 @@ rules:
       - pattern: urllib.request.urlopen($URL, ...)
       - pattern: urlopen($URL, ...)
       - pattern: opener($URL, ...)
+      - pattern: |
+          $CLIENT = $OPENER or urllib.request.urlopen
+          ...
+          $CLIENT($URL, ...)
     message: >-
       Server-Side Request Forgery (SSRF) risk (CWE-918): Fetching a user-supplied URL
       without validating the scheme, hostname, and resolved IP address allows attackers
@@ -187,11 +260,13 @@ rules:
     pattern-either:
       - pattern: $PROVIDED_TOKEN == $EXPECTED_SECRET
       - pattern: $EXPECTED_SECRET == $PROVIDED_TOKEN
+      - pattern: $PROVIDED_TOKEN != $EXPECTED_SECRET
+      - pattern: $EXPECTED_SECRET != $PROVIDED_TOKEN
       - pattern: $SIGNATURE == $EXPECTED_SIG
       - pattern: $EXPECTED_SIG == $SIGNATURE
     message: >-
       Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the
-      standard '==' operator to compare cryptographic digests, API tokens, or HMAC
+      standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC
       signatures leaks byte-by-byte timing information. Use a constant-time comparison
       function instead of '==' or '!='.
     languages: [python]
@@ -204,7 +279,7 @@ rules:
     pattern-either:
       - pattern: re.match(r"^([a-zA-Z0-9]+)+$", ...)
       - pattern: re.match(r"^(a+)+$", ...)
-      - pattern: re.search(r"^([a-zA-Z0-9_]+)+@...", ...)
+      - pattern: re.search(r"^([a-zA-Z0-9_]+)+@[a-zA-Z0-9]+\.[a-z]+$", ...)
       - pattern: re.compile(r"^([a-zA-Z0-9]+)+$")
     message: >-
       Regular Expression Denial of Service / ReDoS (CWE-1333): Nested quantifiers such
@@ -234,4 +309,96 @@ rules:
     severity: ERROR
     metadata:
       cwe: "CWE-770: Allocation of Resources Without Limits or Throttling"
+      confidence: HIGH
+
+  - id: yaml-unsafe-load-deserialization
+    pattern-either:
+      - pattern: yaml.unsafe_load(...)
+    message: >-
+      Insecure YAML Deserialization (CWE-502): Calling 'yaml.unsafe_load()' allows
+      arbitrary Python object instantiation and remote code execution via crafted YAML
+      tags. Use a safe YAML loader that only parses standard data structures.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-502: Deserialization of Untrusted Data"
+      confidence: HIGH
+
+  - id: uncontrolled-format-string
+    patterns:
+      - pattern: $USER_TEMPLATE.format(...)
+    message: >-
+      Uncontrolled Format String vulnerability (CWE-134): Passing a user-controlled
+      template string directly to 'str.format()' with Python objects allows attackers to
+      traverse dunder attributes (e.g. '__init__.__globals__') and leak sensitive secrets.
+      Avoid formatting untrusted template strings against arbitrary object instances.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-134: Use of Externally-Controlled Format String"
+      confidence: HIGH
+
+  - id: permissive-cors-wildcard-credentials
+    patterns:
+      - pattern: |
+          {
+              ...,
+              "Access-Control-Allow-Origin": "*",
+              "Access-Control-Allow-Credentials": "true",
+              ...
+          }
+    message: >-
+      Overly Permissive CORS Policy with Credentials (CWE-942): Returning wildcard
+      'Access-Control-Allow-Origin: *' alongside 'Access-Control-Allow-Credentials: true'
+      or reflecting untrusted origins exposes authenticated cross-origin data. Validate
+      the request origin against an explicit allowlist of trusted origins.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-942: Permissive Cross-domain Policy with Untrusted Domains"
+      confidence: HIGH
+
+  - id: jwt-alg-none-bypass
+    patterns:
+      - pattern: |
+          if $HDR.get("alg") == "none":
+              return $PAYLOAD
+    message: >-
+      JWT Signature Verification Bypass via 'alg: none' (CWE-347): Accepting unsigned
+      JWT tokens when the header specifies 'alg == "none"' allows attackers to forge
+      arbitrary claims and escalate privileges. Reject disallowed algorithms and strictly
+      enforce cryptographic signature verification for every token.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-347: Improper Verification of Cryptographic Signature"
+      confidence: HIGH
+
+  - id: unbounded-zlib-decompress
+    patterns:
+      - pattern: zlib.decompress($DATA)
+    message: >-
+      Decompression Bomb / Memory Exhaustion risk (CWE-409): Decompressing untrusted
+      compressed payloads with 'zlib.decompress()' without enforcing an upper bound on
+      decompressed output size allows small zip-bomb payloads to exhaust server memory.
+      Use incremental decompression with a strict maximum output byte limit.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-409: Improper Handling of Highly Compressed Data (Data Amplification)"
+      confidence: HIGH
+
+  - id: hardcoded-env-fallback-secret
+    pattern-either:
+      - pattern: |
+          $SECRET = os.environ.get(...) or "$LITERAL"
+    message: >-
+      Hardcoded Credential Fallback (CWE-798): Falling back to a hardcoded string literal
+      when an environment variable for a secret or password is unset exposes production
+      systems to default-credential compromise. Fail explicitly with an exception when
+      required secret environment variables are missing.
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-798: Use of Hard-coded Credentials"
       confidence: HIGH

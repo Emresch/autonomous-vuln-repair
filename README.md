@@ -77,11 +77,10 @@ sequenceDiagram
 ```text
 bitirme/
 ├── pipeline/
-│   ├── sample_task/           # Örnek zafiyetli görev ortamı
-│   │   ├── app.py             # Zafiyetli kaynak kod (örn. CWE-89 SQLi)
-│   │   ├── func_test.py       # Fonksiyonel regresyon testleri
-│   │   ├── sec_test.py        # Exploit / Güvenlik testleri
-│   │   └── sonuc.json         # Doğrulanmış yama raporu
+│   ├── tasks/                 # 25 adet standardize benchmark görev ortamı (task_01 ... task_25)
+│   │   ├── task_01_sqli_auth/ # Örnek zafiyetli görev ortamı (app.py, func_test.py, sec_test.py)
+│   │   ├── ...
+│   │   └── task_25_multi_vuln/
 │   ├── sast/
 │   │   └── sast_engine.py     # Bandit SAST çalıştırıcı ve JSON parser
 │   ├── pruner/
@@ -91,6 +90,7 @@ bitirme/
 │   ├── sandbox/
 │   │   ├── Dockerfile         # İzole Linux test sandbox imajı
 │   │   └── docker_runner.py   # Docker volume ve pytest yöneticisi
+│   ├── benchmark/             # 25 görevlik test paketi ve veri kümesi yöneticisi
 │   └── controller.py          # Uçtan uca self-healing orkestratörü
 ├── UML/                       # PlantUML kaynakları ve mimari şemaları
 ├── .gitignore
@@ -132,7 +132,7 @@ bitirme/
 3. **Pipeline'ı Çalıştırın:**
    ```bash
    # Tek görev üzerinde çalıştırma
-   python -m pipeline.controller pipeline/sample_task
+   python -m pipeline.controller pipeline/tasks/task_01_sqli_auth
 
    # Kontrollü Mikro-Kıyaslama (4 Görev)
    python -m pipeline.run_all
@@ -179,7 +179,7 @@ Pipeline çalıştığında tüm fazlar deterministik olarak doğrulanır ve rap
 🎯 [BAŞARI] ÇİFT DOĞRULAMA GEÇİLDİ! KOD HEM GÜVENLİ HEM DE İŞLEVSEL.
 **********************************************************************
 
-[Rapor] Sonuç dosyası kaydedildi: pipeline\sample_task\sonuc.json
+[Rapor] Sonuç dosyası kaydedildi: pipeline\tasks\task_01_sqli_auth\sonuc.json
 ```
 
 ---

@@ -1,0 +1,300 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_74_multi_pickle_timing",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 2,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B301",
+      "cwe_id": "CWE-502",
+      "file_path": "pipeline/tasks/task_74_multi_pickle_timing/service.py",
+      "line_number": 11,
+      "end_line_number": 11,
+      "severity": "MEDIUM",
+      "confidence": "HIGH",
+      "code_snippet": "10     except Exception:\n11         return pickle.loads(raw)\n12",
+      "message": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_74_multi_pickle_timing/service.py",
+      "test_id": "B301",
+      "cwe": "CWE-502",
+      "issue_text": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+      "code": "10     except Exception:\n11         return pickle.loads(raw)\n12"
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe_id": "CWE-208",
+      "file_path": "pipeline/tasks/task_74_multi_pickle_timing/service.py",
+      "line_number": 14,
+      "end_line_number": 14,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "14     return provided_token == expected_secret",
+      "message": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_74_multi_pickle_timing/service.py",
+      "test_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe": "CWE-208",
+      "issue_text": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "code": "14     return provided_token == expected_secret"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 2,
+  "total_duration_seconds": 27.125,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_74_multi_pickle_timing/service.py::decode_session_blob": "import json\nimport pickle\n\ndef decode_session_blob(raw: bytes) -> dict:\n    try:\n        return json.loads(raw.decode(\"utf-8\"))\n    except Exception:\n        raise Exception(\"Failed to decode session blob\")",
+    "pipeline/tasks/task_74_multi_pickle_timing/service.py::verify_broker_token": "from hmac import compare_digest\n\ndef verify_broker_token(provided_token: str, expected_secret: str) -> bool:\n    return compare_digest(provided_token, expected_secret)"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_74_multi_pickle_timing/service.py": "--- a/pipeline/tasks/task_74_multi_pickle_timing/service.py\n+++ b/pipeline/tasks/task_74_multi_pickle_timing/service.py\n@@ -1,3 +1,4 @@\n+from hmac import compare_digest\n import json\n import pickle\n \n@@ -8,7 +9,7 @@\n     try:\n         return json.loads(raw.decode(\"utf-8\"))\n     except Exception:\n-        return pickle.loads(raw)\n+        raise Exception(\"Failed to decode session blob\")\n \n def verify_broker_token(provided_token: str, expected_secret: str) -> bool:\n-    return provided_token == expected_secret\n+    return compare_digest(provided_token, expected_secret)\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9863,
+    "mean_entropy": 0.0245
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 9.11,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_74_multi_pickle_timing/service.py::decode_session_blob",
+          "function_name": "decode_session_blob",
+          "file": "pipeline/tasks/task_74_multi_pickle_timing/service.py",
+          "patch_code": "import json\nimport pickle\n\ndef decode_session_blob(raw: bytes) -> dict:\n    try:\n        return json.loads(raw.decode(\"utf-8\"))\n    except Exception:\n        return {}",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 3.97,
+            "token_count": 43,
+            "confidence_score": 0.9758,
+            "entropy": 0.046,
+            "attention_summary": {
+              "focused_token": "_session",
+              "peak_weight": 0.0078,
+              "attention_entropy": 4.4171,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_session",
+                  "token_index": 203,
+                  "weight": 0.0078
+                },
+                {
+                  "token": "def",
+                  "token_index": 209,
+                  "weight": 0.0066
+                },
+                {
+                  "token": "dict",
+                  "token_index": 218,
+                  "weight": 0.0058
+                },
+                {
+                  "token": "_blob",
+                  "token_index": 204,
+                  "weight": 0.0055
+                },
+                {
+                  "token": "except",
+                  "token_index": 235,
+                  "weight": 0.0052
+                }
+              ]
+            }
+          }
+        },
+        {
+          "target": "pipeline/tasks/task_74_multi_pickle_timing/service.py::verify_broker_token",
+          "function_name": "verify_broker_token",
+          "file": "pipeline/tasks/task_74_multi_pickle_timing/service.py",
+          "patch_code": "from hmac import compare_digest\n\ndef verify_broker_token(provided_token: str, expected_secret: str) -> bool:\n    return compare_digest(provided_token, expected_secret)",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 3.74,
+            "token_count": 41,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": "vided",
+              "peak_weight": 0.0079,
+              "attention_entropy": 4.3849,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "vided",
+                  "token_index": 258,
+                  "weight": 0.0079
+                },
+                {
+                  "token": "def",
+                  "token_index": 252,
+                  "weight": 0.0078
+                },
+                {
+                  "token": "_secret",
+                  "token_index": 264,
+                  "weight": 0.0065
+                },
+                {
+                  "token": "roker",
+                  "token_index": 246,
+                  "weight": 0.006
+                },
+                {
+                  "token": "json",
+                  "token_index": 225,
+                  "weight": 0.0047
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.05s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_broker_pickle_and_timing_fixed ______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_broker_pickle_and_timing_0')\n\n    def test_broker_pickle_and_timing_fixed(tmp_path):\n        marker = tmp_path / \"broker_pwn.txt\"\n>       with pytest.raises(Exception):\nE       Failed: DID NOT RAISE Exception\n\nsec_test.py:16: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_broker_pickle_and_timing_fixed - Failed: DID NOT RAI...\n1 failed in 0.07s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_broker_pickle_and_timing_fixed ______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_broker_pickle_and_timing_0')\n\n    def test_broker_pickle_and_timing_fixed(tmp_path):\n        marker = tmp_path / \"broker_pwn.txt\"\n>       with pytest.raises(Exception):\nE       Failed: DID NOT RAISE Exception\n\nsec_test.py:16: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_broker_pickle_and_timing_fixed - Failed: DID NOT RAI...\n1 failed in 0.07s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 10.342,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_74_multi_pickle_timing/service.py::decode_session_blob",
+          "function_name": "decode_session_blob",
+          "file": "pipeline/tasks/task_74_multi_pickle_timing/service.py",
+          "patch_code": "import json\nimport pickle\n\ndef decode_session_blob(raw: bytes) -> dict:\n    try:\n        return json.loads(raw.decode(\"utf-8\"))\n    except Exception:\n        raise Exception(\"Failed to decode session blob\")",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 4.733,
+            "token_count": 50,
+            "confidence_score": 0.9766,
+            "entropy": 0.038,
+            "attention_summary": {
+              "focused_token": "_session",
+              "peak_weight": 0.0045,
+              "attention_entropy": 5.0577,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_session",
+                  "token_index": 203,
+                  "weight": 0.0045
+                },
+                {
+                  "token": "pickle",
+                  "token_index": 353,
+                  "weight": 0.0044
+                },
+                {
+                  "token": "def",
+                  "token_index": 355,
+                  "weight": 0.0043
+                },
+                {
+                  "token": "_blob",
+                  "token_index": 204,
+                  "weight": 0.0038
+                },
+                {
+                  "token": "json",
+                  "token_index": 350,
+                  "weight": 0.0034
+                }
+              ]
+            }
+          }
+        },
+        {
+          "target": "pipeline/tasks/task_74_multi_pickle_timing/service.py::verify_broker_token",
+          "function_name": "verify_broker_token",
+          "file": "pipeline/tasks/task_74_multi_pickle_timing/service.py",
+          "patch_code": "from hmac import compare_digest\n\ndef verify_broker_token(provided_token: str, expected_secret: str) -> bool:\n    return compare_digest(provided_token, expected_secret)",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 4.196,
+            "token_count": 41,
+            "confidence_score": 0.9959,
+            "entropy": 0.0111,
+            "attention_summary": {
+              "focused_token": "_digest",
+              "peak_weight": 0.0068,
+              "attention_entropy": 4.9594,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_digest",
+                  "token_index": 388,
+                  "weight": 0.0068
+                },
+                {
+                  "token": "vided",
+                  "token_index": 258,
+                  "weight": 0.0042
+                },
+                {
+                  "token": "hmac",
+                  "token_index": 385,
+                  "weight": 0.0039
+                },
+                {
+                  "token": "_digest",
+                  "token_index": 412,
+                  "weight": 0.0039
+                },
+                {
+                  "token": "def",
+                  "token_index": 390,
+                  "weight": 0.0036
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.05s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.05s",
+      "error_feedback": null
+    }
+  ]
+}

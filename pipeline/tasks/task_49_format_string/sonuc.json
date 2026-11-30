@@ -1,0 +1,245 @@
+{
+  "status": "FAILED",
+  "task_dir": "pipeline/tasks/task_49_format_string",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.uncontrolled-format-string",
+      "cwe_id": "CWE-134",
+      "file_path": "pipeline/tasks/task_49_format_string/app.py",
+      "line_number": 8,
+      "end_line_number": 8,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "8     return user_template.format(account=account)",
+      "message": "Uncontrolled Format String vulnerability (CWE-134): Passing a user-controlled template string directly to 'str.format()' with Python objects allows attackers to traverse dunder attributes (e.g. '__init__.__globals__') and leak sensitive secrets. Avoid formatting untrusted template strings against arbitrary object instances.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_49_format_string/app.py",
+      "test_id": "pipeline.sast.uncontrolled-format-string",
+      "cwe": "CWE-134",
+      "issue_text": "Uncontrolled Format String vulnerability (CWE-134): Passing a user-controlled template string directly to 'str.format()' with Python objects allows attackers to traverse dunder attributes (e.g. '__init__.__globals__') and leak sensitive secrets. Avoid formatting untrusted template strings against arbitrary object instances.",
+      "code": "8     return user_template.format(account=account)"
+    }
+  ],
+  "repaired": false,
+  "turns_used": 3,
+  "total_duration_seconds": 27.993,
+  "rolled_back_to_original": true,
+  "final_patches": {},
+  "unified_diff": {},
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9868,
+    "mean_entropy": 0.0326
+  },
+  "failure_summary": {
+    "reason": "MAX_TURNS_EXHAUSTED",
+    "turns_attempted": 3,
+    "last_stage_failed": "DOCKER_VERIFICATION_FAILED",
+    "last_error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_render_normal_greeting __________________________\n\n    def test_render_normal_greeting():\n        acc = AccountInfo(\"alice\")\n        out = render_greeting_banner(\"Welcome, {account.username}!\", acc)\n>       assert \"alice\" in out\nE       AssertionError: assert 'alice' in 'Welcome, {account.username}!'\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_render_normal_greeting - AssertionError: assert 'al...\n1 failed in 0.05s",
+    "rolled_back_to_original": true
+  },
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 6.519,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_49_format_string/app.py::render_greeting_banner",
+          "function_name": "render_greeting_banner",
+          "file": "pipeline/tasks/task_49_format_string/app.py",
+          "patch_code": "def render_greeting_banner(user_template: str, account: AccountInfo) -> str:\n    # Use a safer method to format the string that avoids format string vulnerabilities\n    return user_template.replace('{', '{{').replace('}', '}}').format(account=account)",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 5.22,
+            "token_count": 59,
+            "confidence_score": 0.978,
+            "entropy": 0.0445,
+            "attention_summary": {
+              "focused_token": "_banner",
+              "peak_weight": 0.0094,
+              "attention_entropy": 4.287,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_banner",
+                  "token_index": 239,
+                  "weight": 0.0094
+                },
+                {
+                  "token": "reeting",
+                  "token_index": 238,
+                  "weight": 0.0075
+                },
+                {
+                  "token": "account",
+                  "token_index": 254,
+                  "weight": 0.007
+                },
+                {
+                  "token": "(account",
+                  "token_index": 267,
+                  "weight": 0.0066
+                },
+                {
+                  "token": "Account",
+                  "token_index": 256,
+                  "weight": 0.0064
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": true,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_render_normal_greeting __________________________\n\n    def test_render_normal_greeting():\n        acc = AccountInfo(\"alice\")\n        out = render_greeting_banner(\"Welcome, {account.username}!\", acc)\n>       assert \"alice\" in out\nE       AssertionError: assert 'alice' in 'Welcome, {account.username}!'\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_render_normal_greeting - AssertionError: assert 'al...\n1 failed in 0.06s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.02s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_render_normal_greeting __________________________\n\n    def test_render_normal_greeting():\n        acc = AccountInfo(\"alice\")\n        out = render_greeting_banner(\"Welcome, {account.username}!\", acc)\n>       assert \"alice\" in out\nE       AssertionError: assert 'alice' in 'Welcome, {account.username}!'\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_render_normal_greeting - AssertionError: assert 'al...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 6.662,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_49_format_string/app.py::render_greeting_banner",
+          "function_name": "render_greeting_banner",
+          "file": "pipeline/tasks/task_49_format_string/app.py",
+          "patch_code": "def render_greeting_banner(user_template: str, account: AccountInfo) -> str:\n    # Safely format the string by escaping curly braces\n    formatted_template = user_template.replace('{', '{{').replace('}', '}}')\n    return formatted_template.format(account=account)",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 5.358,
+            "token_count": 61,
+            "confidence_score": 0.9887,
+            "entropy": 0.0291,
+            "attention_summary": {
+              "focused_token": ".username",
+              "peak_weight": 0.0062,
+              "attention_entropy": 4.9808,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": ".username",
+                  "token_index": 513,
+                  "weight": 0.0062
+                },
+                {
+                  "token": "_banner",
+                  "token_index": 239,
+                  "weight": 0.0059
+                },
+                {
+                  "token": ".replace",
+                  "token_index": 414,
+                  "weight": 0.0043
+                },
+                {
+                  "token": "def",
+                  "token_index": 376,
+                  "weight": 0.004
+                },
+                {
+                  "token": "account",
+                  "token_index": 512,
+                  "weight": 0.0038
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": true,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_render_normal_greeting __________________________\n\n    def test_render_normal_greeting():\n        acc = AccountInfo(\"alice\")\n        out = render_greeting_banner(\"Welcome, {account.username}!\", acc)\n>       assert \"alice\" in out\nE       AssertionError: assert 'alice' in 'Welcome, {account.username}!'\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_render_normal_greeting - AssertionError: assert 'al...\n1 failed in 0.05s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_render_normal_greeting __________________________\n\n    def test_render_normal_greeting():\n        acc = AccountInfo(\"alice\")\n        out = render_greeting_banner(\"Welcome, {account.username}!\", acc)\n>       assert \"alice\" in out\nE       AssertionError: assert 'alice' in 'Welcome, {account.username}!'\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_render_normal_greeting - AssertionError: assert 'al...\n1 failed in 0.05s"
+    },
+    {
+      "turn": 3,
+      "duration_seconds": 7.533,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_49_format_string/app.py::render_greeting_banner",
+          "function_name": "render_greeting_banner",
+          "file": "pipeline/tasks/task_49_format_string/app.py",
+          "patch_code": "def render_greeting_banner(user_template: str, account: AccountInfo) -> str:\n    # Safely format the string by escaping curly braces\n    formatted_template = user_template.replace('{', '{{').replace('}', '}}')\n    return formatted_template.format(account=account)",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 6.241,
+            "token_count": 61,
+            "confidence_score": 0.9868,
+            "entropy": 0.0326,
+            "attention_summary": {
+              "focused_token": "escaping",
+              "peak_weight": 0.0062,
+              "attention_entropy": 5.2215,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "escaping",
+                  "token_index": 685,
+                  "weight": 0.0062
+                },
+                {
+                  "token": "_banner",
+                  "token_index": 239,
+                  "weight": 0.0041
+                },
+                {
+                  "token": ".username",
+                  "token_index": 513,
+                  "weight": 0.0039
+                },
+                {
+                  "token": "formatted",
+                  "token_index": 690,
+                  "weight": 0.003
+                },
+                {
+                  "token": "reeting",
+                  "token_index": 238,
+                  "weight": 0.0029
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": true,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_render_normal_greeting __________________________\n\n    def test_render_normal_greeting():\n        acc = AccountInfo(\"alice\")\n        out = render_greeting_banner(\"Welcome, {account.username}!\", acc)\n>       assert \"alice\" in out\nE       AssertionError: assert 'alice' in 'Welcome, {account.username}!'\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_render_normal_greeting - AssertionError: assert 'al...\n1 failed in 0.05s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.02s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_render_normal_greeting __________________________\n\n    def test_render_normal_greeting():\n        acc = AccountInfo(\"alice\")\n        out = render_greeting_banner(\"Welcome, {account.username}!\", acc)\n>       assert \"alice\" in out\nE       AssertionError: assert 'alice' in 'Welcome, {account.username}!'\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_render_normal_greeting - AssertionError: assert 'al...\n1 failed in 0.05s"
+    }
+  ]
+}

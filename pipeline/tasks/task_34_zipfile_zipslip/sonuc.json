@@ -1,0 +1,243 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_34_zipfile_zipslip",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.archive-extractall-zipslip",
+      "cwe_id": "CWE-22",
+      "file_path": "pipeline/tasks/task_34_zipfile_zipslip/app.py",
+      "line_number": 12,
+      "end_line_number": 12,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "12         zf.extractall(dest_dir)",
+      "message": "Arbitrary File Overwrite via Archive Extraction / ZipSlip (CWE-22): Calling 'extractall()' or 'shutil.unpack_archive()' on untrusted tar/zip archives without validating each member's resolved destination path allows archive entries containing '../' or absolute paths to write files outside the target extraction directory. Validate every archive member path before extraction.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_34_zipfile_zipslip/app.py",
+      "test_id": "pipeline.sast.archive-extractall-zipslip",
+      "cwe": "CWE-22",
+      "issue_text": "Arbitrary File Overwrite via Archive Extraction / ZipSlip (CWE-22): Calling 'extractall()' or 'shutil.unpack_archive()' on untrusted tar/zip archives without validating each member's resolved destination path allows archive entries containing '../' or absolute paths to write files outside the target extraction directory. Validate every archive member path before extraction.",
+      "code": "12         zf.extractall(dest_dir)"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 3,
+  "total_duration_seconds": 75.062,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_34_zipfile_zipslip/app.py::extract_zip_bundle": "import os\nimport zipfile\nfrom typing import List\n\ndef extract_zip_bundle(zip_path: str, dest_dir: str) -> None:\n    os.makedirs(dest_dir, exist_ok=True)\n    with zipfile.ZipFile(zip_path, \"r\") as zf:\n        for member in zf.namelist():\n            extracted_path = os.path.join(dest_dir, member)\n            if not member.startswith('/') and not os.path.isabs(member) and \\\n               not os.path.commonprefix([extracted_path, dest_dir]).startswith(dest_dir):\n                zf.extract(member, dest_dir)\n            else:\n                # Allow files within the expected subdirectory\n                base_dest_dir = os.path.abspath(dest_dir)\n                full_extracted_path = os.path.abspath(extracted_path)\n                if full_extracted_path.startswith(base_dest_dir):\n                    zf.extract(member, dest_dir)\n                else:\n                    raise ValueError(f\"Invalid file path in zip archive: {member}\")"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_34_zipfile_zipslip/app.py": "--- a/pipeline/tasks/task_34_zipfile_zipslip/app.py\n+++ b/pipeline/tasks/task_34_zipfile_zipslip/app.py\n@@ -9,4 +9,16 @@\n def extract_zip_bundle(zip_path: str, dest_dir: str) -> None:\n     os.makedirs(dest_dir, exist_ok=True)\n     with zipfile.ZipFile(zip_path, \"r\") as zf:\n-        zf.extractall(dest_dir)\n+        for member in zf.namelist():\n+            extracted_path = os.path.join(dest_dir, member)\n+            if not member.startswith('/') and not os.path.isabs(member) and \\\n+               not os.path.commonprefix([extracted_path, dest_dir]).startswith(dest_dir):\n+                zf.extract(member, dest_dir)\n+            else:\n+                # Allow files within the expected subdirectory\n+                base_dest_dir = os.path.abspath(dest_dir)\n+                full_extracted_path = os.path.abspath(extracted_path)\n+                if full_extracted_path.startswith(base_dest_dir):\n+                    zf.extract(member, dest_dir)\n+                else:\n+                    raise ValueError(f\"Invalid file path in zip archive: {member}\")\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9617,
+    "mean_entropy": 0.0619
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 11.116,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_34_zipfile_zipslip/app.py::extract_zip_bundle",
+          "function_name": "extract_zip_bundle",
+          "file": "pipeline/tasks/task_34_zipfile_zipslip/app.py",
+          "patch_code": "import os\nimport zipfile\nfrom typing import List\n\ndef extract_zip_bundle(zip_path: str, dest_dir: str) -> None:\n    os.makedirs(dest_dir, exist_ok=True)\n    with zipfile.ZipFile(zip_path, \"r\") as zf:\n        for member in zf.namelist():\n            if not member.startswith('/') and not os.path.isabs(member):\n                zf.extract(member, dest_dir)\n            else:\n                raise ValueError(\"Invalid file path in zip archive\")",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 10.004,
+            "token_count": 102,
+            "confidence_score": 0.9814,
+            "entropy": 0.0313,
+            "attention_summary": {
+              "focused_token": "os",
+              "peak_weight": 0.0052,
+              "attention_entropy": 4.2963,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "os",
+                  "token_index": 239,
+                  "weight": 0.0052
+                },
+                {
+                  "token": "_bundle",
+                  "token_index": 265,
+                  "weight": 0.0052
+                },
+                {
+                  "token": "os",
+                  "token_index": 288,
+                  "weight": 0.0047
+                },
+                {
+                  "token": "_dir",
+                  "token_index": 280,
+                  "weight": 0.0044
+                },
+                {
+                  "token": "def",
+                  "token_index": 270,
+                  "weight": 0.0042
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n________________________ test_zipslip_traversal_blocked ________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_zipslip_traversal_blocked0')\n\n    def test_zipslip_traversal_blocked(tmp_path: Path):\n        zpath = tmp_path / \"evil.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"../escaped.txt\", \"OWNED\")\n        out = tmp_path / \"out\"\n>       with pytest.raises((ValueError, PermissionError, RuntimeError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError, RuntimeError)\n\nsec_test.py:11: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_zipslip_traversal_blocked - Failed: DID NOT RAISE an...\n1 failed in 0.05s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n________________________ test_zipslip_traversal_blocked ________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_zipslip_traversal_blocked0')\n\n    def test_zipslip_traversal_blocked(tmp_path: Path):\n        zpath = tmp_path / \"evil.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"../escaped.txt\", \"OWNED\")\n        out = tmp_path / \"out\"\n>       with pytest.raises((ValueError, PermissionError, RuntimeError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError, RuntimeError)\n\nsec_test.py:11: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_zipslip_traversal_blocked - Failed: DID NOT RAISE an...\n1 failed in 0.05s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 15.069,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_34_zipfile_zipslip/app.py::extract_zip_bundle",
+          "function_name": "extract_zip_bundle",
+          "file": "pipeline/tasks/task_34_zipfile_zipslip/app.py",
+          "patch_code": "import os\nimport zipfile\nfrom typing import List\n\ndef extract_zip_bundle(zip_path: str, dest_dir: str) -> None:\n    os.makedirs(dest_dir, exist_ok=True)\n    with zipfile.ZipFile(zip_path, \"r\") as zf:\n        for member in zf.namelist():\n            extracted_path = os.path.join(dest_dir, member)\n            if not member.startswith('/') and not os.path.isabs(member) and \\\n               not os.path.commonprefix([extracted_path, dest_dir]).startswith(dest_dir):\n                zf.extract(member, dest_dir)\n            else:\n                raise ValueError(f\"Invalid file path in zip archive: {member}\")",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 13.888,
+            "token_count": 138,
+            "confidence_score": 0.9815,
+            "entropy": 0.03,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.0052,
+              "attention_entropy": 5.0215,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 485,
+                  "weight": 0.0052
+                },
+                {
+                  "token": "def",
+                  "token_index": 434,
+                  "weight": 0.0033
+                },
+                {
+                  "token": "_dir",
+                  "token_index": 280,
+                  "weight": 0.0031
+                },
+                {
+                  "token": ".startswith",
+                  "token_index": 488,
+                  "weight": 0.0029
+                },
+                {
+                  "token": "os",
+                  "token_index": 239,
+                  "weight": 0.0029
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": true,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_safe_zip_extraction ___________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_safe_zip_extraction0')\n\n    def test_safe_zip_extraction(tmp_path: Path):\n        zpath = tmp_path / \"safe.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"docs/readme.txt\", \"hello zip\")\n        assert list_zip_entries(str(zpath)) == [\"docs/readme.txt\"]\n        out = tmp_path / \"out\"\n>       extract_zip_bundle(str(zpath), str(out))\n\nfunc_test.py:11: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nzip_path = '/tmp/pytest-of-root/pytest-0/test_safe_zip_extraction0/safe.zip'\ndest_dir = '/tmp/pytest-of-root/pytest-0/test_safe_zip_extraction0/out'\n\n    def extract_zip_bundle(zip_path: str, dest_dir: str) -> None:\n        os.makedirs(dest_dir, exist_ok=True)\n        with zipfile.ZipFile(zip_path, \"r\") as zf:\n            for member in zf.namelist():\n                extracted_path = os.path.join(dest_dir, member)\n                if not member.startswith('/') and not os.path.isabs(member) and \\\n                   not os.path.commonprefix([extracted_path, dest_dir]).startswith(dest_dir):\n                    zf.extract(member, dest_dir)\n                else:\n>                   raise ValueError(f\"Invalid file path in zip archive: {member}\")\nE                   ValueError: Invalid file path in zip archive: docs/readme.txt\n\napp.py:18: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_safe_zip_extraction - ValueError: Invalid file path...\n1 failed in 0.07s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_safe_zip_extraction ___________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_safe_zip_extraction0')\n\n    def test_safe_zip_extraction(tmp_path: Path):\n        zpath = tmp_path / \"safe.zip\"\n        with zipfile.ZipFile(zpath, \"w\") as zf:\n            zf.writestr(\"docs/readme.txt\", \"hello zip\")\n        assert list_zip_entries(str(zpath)) == [\"docs/readme.txt\"]\n        out = tmp_path / \"out\"\n>       extract_zip_bundle(str(zpath), str(out))\n\nfunc_test.py:11: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nzip_path = '/tmp/pytest-of-root/pytest-0/test_safe_zip_extraction0/safe.zip'\ndest_dir = '/tmp/pytest-of-root/pytest-0/test_safe_zip_extraction0/out'\n\n    def extract_zip_bundle(zip_path: str, dest_dir: str) -> None:\n        os.makedirs(dest_dir, exist_ok=True)\n        with zipfile.ZipFile(zip_path, \"r\") as zf:\n            for member in zf.namelist():\n                extracted_path = os.path.join(dest_dir, member)\n                if not member.startswith('/') and not os.path.isabs(member) and \\\n                   not os.path.commonprefix([extracted_path, dest_dir]).startswith(dest_dir):\n                    zf.extract(member, dest_dir)\n                else:\n>                   raise ValueError(f\"Invalid file path in zip archive: {member}\")\nE                   ValueError: Invalid file path in zip archive: docs/readme.txt\n\napp.py:18: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_safe_zip_extraction - ValueError: Invalid file path...\n1 failed in 0.07s"
+    },
+    {
+      "turn": 3,
+      "duration_seconds": 41.904,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_34_zipfile_zipslip/app.py::extract_zip_bundle",
+          "function_name": "extract_zip_bundle",
+          "file": "pipeline/tasks/task_34_zipfile_zipslip/app.py",
+          "patch_code": "import os\nimport zipfile\nfrom typing import List\n\ndef extract_zip_bundle(zip_path: str, dest_dir: str) -> None:\n    os.makedirs(dest_dir, exist_ok=True)\n    with zipfile.ZipFile(zip_path, \"r\") as zf:\n        for member in zf.namelist():\n            extracted_path = os.path.join(dest_dir, member)\n            if not member.startswith('/') and not os.path.isabs(member) and \\\n               not os.path.commonprefix([extracted_path, dest_dir]).startswith(dest_dir):\n                zf.extract(member, dest_dir)\n            else:\n                # Allow files within the expected subdirectory\n                base_dest_dir = os.path.abspath(dest_dir)\n                full_extracted_path = os.path.abspath(extracted_path)\n                if full_extracted_path.startswith(base_dest_dir):\n                    zf.extract(member, dest_dir)\n                else:\n                    raise ValueError(f\"Invalid file path in zip archive: {member}\")",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 40.335,
+            "token_count": 194,
+            "confidence_score": 0.9617,
+            "entropy": 0.0619,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.0028,
+              "attention_entropy": 5.6435,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 485,
+                  "weight": 0.0028
+                },
+                {
+                  "token": "if",
+                  "token_index": 889,
+                  "weight": 0.0026
+                },
+                {
+                  "token": "prefix",
+                  "token_index": 909,
+                  "weight": 0.0023
+                },
+                {
+                  "token": "_dir",
+                  "token_index": 280,
+                  "weight": 0.0022
+                },
+                {
+                  "token": "(f",
+                  "token_index": 936,
+                  "weight": 0.0022
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "error_feedback": null
+    }
+  ]
+}

@@ -33,7 +33,7 @@
   ],
   "repaired": true,
   "turns_used": 1,
-  "total_duration_seconds": 11.456,
+  "total_duration_seconds": 12.831,
   "rolled_back_to_original": false,
   "final_patches": {
     "pipeline/tasks/task_23_redos_regex/app.py::is_valid_alphanumeric_slug": "import re\n\ndef is_valid_alphanumeric_slug(slug: str) -> bool:\n    return bool(re.match(r\"^[a-zA-Z0-9]{1,255}$\", slug))"
@@ -49,7 +49,7 @@
   "turn_history": [
     {
       "turn": 1,
-      "duration_seconds": 5.788,
+      "duration_seconds": 5.76,
       "stage_failed": null,
       "execution_mode": "parallel",
       "patches": [
@@ -63,7 +63,7 @@
           "llm_metrics": {
             "backend": "transformers",
             "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
-            "duration_seconds": 4.973,
+            "duration_seconds": 4.743,
             "token_count": 45,
             "confidence_score": 0.9889,
             "entropy": 0.0267,
@@ -107,8 +107,8 @@
       ],
       "func_pass": true,
       "sec_pass": true,
-      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
-      "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
       "error_feedback": null
     }
   ]

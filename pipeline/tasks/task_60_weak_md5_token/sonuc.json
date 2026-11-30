@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_60_weak_md5_token",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B324",
+      "cwe_id": "CWE-327",
+      "file_path": "pipeline/tasks/task_60_weak_md5_token/app.py",
+      "line_number": 7,
+      "end_line_number": 7,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "6 def fingerprint_api_token(raw_token: str) -> str:\n7     return hashlib.md5(raw_token.encode(\"utf-8\")).hexdigest()",
+      "message": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_60_weak_md5_token/app.py",
+      "test_id": "B324",
+      "cwe": "CWE-327",
+      "issue_text": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+      "code": "6 def fingerprint_api_token(raw_token: str) -> str:\n7     return hashlib.md5(raw_token.encode(\"utf-8\")).hexdigest()"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 11.954,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_60_weak_md5_token/app.py::fingerprint_api_token": "import hashlib\n\ndef fingerprint_api_token(raw_token: str) -> str:\n    return hashlib.sha256(raw_token.encode(\"utf-8\")).hexdigest()"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_60_weak_md5_token/app.py": "--- a/pipeline/tasks/task_60_weak_md5_token/app.py\n+++ b/pipeline/tasks/task_60_weak_md5_token/app.py\n@@ -4,4 +4,4 @@\n     return \"tok_\"\n \n def fingerprint_api_token(raw_token: str) -> str:\n-    return hashlib.md5(raw_token.encode(\"utf-8\")).hexdigest()\n+    return hashlib.sha256(raw_token.encode(\"utf-8\")).hexdigest()\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 1.0,
+    "mean_entropy": 0.0
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 4.665,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_60_weak_md5_token/app.py::fingerprint_api_token",
+          "function_name": "fingerprint_api_token",
+          "file": "pipeline/tasks/task_60_weak_md5_token/app.py",
+          "patch_code": "import hashlib\n\ndef fingerprint_api_token(raw_token: str) -> str:\n    return hashlib.sha256(raw_token.encode(\"utf-8\")).hexdigest()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 3.369,
+            "token_count": 37,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": ".encode",
+              "peak_weight": 0.009,
+              "attention_entropy": 4.2685,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": ".encode",
+                  "token_index": 219,
+                  "weight": 0.009
+                },
+                {
+                  "token": "_api",
+                  "token_index": 194,
+                  "weight": 0.0085
+                },
+                {
+                  "token": "utf",
+                  "token_index": 221,
+                  "weight": 0.0076
+                },
+                {
+                  "token": "def",
+                  "token_index": 200,
+                  "weight": 0.0064
+                },
+                {
+                  "token": "hexdigest",
+                  "token_index": 225,
+                  "weight": 0.0058
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.02s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "error_feedback": null
+    }
+  ]
+}

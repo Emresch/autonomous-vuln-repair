@@ -1,0 +1,133 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_32_popen_shell",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 2,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B602",
+      "cwe_id": "CWE-78",
+      "file_path": "pipeline/tasks/task_32_popen_shell/app.py",
+      "line_number": 9,
+      "end_line_number": 13,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "8         f\"wc -c {file_path}\",\n9         shell=True,\n10         stdout=subprocess.PIPE,\n11         stderr=subprocess.PIPE,\n12         text=True,\n13     )\n14     stdout, _ = proc.communicate()\n15     if proc.returncode != 0:\n16         raise RuntimeError(\"Failed to inspect file\")",
+      "message": "subprocess call with shell=True identified, security issue.",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_32_popen_shell/app.py",
+      "test_id": "B602",
+      "cwe": "CWE-78",
+      "issue_text": "subprocess call with shell=True identified, security issue.",
+      "code": "8         f\"wc -c {file_path}\",\n9         shell=True,\n10         stdout=subprocess.PIPE,\n11         stderr=subprocess.PIPE,\n12         text=True,\n13     )\n14     stdout, _ = proc.communicate()\n15     if proc.returncode != 0:\n16         raise RuntimeError(\"Failed to inspect file\")"
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe_id": "CWE-208",
+      "file_path": "pipeline/tasks/task_32_popen_shell/app.py",
+      "line_number": 15,
+      "end_line_number": 15,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "15     if proc.returncode != 0:",
+      "message": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_32_popen_shell/app.py",
+      "test_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe": "CWE-208",
+      "issue_text": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "code": "15     if proc.returncode != 0:"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 32.602,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_32_popen_shell/app.py::inspect_file_bytes": "import subprocess\n\ndef inspect_file_bytes(file_path: str) -> int:\n    try:\n        result = subprocess.run(\n            [\"wc\", \"-c\", file_path],\n            check=True,\n            stdout=subprocess.PIPE,\n            stderr=subprocess.PIPE,\n            text=True,\n        )\n        stdout = result.stdout\n    except subprocess.CalledProcessError as e:\n        raise RuntimeError(\"Failed to inspect file\") from e\n    \n    return int(stdout.strip().split()[0])"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_32_popen_shell/app.py": "--- a/pipeline/tasks/task_32_popen_shell/app.py\n+++ b/pipeline/tasks/task_32_popen_shell/app.py\n@@ -4,14 +4,16 @@\n     return size > 0\n \n def inspect_file_bytes(file_path: str) -> int:\n-    proc = subprocess.Popen(\n-        f\"wc -c {file_path}\",\n-        shell=True,\n-        stdout=subprocess.PIPE,\n-        stderr=subprocess.PIPE,\n-        text=True,\n-    )\n-    stdout, _ = proc.communicate()\n-    if proc.returncode != 0:\n-        raise RuntimeError(\"Failed to inspect file\")\n+    try:\n+        result = subprocess.run(\n+            [\"wc\", \"-c\", file_path],\n+            check=True,\n+            stdout=subprocess.PIPE,\n+            stderr=subprocess.PIPE,\n+            text=True,\n+        )\n+        stdout = result.stdout\n+    except subprocess.CalledProcessError as e:\n+        raise RuntimeError(\"Failed to inspect file\") from e\n+\n     return int(stdout.strip().split()[0])\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9901,
+    "mean_entropy": 0.0152
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 24.622,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_32_popen_shell/app.py::inspect_file_bytes",
+          "function_name": "inspect_file_bytes",
+          "file": "pipeline/tasks/task_32_popen_shell/app.py",
+          "patch_code": "import subprocess\n\ndef inspect_file_bytes(file_path: str) -> int:\n    try:\n        result = subprocess.run(\n            [\"wc\", \"-c\", file_path],\n            check=True,\n            stdout=subprocess.PIPE,\n            stderr=subprocess.PIPE,\n            text=True,\n        )\n        stdout = result.stdout\n    except subprocess.CalledProcessError as e:\n        raise RuntimeError(\"Failed to inspect file\") from e\n    \n    return int(stdout.strip().split()[0])",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 20.613,
+            "token_count": 97,
+            "confidence_score": 0.9901,
+            "entropy": 0.0152,
+            "attention_summary": {
+              "focused_token": ".strip",
+              "peak_weight": 0.0062,
+              "attention_entropy": 4.36,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": ".strip",
+                  "token_index": 389,
+                  "weight": 0.0062
+                },
+                {
+                  "token": "def",
+                  "token_index": 310,
+                  "weight": 0.0043
+                },
+                {
+                  "token": "_bytes",
+                  "token_index": 313,
+                  "weight": 0.004
+                },
+                {
+                  "token": "_bytes",
+                  "token_index": 305,
+                  "weight": 0.0039
+                },
+                {
+                  "token": "stdout",
+                  "token_index": 359,
+                  "weight": 0.0038
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}
