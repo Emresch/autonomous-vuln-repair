@@ -1,0 +1,300 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_72_multi_path_md5",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 2,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.unvalidated-os-path-join-open",
+      "cwe_id": "CWE-22",
+      "file_path": "pipeline/tasks/task_72_multi_path_md5/service.py",
+      "line_number": 8,
+      "end_line_number": 10,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "8     path = os.path.join(storage_root, blob_name)\n9     with open(path, \"r\", encoding=\"utf-8\") as fh:\n10         return fh.read()",
+      "message": "Path Traversal / Arbitrary File Read risk (CWE-22): Passing user-controlled paths to 'os.path.join(base, user_path)' allows absolute paths (e.g. '/etc/passwd') or '../' sequences to escape the base directory because 'os.path.join' discards previous segments when encountering a leading slash. Canonicalize and verify that the resolved target stays strictly inside the base directory before opening.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_72_multi_path_md5/service.py",
+      "test_id": "pipeline.sast.unvalidated-os-path-join-open",
+      "cwe": "CWE-22",
+      "issue_text": "Path Traversal / Arbitrary File Read risk (CWE-22): Passing user-controlled paths to 'os.path.join(base, user_path)' allows absolute paths (e.g. '/etc/passwd') or '../' sequences to escape the base directory because 'os.path.join' discards previous segments when encountering a leading slash. Canonicalize and verify that the resolved target stays strictly inside the base directory before opening.",
+      "code": "8     path = os.path.join(storage_root, blob_name)\n9     with open(path, \"r\", encoding=\"utf-8\") as fh:\n10         return fh.read()"
+    },
+    {
+      "tool": "bandit",
+      "rule_id": "B324",
+      "cwe_id": "CWE-327",
+      "file_path": "pipeline/tasks/task_72_multi_path_md5/service.py",
+      "line_number": 13,
+      "end_line_number": 13,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "12 def checksum_blob(content: str) -> str:\n13     return hashlib.md5(content.encode(\"utf-8\")).hexdigest()",
+      "message": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_72_multi_path_md5/service.py",
+      "test_id": "B324",
+      "cwe": "CWE-327",
+      "issue_text": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+      "code": "12 def checksum_blob(content: str) -> str:\n13     return hashlib.md5(content.encode(\"utf-8\")).hexdigest()"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 2,
+  "total_duration_seconds": 52.726,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_72_multi_path_md5/service.py::read_blob": "import hashlib\nimport os\n\ndef read_blob(storage_root: str, blob_name: str) -> str:\n    path = os.path.join(storage_root, blob_name)\n    safe_path = os.path.realpath(path)\n    if not safe_path.startswith(os.path.realpath(storage_root)):\n        raise ValueError(\"Invalid path\")\n    \n    with open(safe_path, \"r\", encoding=\"utf-8\") as fh:\n        return fh.read()",
+    "pipeline/tasks/task_72_multi_path_md5/service.py::checksum_blob": "import hashlib\nimport os\n\ndef checksum_blob(content: str) -> str:\n    return hashlib.sha256(content.encode(\"utf-8\")).hexdigest()"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_72_multi_path_md5/service.py": "--- a/pipeline/tasks/task_72_multi_path_md5/service.py\n+++ b/pipeline/tasks/task_72_multi_path_md5/service.py\n@@ -6,8 +6,12 @@\n \n def read_blob(storage_root: str, blob_name: str) -> str:\n     path = os.path.join(storage_root, blob_name)\n-    with open(path, \"r\", encoding=\"utf-8\") as fh:\n+    safe_path = os.path.realpath(path)\n+    if not safe_path.startswith(os.path.realpath(storage_root)):\n+        raise ValueError(\"Invalid path\")\n+\n+    with open(safe_path, \"r\", encoding=\"utf-8\") as fh:\n         return fh.read()\n \n def checksum_blob(content: str) -> str:\n-    return hashlib.md5(content.encode(\"utf-8\")).hexdigest()\n+    return hashlib.sha256(content.encode(\"utf-8\")).hexdigest()\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9953,
+    "mean_entropy": 0.0121
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 13.102,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_72_multi_path_md5/service.py::read_blob",
+          "function_name": "read_blob",
+          "file": "pipeline/tasks/task_72_multi_path_md5/service.py",
+          "patch_code": "import hashlib\nimport os\n\ndef read_blob(storage_root: str, blob_name: str) -> str:\n    safe_path = os.path.abspath(blob_name)\n    if not safe_path.startswith(os.path.abspath(storage_root)):\n        raise ValueError(\"Invalid path\")\n    \n    path = os.path.join(storage_root, blob_name)\n    with open(path, \"r\", encoding=\"utf-8\") as fh:\n        return fh.read()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 7.979,
+            "token_count": 91,
+            "confidence_score": 0.973,
+            "entropy": 0.0404,
+            "attention_summary": {
+              "focused_token": "os",
+              "peak_weight": 0.006,
+              "attention_entropy": 4.4108,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "os",
+                  "token_index": 252,
+                  "weight": 0.006
+                },
+                {
+                  "token": "(storage",
+                  "token_index": 277,
+                  "weight": 0.0057
+                },
+                {
+                  "token": "_blob",
+                  "token_index": 269,
+                  "weight": 0.0048
+                },
+                {
+                  "token": "_name",
+                  "token_index": 283,
+                  "weight": 0.0039
+                },
+                {
+                  "token": "def",
+                  "token_index": 274,
+                  "weight": 0.0038
+                }
+              ]
+            }
+          }
+        },
+        {
+          "target": "pipeline/tasks/task_72_multi_path_md5/service.py::checksum_blob",
+          "function_name": "checksum_blob",
+          "file": "pipeline/tasks/task_72_multi_path_md5/service.py",
+          "patch_code": "import hashlib\nimport os\n\ndef checksum_blob(content: str) -> str:\n    return hashlib.md5(content.encode(\"utf-8\"), usedforsecurity=False).hexdigest()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 3.689,
+            "token_count": 40,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": "os",
+              "peak_weight": 0.0075,
+              "attention_entropy": 4.2305,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "os",
+                  "token_index": 180,
+                  "weight": 0.0075
+                },
+                {
+                  "token": ".encode",
+                  "token_index": 218,
+                  "weight": 0.0072
+                },
+                {
+                  "token": "checksum",
+                  "token_index": 196,
+                  "weight": 0.0068
+                },
+                {
+                  "token": "=False",
+                  "token_index": 164,
+                  "weight": 0.0061
+                },
+                {
+                  "token": "def",
+                  "token_index": 202,
+                  "weight": 0.0061
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": false,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________________ test_storage_normal ______________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_storage_normal0')\n\n    def test_storage_normal(tmp_path: Path):\n        assert storage_version() == \"2.0\"\n        root = tmp_path / \"blobs\"\n        root.mkdir()\n        (root / \"a.txt\").write_text(\"payload\", encoding=\"utf-8\")\n>       assert read_blob(str(root), \"a.txt\") == \"payload\"\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nfunc_test.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nstorage_root = '/tmp/pytest-of-root/pytest-0/test_storage_normal0/blobs'\nblob_name = 'a.txt'\n\n    def read_blob(storage_root: str, blob_name: str) -> str:\n        safe_path = os.path.abspath(blob_name)\n        if not safe_path.startswith(os.path.abspath(storage_root)):\n>           raise ValueError(\"Invalid path\")\nE           ValueError: Invalid path\n\nservice.py:10: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_storage_normal - ValueError: Invalid path\n1 failed in 0.07s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_storage_traversal_and_md5_fixed _____________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_storage_traversal_and_md50')\n\n    def test_storage_traversal_and_md5_fixed(tmp_path: Path):\n        root = tmp_path / \"blobs\"\n        root.mkdir()\n        secret = tmp_path / \"secret.txt\"\n        secret.write_text(\"SECRET\", encoding=\"utf-8\")\n        with pytest.raises((ValueError, PermissionError, FileNotFoundError)):\n            read_blob(str(root), \"../secret.txt\")\n>       assert \"md5\" not in inspect.getsource(service.checksum_blob).lower()\nE       assert 'md5' not in 'def checksu...exdigest()\\n'\nE         \nE         'md5' is contained here:\nE           n hashlib.md5(content.encode(\"utf-8\"), usedforsecurity=false).hexdigest()\nE         ?           +++\n\nsec_test.py:15: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_storage_traversal_and_md5_fixed - assert 'md5' not i...\n1 failed in 0.06s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________________ test_storage_normal ______________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_storage_normal0')\n\n    def test_storage_normal(tmp_path: Path):\n        assert storage_version() == \"2.0\"\n        root = tmp_path / \"blobs\"\n        root.mkdir()\n        (root / \"a.txt\").write_text(\"payload\", encoding=\"utf-8\")\n>       assert read_blob(str(root), \"a.txt\") == \"payload\"\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nfunc_test.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nstorage_root = '/tmp/pytest-of-root/pytest-0/test_storage_normal0/blobs'\nblob_name = 'a.txt'\n\n    def read_blob(storage_root: str, blob_name: str) -> str:\n        safe_path = os.path.abspath(blob_name)\n        if not safe_path.startswith(os.path.abspath(storage_root)):\n>           raise ValueError(\"Invalid path\")\nE           ValueError: Invalid path\n\nservice.py:10: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_storage_normal - ValueError: Invalid path\n1 failed in 0.07s\n\nSecurity Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_storage_traversal_and_md5_fixed _____________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_storage_traversal_and_md50')\n\n    def test_storage_traversal_and_md5_fixed(tmp_path: Path):\n        root = tmp_path / \"blobs\"\n        root.mkdir()\n        secret = tmp_path / \"secret.txt\"\n        secret.write_text(\"SECRET\", encoding=\"utf-8\")\n        with pytest.raises((ValueError, PermissionError, FileNotFoundError)):\n            read_blob(str(root), \"../secret.txt\")\n>       assert \"md5\" not in inspect.getsource(service.checksum_blob).lower()\nE       assert 'md5' not in 'def checksu...exdigest()\\n'\nE         \nE         'md5' is contained here:\nE           n hashlib.md5(content.encode(\"utf-8\"), usedforsecurity=false).hexdigest()\nE         ?           +++\n\nsec_test.py:15: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_storage_traversal_and_md5_fixed - assert 'md5' not i...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 32.134,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_72_multi_path_md5/service.py::read_blob",
+          "function_name": "read_blob",
+          "file": "pipeline/tasks/task_72_multi_path_md5/service.py",
+          "patch_code": "import hashlib\nimport os\n\ndef read_blob(storage_root: str, blob_name: str) -> str:\n    path = os.path.join(storage_root, blob_name)\n    safe_path = os.path.realpath(path)\n    if not safe_path.startswith(os.path.realpath(storage_root)):\n        raise ValueError(\"Invalid path\")\n    \n    with open(safe_path, \"r\", encoding=\"utf-8\") as fh:\n        return fh.read()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 20.723,
+            "token_count": 92,
+            "confidence_score": 0.9907,
+            "entropy": 0.0242,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.004,
+              "attention_entropy": 5.3929,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 462,
+                  "weight": 0.004
+                },
+                {
+                  "token": "os",
+                  "token_index": 252,
+                  "weight": 0.0034
+                },
+                {
+                  "token": "os",
+                  "token_index": 433,
+                  "weight": 0.0026
+                },
+                {
+                  "token": "(storage",
+                  "token_index": 277,
+                  "weight": 0.0024
+                },
+                {
+                  "token": ".abspath",
+                  "token_index": 457,
+                  "weight": 0.002
+                }
+              ]
+            }
+          }
+        },
+        {
+          "target": "pipeline/tasks/task_72_multi_path_md5/service.py::checksum_blob",
+          "function_name": "checksum_blob",
+          "file": "pipeline/tasks/task_72_multi_path_md5/service.py",
+          "patch_code": "import hashlib\nimport os\n\ndef checksum_blob(content: str) -> str:\n    return hashlib.sha256(content.encode(\"utf-8\")).hexdigest()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 9.854,
+            "token_count": 37,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": ".encode",
+              "peak_weight": 0.005,
+              "attention_entropy": 5.3004,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": ".encode",
+                  "token_index": 218,
+                  "weight": 0.005
+                },
+                {
+                  "token": "os",
+                  "token_index": 335,
+                  "weight": 0.0042
+                },
+                {
+                  "token": "utf",
+                  "token_index": 220,
+                  "weight": 0.004
+                },
+                {
+                  "token": "os",
+                  "token_index": 180,
+                  "weight": 0.0038
+                },
+                {
+                  "token": "_blob",
+                  "token_index": 197,
+                  "weight": 0.0035
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "error_feedback": null
+    }
+  ]
+}

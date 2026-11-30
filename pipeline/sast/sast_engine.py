@@ -413,5 +413,5 @@ def run_ping(host: str) -> None:
     subprocess.Popen(f"ping -c 1 {host}", shell=True)
 '''
         engine = SASTEngine()
-        report = engine.analyze_code(sample_code, file_name="sample_task/app.py")
+        report = engine.analyze_code(sample_code, file_name="tasks/task_01_sqli_auth/app.py")
         print(report["diagnostic_report"])

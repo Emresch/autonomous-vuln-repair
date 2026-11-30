@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_59_weak_sha1",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B324",
+      "cwe_id": "CWE-327",
+      "file_path": "pipeline/tasks/task_59_weak_sha1/app.py",
+      "line_number": 7,
+      "end_line_number": 7,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "6 def hash_user_password(password: str, salt: str = \"avr-salt\") -> str:\n7     return hashlib.sha1((salt + password).encode(\"utf-8\")).hexdigest()",
+      "message": "Use of weak SHA1 hash for security. Consider usedforsecurity=False",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_59_weak_sha1/app.py",
+      "test_id": "B324",
+      "cwe": "CWE-327",
+      "issue_text": "Use of weak SHA1 hash for security. Consider usedforsecurity=False",
+      "code": "6 def hash_user_password(password: str, salt: str = \"avr-salt\") -> str:\n7     return hashlib.sha1((salt + password).encode(\"utf-8\")).hexdigest()"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 14.165,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_59_weak_sha1/app.py::hash_user_password": "import hashlib\n\ndef hash_user_password(password: str, salt: str = \"avr-salt\") -> str:\n    return hashlib.pbkdf2_hmac('sha256', password.encode(\"utf-8\"), salt.encode(\"utf-8\"), 100000).hex()"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_59_weak_sha1/app.py": "--- a/pipeline/tasks/task_59_weak_sha1/app.py\n+++ b/pipeline/tasks/task_59_weak_sha1/app.py\n@@ -4,4 +4,4 @@\n     return 12\n \n def hash_user_password(password: str, salt: str = \"avr-salt\") -> str:\n-    return hashlib.sha1((salt + password).encode(\"utf-8\")).hexdigest()\n+    return hashlib.pbkdf2_hmac('sha256', password.encode(\"utf-8\"), salt.encode(\"utf-8\"), 100000).hex()\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 1.0,
+    "mean_entropy": 0.0
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 6.967,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_59_weak_sha1/app.py::hash_user_password",
+          "function_name": "hash_user_password",
+          "file": "pipeline/tasks/task_59_weak_sha1/app.py",
+          "patch_code": "import hashlib\n\ndef hash_user_password(password: str, salt: str = \"avr-salt\") -> str:\n    return hashlib.pbkdf2_hmac('sha256', password.encode(\"utf-8\"), salt.encode(\"utf-8\"), 100000).hex()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 5.66,
+            "token_count": 67,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": "avr",
+              "peak_weight": 0.0073,
+              "attention_entropy": 4.0565,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "avr",
+                  "token_index": 211,
+                  "weight": 0.0073
+                },
+                {
+                  "token": "utf",
+                  "token_index": 230,
+                  "weight": 0.0064
+                },
+                {
+                  "token": "encode",
+                  "token_index": 228,
+                  "weight": 0.0056
+                },
+                {
+                  "token": "alt",
+                  "token_index": 213,
+                  "weight": 0.0041
+                },
+                {
+                  "token": "str",
+                  "token_index": 204,
+                  "weight": 0.004
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.06s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.05s",
+      "error_feedback": null
+    }
+  ]
+}

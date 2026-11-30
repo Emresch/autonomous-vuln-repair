@@ -1,0 +1,185 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_71_multi_cmd_secret",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 2,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B105",
+      "cwe_id": "CWE-259",
+      "file_path": "pipeline/tasks/task_71_multi_cmd_secret/service.py",
+      "line_number": 10,
+      "end_line_number": 10,
+      "severity": "LOW",
+      "confidence": "MEDIUM",
+      "code_snippet": "9     if not password:\n10         password = \"ops_hardcoded_secret_password_777\"\n11     return password",
+      "message": "Possible hardcoded password: 'ops_hardcoded_secret_password_777'",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_71_multi_cmd_secret/service.py",
+      "test_id": "B105",
+      "cwe": "CWE-259",
+      "issue_text": "Possible hardcoded password: 'ops_hardcoded_secret_password_777'",
+      "code": "9     if not password:\n10         password = \"ops_hardcoded_secret_password_777\"\n11     return password"
+    },
+    {
+      "tool": "bandit",
+      "rule_id": "B602",
+      "cwe_id": "CWE-78",
+      "file_path": "pipeline/tasks/task_71_multi_cmd_secret/service.py",
+      "line_number": 16,
+      "end_line_number": 20,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "15         f\"wc -c {file_path}\",\n16         shell=True,\n17         capture_output=True,\n18         text=True,\n19         check=True,\n20     )\n21     return res.stdout.strip()",
+      "message": "subprocess call with shell=True identified, security issue.",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_71_multi_cmd_secret/service.py",
+      "test_id": "B602",
+      "cwe": "CWE-78",
+      "issue_text": "subprocess call with shell=True identified, security issue.",
+      "code": "15         f\"wc -c {file_path}\",\n16         shell=True,\n17         capture_output=True,\n18         text=True,\n19         check=True,\n20     )\n21     return res.stdout.strip()"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 22.107,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_71_multi_cmd_secret/service.py::get_ops_api_password": "import os\n\ndef get_ops_api_password() -> str:\n    password = os.environ.get(\"OPS_API_PASSWORD\")\n    if not password:\n        raise ValueError(\"OPS_API_PASSWORD environment variable is not set.\")\n    return password",
+    "pipeline/tasks/task_71_multi_cmd_secret/service.py::check_disk_file": "import os\nimport subprocess\n\ndef check_disk_file(file_path: str) -> str:\n    if not os.path.isfile(file_path):\n        raise ValueError(\"File does not exist\")\n    \n    try:\n        result = subprocess.run(\n            [\"wc\", \"-c\", file_path],\n            capture_output=True,\n            text=True,\n            check=True,\n        )\n        return result.stdout.strip()\n    except subprocess.CalledProcessError as e:\n        raise RuntimeError(f\"Failed to check disk file: {e}\")"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_71_multi_cmd_secret/service.py": "--- a/pipeline/tasks/task_71_multi_cmd_secret/service.py\n+++ b/pipeline/tasks/task_71_multi_cmd_secret/service.py\n@@ -7,15 +7,20 @@\n def get_ops_api_password() -> str:\n     password = os.environ.get(\"OPS_API_PASSWORD\")\n     if not password:\n-        password = \"ops_hardcoded_secret_password_777\"\n+        raise ValueError(\"OPS_API_PASSWORD environment variable is not set.\")\n     return password\n \n def check_disk_file(file_path: str) -> str:\n-    res = subprocess.run(\n-        f\"wc -c {file_path}\",\n-        shell=True,\n-        capture_output=True,\n-        text=True,\n-        check=True,\n-    )\n-    return res.stdout.strip()\n+    if not os.path.isfile(file_path):\n+        raise ValueError(\"File does not exist\")\n+\n+    try:\n+        result = subprocess.run(\n+            [\"wc\", \"-c\", file_path],\n+            capture_output=True,\n+            text=True,\n+            check=True,\n+        )\n+        return result.stdout.strip()\n+    except subprocess.CalledProcessError as e:\n+        raise RuntimeError(f\"Failed to check disk file: {e}\")\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9879,
+    "mean_entropy": 0.0173
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 14.685,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_71_multi_cmd_secret/service.py::get_ops_api_password",
+          "function_name": "get_ops_api_password",
+          "file": "pipeline/tasks/task_71_multi_cmd_secret/service.py",
+          "patch_code": "import os\n\ndef get_ops_api_password() -> str:\n    password = os.environ.get(\"OPS_API_PASSWORD\")\n    if not password:\n        raise ValueError(\"OPS_API_PASSWORD environment variable is not set.\")\n    return password",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 4.601,
+            "token_count": 50,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": "OPS",
+              "peak_weight": 0.0098,
+              "attention_entropy": 4.3943,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "OPS",
+                  "token_index": 219,
+                  "weight": 0.0098
+                },
+                {
+                  "token": "_ops",
+                  "token_index": 196,
+                  "weight": 0.0075
+                },
+                {
+                  "token": ".environ",
+                  "token_index": 216,
+                  "weight": 0.0069
+                },
+                {
+                  "token": "_api",
+                  "token_index": 197,
+                  "weight": 0.0066
+                },
+                {
+                  "token": "_API",
+                  "token_index": 220,
+                  "weight": 0.0058
+                }
+              ]
+            }
+          }
+        },
+        {
+          "target": "pipeline/tasks/task_71_multi_cmd_secret/service.py::check_disk_file",
+          "function_name": "check_disk_file",
+          "file": "pipeline/tasks/task_71_multi_cmd_secret/service.py",
+          "patch_code": "import os\nimport subprocess\n\ndef check_disk_file(file_path: str) -> str:\n    if not os.path.isfile(file_path):\n        raise ValueError(\"File does not exist\")\n    \n    try:\n        result = subprocess.run(\n            [\"wc\", \"-c\", file_path],\n            capture_output=True,\n            text=True,\n            check=True,\n        )\n        return result.stdout.strip()\n    except subprocess.CalledProcessError as e:\n        raise RuntimeError(f\"Failed to check disk file: {e}\")",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 8.921,
+            "token_count": 106,
+            "confidence_score": 0.9758,
+            "entropy": 0.0345,
+            "attention_summary": {
+              "focused_token": ".stdout",
+              "peak_weight": 0.0052,
+              "attention_entropy": 4.0226,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": ".stdout",
+                  "token_index": 246,
+                  "weight": 0.0052
+                },
+                {
+                  "token": "os",
+                  "token_index": 170,
+                  "weight": 0.0047
+                },
+                {
+                  "token": ".strip",
+                  "token_index": 247,
+                  "weight": 0.0046
+                },
+                {
+                  "token": "_disk",
+                  "token_index": 190,
+                  "weight": 0.0044
+                },
+                {
+                  "token": "wc",
+                  "token_index": 217,
+                  "weight": 0.0044
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "error_feedback": null
+    }
+  ]
+}

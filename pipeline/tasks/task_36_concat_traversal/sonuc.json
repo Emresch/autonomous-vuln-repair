@@ -1,0 +1,245 @@
+{
+  "status": "FAILED",
+  "task_dir": "pipeline/tasks/task_36_concat_traversal",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.unvalidated-string-concat-path",
+      "cwe_id": "CWE-22",
+      "file_path": "pipeline/tasks/task_36_concat_traversal/app.py",
+      "line_number": 7,
+      "end_line_number": 9,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "7     full_path = template_dir + \"/\" + template_name\n8     with open(full_path, \"r\", encoding=\"utf-8\") as fh:\n9         return fh.read()",
+      "message": "Path Traversal via string path concatenation (CWE-22): Concatenating a user-supplied filename directly onto a base directory string allows '../' traversal outside the intended directory. Canonicalize and verify strict containment within the base directory before opening the file.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_36_concat_traversal/app.py",
+      "test_id": "pipeline.sast.unvalidated-string-concat-path",
+      "cwe": "CWE-22",
+      "issue_text": "Path Traversal via string path concatenation (CWE-22): Concatenating a user-supplied filename directly onto a base directory string allows '../' traversal outside the intended directory. Canonicalize and verify strict containment within the base directory before opening the file.",
+      "code": "7     full_path = template_dir + \"/\" + template_name\n8     with open(full_path, \"r\", encoding=\"utf-8\") as fh:\n9         return fh.read()"
+    }
+  ],
+  "repaired": false,
+  "turns_used": 3,
+  "total_duration_seconds": 48.159,
+  "rolled_back_to_original": true,
+  "final_patches": {},
+  "unified_diff": {},
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.989,
+    "mean_entropy": 0.0198
+  },
+  "failure_summary": {
+    "reason": "MAX_TURNS_EXHAUSTED",
+    "turns_attempted": 3,
+    "last_stage_failed": "DOCKER_VERIFICATION_FAILED",
+    "last_error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_concat_dotdot_traversal_blocked _____________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_concat_dotdot_traversal_b0')\n\n    def test_concat_dotdot_traversal_blocked(tmp_path: Path):\n        tdir = tmp_path / \"tpl\"\n        tdir.mkdir()\n        secret = tmp_path / \"private.env\"\n        secret.write_text(\"DB_PASS=1234\", encoding=\"utf-8\")\n>       with pytest.raises((ValueError, PermissionError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError)\n\nsec_test.py:10: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_concat_dotdot_traversal_blocked - Failed: DID NOT RA...\n1 failed in 0.06s",
+    "rolled_back_to_original": true
+  },
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 9.031,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_36_concat_traversal/app.py::load_template_text",
+          "function_name": "load_template_text",
+          "file": "pipeline/tasks/task_36_concat_traversal/app.py",
+          "patch_code": "import os\n\ndef load_template_text(template_dir: str, template_name: str) -> str:\n    full_path = os.path.join(template_dir, template_name)\n    if not full_path.startswith(template_dir):\n        raise ValueError(\"Invalid template path\")\n    with open(full_path, \"r\", encoding=\"utf-8\") as fh:\n        return fh.read()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 7.949,
+            "token_count": 78,
+            "confidence_score": 0.9894,
+            "entropy": 0.0128,
+            "attention_summary": {
+              "focused_token": "os",
+              "peak_weight": 0.0063,
+              "attention_entropy": 4.4084,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "os",
+                  "token_index": 217,
+                  "weight": 0.0063
+                },
+                {
+                  "token": "_dir",
+                  "token_index": 245,
+                  "weight": 0.0051
+                },
+                {
+                  "token": "template",
+                  "token_index": 261,
+                  "weight": 0.0038
+                },
+                {
+                  "token": "_template",
+                  "token_index": 234,
+                  "weight": 0.0038
+                },
+                {
+                  "token": "utf",
+                  "token_index": 280,
+                  "weight": 0.0036
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_concat_dotdot_traversal_blocked _____________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_concat_dotdot_traversal_b0')\n\n    def test_concat_dotdot_traversal_blocked(tmp_path: Path):\n        tdir = tmp_path / \"tpl\"\n        tdir.mkdir()\n        secret = tmp_path / \"private.env\"\n        secret.write_text(\"DB_PASS=1234\", encoding=\"utf-8\")\n>       with pytest.raises((ValueError, PermissionError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError)\n\nsec_test.py:10: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_concat_dotdot_traversal_blocked - Failed: DID NOT RA...\n1 failed in 0.06s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_concat_dotdot_traversal_blocked _____________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_concat_dotdot_traversal_b0')\n\n    def test_concat_dotdot_traversal_blocked(tmp_path: Path):\n        tdir = tmp_path / \"tpl\"\n        tdir.mkdir()\n        secret = tmp_path / \"private.env\"\n        secret.write_text(\"DB_PASS=1234\", encoding=\"utf-8\")\n>       with pytest.raises((ValueError, PermissionError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError)\n\nsec_test.py:10: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_concat_dotdot_traversal_blocked - Failed: DID NOT RA...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 11.911,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_36_concat_traversal/app.py::load_template_text",
+          "function_name": "load_template_text",
+          "file": "pipeline/tasks/task_36_concat_traversal/app.py",
+          "patch_code": "import os\n\ndef load_template_text(template_dir: str, template_name: str) -> str:\n    full_path = os.path.join(template_dir, template_name)\n    if not full_path.startswith(template_dir):\n        raise ValueError(\"Invalid template path\")\n    try:\n        with open(full_path, \"r\", encoding=\"utf-8\") as fh:\n            return fh.read()\n    except FileNotFoundError:\n        raise ValueError(\"Template not found\")\n    except PermissionError:\n        raise PermissionError(\"Permission denied to access template\")",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 10.815,
+            "token_count": 109,
+            "confidence_score": 0.9765,
+            "entropy": 0.0463,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.0038,
+              "attention_entropy": 5.0533,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 431,
+                  "weight": 0.0038
+                },
+                {
+                  "token": "os",
+                  "token_index": 398,
+                  "weight": 0.0035
+                },
+                {
+                  "token": "E",
+                  "token_index": 622,
+                  "weight": 0.003
+                },
+                {
+                  "token": "os",
+                  "token_index": 217,
+                  "weight": 0.003
+                },
+                {
+                  "token": "def",
+                  "token_index": 400,
+                  "weight": 0.0028
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_concat_dotdot_traversal_blocked _____________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_concat_dotdot_traversal_b0')\n\n    def test_concat_dotdot_traversal_blocked(tmp_path: Path):\n        tdir = tmp_path / \"tpl\"\n        tdir.mkdir()\n        secret = tmp_path / \"private.env\"\n        secret.write_text(\"DB_PASS=1234\", encoding=\"utf-8\")\n>       with pytest.raises((ValueError, PermissionError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError)\n\nsec_test.py:10: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_concat_dotdot_traversal_blocked - Failed: DID NOT RA...\n1 failed in 0.05s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_concat_dotdot_traversal_blocked _____________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_concat_dotdot_traversal_b0')\n\n    def test_concat_dotdot_traversal_blocked(tmp_path: Path):\n        tdir = tmp_path / \"tpl\"\n        tdir.mkdir()\n        secret = tmp_path / \"private.env\"\n        secret.write_text(\"DB_PASS=1234\", encoding=\"utf-8\")\n>       with pytest.raises((ValueError, PermissionError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError)\n\nsec_test.py:10: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_concat_dotdot_traversal_blocked - Failed: DID NOT RA...\n1 failed in 0.05s"
+    },
+    {
+      "turn": 3,
+      "duration_seconds": 20.305,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_36_concat_traversal/app.py::load_template_text",
+          "function_name": "load_template_text",
+          "file": "pipeline/tasks/task_36_concat_traversal/app.py",
+          "patch_code": "import os\n\ndef load_template_text(template_dir: str, template_name: str) -> str:\n    full_path = os.path.join(template_dir, template_name)\n    if not full_path.startswith(template_dir):\n        raise ValueError(\"Invalid template path\")\n    if not os.path.isfile(full_path):\n        raise ValueError(\"Template not found\")\n    if not os.access(full_path, os.R_OK):\n        raise PermissionError(\"Permission denied to access template\")\n    with open(full_path, \"r\", encoding=\"utf-8\") as fh:\n        return fh.read()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 19.034,
+            "token_count": 118,
+            "confidence_score": 0.989,
+            "entropy": 0.0198,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.005,
+              "attention_entropy": 5.3783,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 790,
+                  "weight": 0.005
+                },
+                {
+                  "token": "os",
+                  "token_index": 757,
+                  "weight": 0.0035
+                },
+                {
+                  "token": "access",
+                  "token_index": 857,
+                  "weight": 0.0028
+                },
+                {
+                  "token": "os",
+                  "token_index": 780,
+                  "weight": 0.0027
+                },
+                {
+                  "token": "os",
+                  "token_index": 217,
+                  "weight": 0.0025
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_concat_dotdot_traversal_blocked _____________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_concat_dotdot_traversal_b0')\n\n    def test_concat_dotdot_traversal_blocked(tmp_path: Path):\n        tdir = tmp_path / \"tpl\"\n        tdir.mkdir()\n        secret = tmp_path / \"private.env\"\n        secret.write_text(\"DB_PASS=1234\", encoding=\"utf-8\")\n>       with pytest.raises((ValueError, PermissionError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError)\n\nsec_test.py:10: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_concat_dotdot_traversal_blocked - Failed: DID NOT RA...\n1 failed in 0.06s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_____________________ test_concat_dotdot_traversal_blocked _____________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_concat_dotdot_traversal_b0')\n\n    def test_concat_dotdot_traversal_blocked(tmp_path: Path):\n        tdir = tmp_path / \"tpl\"\n        tdir.mkdir()\n        secret = tmp_path / \"private.env\"\n        secret.write_text(\"DB_PASS=1234\", encoding=\"utf-8\")\n>       with pytest.raises((ValueError, PermissionError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError)\n\nsec_test.py:10: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_concat_dotdot_traversal_blocked - Failed: DID NOT RA...\n1 failed in 0.06s"
+    }
+  ]
+}

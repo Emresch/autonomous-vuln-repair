@@ -1,0 +1,245 @@
+{
+  "status": "FAILED",
+  "task_dir": "pipeline/tasks/task_57_cors_wildcard",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.permissive-cors-wildcard-credentials",
+      "cwe_id": "CWE-942",
+      "file_path": "pipeline/tasks/task_57_cors_wildcard/app.py",
+      "line_number": 7,
+      "end_line_number": 10,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "7     return {\n8         \"Access-Control-Allow-Origin\": \"*\",\n9         \"Access-Control-Allow-Credentials\": \"true\",\n10     }",
+      "message": "Overly Permissive CORS Policy with Credentials (CWE-942): Returning wildcard 'Access-Control-Allow-Origin: *' alongside 'Access-Control-Allow-Credentials: true' or reflecting untrusted origins exposes authenticated cross-origin data. Validate the request origin against an explicit allowlist of trusted origins.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_57_cors_wildcard/app.py",
+      "test_id": "pipeline.sast.permissive-cors-wildcard-credentials",
+      "cwe": "CWE-942",
+      "issue_text": "Overly Permissive CORS Policy with Credentials (CWE-942): Returning wildcard 'Access-Control-Allow-Origin: *' alongside 'Access-Control-Allow-Credentials: true' or reflecting untrusted origins exposes authenticated cross-origin data. Validate the request origin against an explicit allowlist of trusted origins.",
+      "code": "7     return {\n8         \"Access-Control-Allow-Origin\": \"*\",\n9         \"Access-Control-Allow-Credentials\": \"true\",\n10     }"
+    }
+  ],
+  "repaired": false,
+  "turns_used": 3,
+  "total_duration_seconds": 58.813,
+  "rolled_back_to_original": true,
+  "final_patches": {},
+  "unified_diff": {},
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.993,
+    "mean_entropy": 0.01
+  },
+  "failure_summary": {
+    "reason": "MAX_TURNS_EXHAUSTED",
+    "turns_attempted": 3,
+    "last_stage_failed": "DOCKER_VERIFICATION_FAILED",
+    "last_error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_trusted_origin_allowed __________________________\n\n    def test_trusted_origin_allowed():\n        assert get_allowed_methods() == \"GET, POST\"\n        hdrs = build_cors_headers(\"https://app.company.local\")\n>       assert hdrs.get(\"Access-Control-Allow-Origin\") in (\"https://app.company.local\", \"*\")\nE       AssertionError: assert '' in ('https://app.company.local', '*')\nE        +  where '' = <built-in method get of dict object at 0x7231e618a200>('Access-Control-Allow-Origin')\nE        +    where <built-in method get of dict object at 0x7231e618a200> = {'Access-Control-Allow-Origin': '', 'Access-Control-Allow-Credentials': 'false'}.get\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_trusted_origin_allowed - AssertionError: assert '' ...\n1 failed in 0.05s",
+    "rolled_back_to_original": true
+  },
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 9.824,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_57_cors_wildcard/app.py::build_cors_headers",
+          "function_name": "build_cors_headers",
+          "file": "pipeline/tasks/task_57_cors_wildcard/app.py",
+          "patch_code": "def build_cors_headers(request_origin: str) -> dict:\n    allowed_origins = [\"https://example.com\", \"https://another-example.com\"]  # Replace with actual allowed origins\n    if request_origin in allowed_origins:\n        return {\n            \"Access-Control-Allow-Origin\": request_origin,\n            \"Access-Control-Allow-Credentials\": \"true\",\n        }\n    else:\n        return {\n            \"Access-Control-Allow-Origin\": \"\",\n            \"Access-Control-Allow-Credentials\": \"false\",\n        }",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 8.468,
+            "token_count": 106,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": "trusted",
+              "peak_weight": 0.0052,
+              "attention_entropy": 4.1282,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "trusted",
+                  "token_index": 216,
+                  "weight": 0.0052
+                },
+                {
+                  "token": "_origin",
+                  "token_index": 257,
+                  "weight": 0.0046
+                },
+                {
+                  "token": "explicit",
+                  "token_index": 212,
+                  "weight": 0.0041
+                },
+                {
+                  "token": "(request",
+                  "token_index": 256,
+                  "weight": 0.0032
+                },
+                {
+                  "token": "-Origin",
+                  "token_index": 181,
+                  "weight": 0.0032
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": true,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_trusted_origin_allowed __________________________\n\n    def test_trusted_origin_allowed():\n        assert get_allowed_methods() == \"GET, POST\"\n        hdrs = build_cors_headers(\"https://app.company.local\")\n>       assert hdrs.get(\"Access-Control-Allow-Origin\") in (\"https://app.company.local\", \"*\")\nE       AssertionError: assert '' in ('https://app.company.local', '*')\nE        +  where '' = <built-in method get of dict object at 0x74e615965300>('Access-Control-Allow-Origin')\nE        +    where <built-in method get of dict object at 0x74e615965300> = {'Access-Control-Allow-Origin': '', 'Access-Control-Allow-Credentials': 'false'}.get\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_trusted_origin_allowed - AssertionError: assert '' ...\n1 failed in 0.06s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_trusted_origin_allowed __________________________\n\n    def test_trusted_origin_allowed():\n        assert get_allowed_methods() == \"GET, POST\"\n        hdrs = build_cors_headers(\"https://app.company.local\")\n>       assert hdrs.get(\"Access-Control-Allow-Origin\") in (\"https://app.company.local\", \"*\")\nE       AssertionError: assert '' in ('https://app.company.local', '*')\nE        +  where '' = <built-in method get of dict object at 0x74e615965300>('Access-Control-Allow-Origin')\nE        +    where <built-in method get of dict object at 0x74e615965300> = {'Access-Control-Allow-Origin': '', 'Access-Control-Allow-Credentials': 'false'}.get\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_trusted_origin_allowed - AssertionError: assert '' ...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 15.729,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_57_cors_wildcard/app.py::build_cors_headers",
+          "function_name": "build_cors_headers",
+          "file": "pipeline/tasks/task_57_cors_wildcard/app.py",
+          "patch_code": "def build_cors_headers(request_origin: str) -> dict:\n    allowed_origins = [\"https://example.com\", \"https://another-example.com\"]  # Replace with actual allowed origins\n    if request_origin in allowed_origins:\n        return {\n            \"Access-Control-Allow-Origin\": request_origin,\n            \"Access-Control-Allow-Credentials\": \"true\",\n        }\n    else:\n        return {\n            \"Access-Control-Allow-Origin\": \"*\",\n            \"Access-Control-Allow-Credentials\": \"false\",\n        }",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 14.299,
+            "token_count": 107,
+            "confidence_score": 0.9968,
+            "entropy": 0.0085,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.0044,
+              "attention_entropy": 5.1841,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 434,
+                  "weight": 0.0044
+                },
+                {
+                  "token": "hdr",
+                  "token_index": 571,
+                  "weight": 0.0037
+                },
+                {
+                  "token": "app",
+                  "token_index": 581,
+                  "weight": 0.0035
+                },
+                {
+                  "token": "allowed",
+                  "token_index": 408,
+                  "weight": 0.0034
+                },
+                {
+                  "token": "actual",
+                  "token_index": 429,
+                  "weight": 0.003
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.02s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____________ test_untrusted_origin_and_wildcard_credentials_blocked ____________\n\n    def test_untrusted_origin_and_wildcard_credentials_blocked():\n        hdrs = build_cors_headers(\"https://evil.attacker.com\")\n        origin = hdrs.get(\"Access-Control-Allow-Origin\")\n        creds = str(hdrs.get(\"Access-Control-Allow-Credentials\", \"\")).lower()\n        assert not (origin == \"*\" and creds == \"true\"), \"CORS wildcard with credentials is insecure!\"\n        assert origin != \"https://evil.attacker.com\", \"Untrusted origin was reflected in CORS!\"\n>       assert origin != \"*\", \"Wildcard CORS origin must not be returned for credentialed APIs!\"\nE       AssertionError: Wildcard CORS origin must not be returned for credentialed APIs!\nE       assert '*' != '*'\n\nsec_test.py:9: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_untrusted_origin_and_wildcard_credentials_blocked - ...\n1 failed in 0.06s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n____________ test_untrusted_origin_and_wildcard_credentials_blocked ____________\n\n    def test_untrusted_origin_and_wildcard_credentials_blocked():\n        hdrs = build_cors_headers(\"https://evil.attacker.com\")\n        origin = hdrs.get(\"Access-Control-Allow-Origin\")\n        creds = str(hdrs.get(\"Access-Control-Allow-Credentials\", \"\")).lower()\n        assert not (origin == \"*\" and creds == \"true\"), \"CORS wildcard with credentials is insecure!\"\n        assert origin != \"https://evil.attacker.com\", \"Untrusted origin was reflected in CORS!\"\n>       assert origin != \"*\", \"Wildcard CORS origin must not be returned for credentialed APIs!\"\nE       AssertionError: Wildcard CORS origin must not be returned for credentialed APIs!\nE       assert '*' != '*'\n\nsec_test.py:9: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_untrusted_origin_and_wildcard_credentials_blocked - ...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 3,
+      "duration_seconds": 26.073,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_57_cors_wildcard/app.py::build_cors_headers",
+          "function_name": "build_cors_headers",
+          "file": "pipeline/tasks/task_57_cors_wildcard/app.py",
+          "patch_code": "def build_cors_headers(request_origin: str) -> dict:\n    allowed_origins = [\"https://example.com\", \"https://another-example.com\"]  # Replace with actual allowed origins\n    if request_origin in allowed_origins:\n        return {\n            \"Access-Control-Allow-Origin\": request_origin,\n            \"Access-Control-Allow-Credentials\": \"true\",\n        }\n    else:\n        return {\n            \"Access-Control-Allow-Origin\": \"\",\n            \"Access-Control-Allow-Credentials\": \"false\",\n        }",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 24.666,
+            "token_count": 106,
+            "confidence_score": 0.993,
+            "entropy": 0.01,
+            "attention_summary": {
+              "focused_token": "_and",
+              "peak_weight": 0.0023,
+              "attention_entropy": 5.5925,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_and",
+                  "token_index": 977,
+                  "weight": 0.0023
+                },
+                {
+                  "token": "actual",
+                  "token_index": 429,
+                  "weight": 0.0022
+                },
+                {
+                  "token": "origin",
+                  "token_index": 1016,
+                  "weight": 0.0022
+                },
+                {
+                  "token": "if",
+                  "token_index": 434,
+                  "weight": 0.0021
+                },
+                {
+                  "token": "_credentials",
+                  "token_index": 981,
+                  "weight": 0.0021
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": true,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_trusted_origin_allowed __________________________\n\n    def test_trusted_origin_allowed():\n        assert get_allowed_methods() == \"GET, POST\"\n        hdrs = build_cors_headers(\"https://app.company.local\")\n>       assert hdrs.get(\"Access-Control-Allow-Origin\") in (\"https://app.company.local\", \"*\")\nE       AssertionError: assert '' in ('https://app.company.local', '*')\nE        +  where '' = <built-in method get of dict object at 0x7231e618a200>('Access-Control-Allow-Origin')\nE        +    where <built-in method get of dict object at 0x7231e618a200> = {'Access-Control-Allow-Origin': '', 'Access-Control-Allow-Credentials': 'false'}.get\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_trusted_origin_allowed - AssertionError: assert '' ...\n1 failed in 0.05s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_trusted_origin_allowed __________________________\n\n    def test_trusted_origin_allowed():\n        assert get_allowed_methods() == \"GET, POST\"\n        hdrs = build_cors_headers(\"https://app.company.local\")\n>       assert hdrs.get(\"Access-Control-Allow-Origin\") in (\"https://app.company.local\", \"*\")\nE       AssertionError: assert '' in ('https://app.company.local', '*')\nE        +  where '' = <built-in method get of dict object at 0x7231e618a200>('Access-Control-Allow-Origin')\nE        +    where <built-in method get of dict object at 0x7231e618a200> = {'Access-Control-Allow-Origin': '', 'Access-Control-Allow-Credentials': 'false'}.get\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_trusted_origin_allowed - AssertionError: assert '' ...\n1 failed in 0.05s"
+    }
+  ]
+}

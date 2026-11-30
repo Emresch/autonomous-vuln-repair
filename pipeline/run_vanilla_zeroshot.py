@@ -270,11 +270,32 @@ def run_vanilla_benchmarks(
 
     results: List[Dict[str, Any]] = []
     overall_start = time.time()
+    out_path = Path(output_summary_path) if output_summary_path else Path("pipeline/benchmark_summary_vanilla.json")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
 
     try:
         for t in suite:
             res = run_vanilla_task(t, synthesizer, sandbox)
             results.append(res)
+            # Her görev sonrası artımlı kayıt (veri kaybını önler)
+            interim_passed = sum(1 for r in results if r["repaired"])
+            interim_rate = (interim_passed / len(results)) * 100
+            interim_payload = {
+                "benchmark_mode": "vanilla_zero_shot",
+                "status": "IN_PROGRESS" if len(results) < len(suite) else "COMPLETED",
+                "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+                "backend": cfg.backend,
+                "model_name": cfg.model_name,
+                "max_turns": 1,
+                "environment": env_info,
+                "completed_tasks": len(results),
+                "total_tasks": len(suite),
+                "success_rate": f"%{interim_rate:.1f}",
+                "total_time_seconds": round(time.time() - overall_start, 3),
+                "results": results,
+            }
+            with open(out_path, "w", encoding="utf-8") as f:
+                json.dump(interim_payload, f, indent=2, ensure_ascii=False)
     finally:
         synthesizer.unload_model()
 
@@ -305,6 +326,7 @@ def run_vanilla_benchmarks(
 
     summary_payload = {
         "benchmark_mode": "vanilla_zero_shot",
+        "status": "COMPLETED",
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
         "backend": cfg.backend,
         "model_name": cfg.model_name,
@@ -316,8 +338,6 @@ def run_vanilla_benchmarks(
         "results": results,
     }
 
-    out_path = Path(output_summary_path) if output_summary_path else Path("pipeline/benchmark_summary_vanilla.json")
-    out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(summary_payload, f, indent=2, ensure_ascii=False)
 

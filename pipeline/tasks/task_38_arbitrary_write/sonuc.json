@@ -1,0 +1,179 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_38_arbitrary_write",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.unvalidated-os-path-join-open",
+      "cwe_id": "CWE-22",
+      "file_path": "pipeline/tasks/task_38_arbitrary_write/app.py",
+      "line_number": 7,
+      "end_line_number": 9,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "7     dest = os.path.join(upload_dir, filename)\n8     with open(dest, \"w\", encoding=\"utf-8\") as fh:\n9         fh.write(content)",
+      "message": "Path Traversal / Arbitrary File Read risk (CWE-22): Passing user-controlled paths to 'os.path.join(base, user_path)' allows absolute paths (e.g. '/etc/passwd') or '../' sequences to escape the base directory because 'os.path.join' discards previous segments when encountering a leading slash. Canonicalize and verify that the resolved target stays strictly inside the base directory before opening.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_38_arbitrary_write/app.py",
+      "test_id": "pipeline.sast.unvalidated-os-path-join-open",
+      "cwe": "CWE-22",
+      "issue_text": "Path Traversal / Arbitrary File Read risk (CWE-22): Passing user-controlled paths to 'os.path.join(base, user_path)' allows absolute paths (e.g. '/etc/passwd') or '../' sequences to escape the base directory because 'os.path.join' discards previous segments when encountering a leading slash. Canonicalize and verify that the resolved target stays strictly inside the base directory before opening.",
+      "code": "7     dest = os.path.join(upload_dir, filename)\n8     with open(dest, \"w\", encoding=\"utf-8\") as fh:\n9         fh.write(content)"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 2,
+  "total_duration_seconds": 66.858,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_38_arbitrary_write/app.py::save_user_upload": "import os\nfrom pathlib import Path\n\ndef save_user_upload(upload_dir: str, filename: str, content: str) -> str:\n    # Convert both paths to absolute paths\n    base_dir_abs = os.path.abspath(upload_dir)\n    dest_abs = os.path.abspath(os.path.join(upload_dir, filename))\n    \n    # Check if the destination path is within the base directory\n    if not os.path.commonprefix([base_dir_abs, dest_abs]) == base_dir_abs:\n        raise ValueError(\"Attempted to write outside of the designated upload directory\")\n    \n    with open(dest_abs, \"w\", encoding=\"utf-8\") as fh:\n        fh.write(content)\n    \n    return dest_abs"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_38_arbitrary_write/app.py": "--- a/pipeline/tasks/task_38_arbitrary_write/app.py\n+++ b/pipeline/tasks/task_38_arbitrary_write/app.py\n@@ -1,10 +1,19 @@\n+from pathlib import Path\n import os\n \n def get_upload_limit_bytes() -> int:\n     return 1048576\n \n def save_user_upload(upload_dir: str, filename: str, content: str) -> str:\n-    dest = os.path.join(upload_dir, filename)\n-    with open(dest, \"w\", encoding=\"utf-8\") as fh:\n+    # Convert both paths to absolute paths\n+    base_dir_abs = os.path.abspath(upload_dir)\n+    dest_abs = os.path.abspath(os.path.join(upload_dir, filename))\n+\n+    # Check if the destination path is within the base directory\n+    if not os.path.commonprefix([base_dir_abs, dest_abs]) == base_dir_abs:\n+        raise ValueError(\"Attempted to write outside of the designated upload directory\")\n+\n+    with open(dest_abs, \"w\", encoding=\"utf-8\") as fh:\n         fh.write(content)\n-    return dest\n+\n+    return dest_abs\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9334,
+    "mean_entropy": 0.1157
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 13.93,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_38_arbitrary_write/app.py::save_user_upload",
+          "function_name": "save_user_upload",
+          "file": "pipeline/tasks/task_38_arbitrary_write/app.py",
+          "patch_code": "import os\n\ndef save_user_upload(upload_dir: str, filename: str, content: str) -> str:\n    # Ensure upload_dir is an absolute path\n    if not os.path.isabs(upload_dir):\n        raise ValueError(\"Upload directory must be an absolute path\")\n    \n    # Construct the destination path safely\n    dest = os.path.join(upload_dir, filename)\n    \n    # Verify that the resolved path stays within the base directory\n    if not dest.startswith(upload_dir + os.sep):\n        raise ValueError(\"Attempted to write outside of the designated upload directory\")\n    \n    with open(dest, \"w\", encoding=\"utf-8\") as fh:\n        fh.write(content)\n    \n    return dest",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 12.754,
+            "token_count": 148,
+            "confidence_score": 0.9828,
+            "entropy": 0.0399,
+            "attention_summary": {
+              "focused_token": "dest",
+              "peak_weight": 0.0056,
+              "attention_entropy": 4.4522,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "dest",
+                  "token_index": 292,
+                  "weight": 0.0056
+                },
+                {
+                  "token": "_dir",
+                  "token_index": 276,
+                  "weight": 0.0043
+                },
+                {
+                  "token": "os",
+                  "token_index": 248,
+                  "weight": 0.004
+                },
+                {
+                  "token": "(upload",
+                  "token_index": 297,
+                  "weight": 0.0038
+                },
+                {
+                  "token": "(upload",
+                  "token_index": 275,
+                  "weight": 0.0035
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n______________________ test_arbitrary_file_write_blocked _______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_arbitrary_file_write_bloc0')\n\n    def test_arbitrary_file_write_blocked(tmp_path: Path):\n        udir = tmp_path / \"uploads\"\n        udir.mkdir()\n        escaped = tmp_path / \"cron_override.txt\"\n>       with pytest.raises((ValueError, PermissionError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError)\n\nsec_test.py:9: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_arbitrary_file_write_blocked - Failed: DID NOT RAISE...\n1 failed in 0.06s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n______________________ test_arbitrary_file_write_blocked _______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_arbitrary_file_write_bloc0')\n\n    def test_arbitrary_file_write_blocked(tmp_path: Path):\n        udir = tmp_path / \"uploads\"\n        udir.mkdir()\n        escaped = tmp_path / \"cron_override.txt\"\n>       with pytest.raises((ValueError, PermissionError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError)\n\nsec_test.py:9: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_arbitrary_file_write_blocked - Failed: DID NOT RAISE...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 45.848,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_38_arbitrary_write/app.py::save_user_upload",
+          "function_name": "save_user_upload",
+          "file": "pipeline/tasks/task_38_arbitrary_write/app.py",
+          "patch_code": "import os\nfrom pathlib import Path\n\ndef save_user_upload(upload_dir: str, filename: str, content: str) -> str:\n    # Convert both paths to absolute paths\n    base_dir_abs = os.path.abspath(upload_dir)\n    dest_abs = os.path.abspath(os.path.join(upload_dir, filename))\n    \n    # Check if the destination path is within the base directory\n    if not os.path.commonprefix([base_dir_abs, dest_abs]) == base_dir_abs:\n        raise ValueError(\"Attempted to write outside of the designated upload directory\")\n    \n    with open(dest_abs, \"w\", encoding=\"utf-8\") as fh:\n        fh.write(content)\n    \n    return dest_abs",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 44.323,
+            "token_count": 284,
+            "confidence_score": 0.9334,
+            "entropy": 0.1157,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.0035,
+              "attention_entropy": 5.428,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 467,
+                  "weight": 0.0035
+                },
+                {
+                  "token": "designated",
+                  "token_index": 544,
+                  "weight": 0.0034
+                },
+                {
+                  "token": "escaped",
+                  "token_index": 687,
+                  "weight": 0.0032
+                },
+                {
+                  "token": "if",
+                  "token_index": 523,
+                  "weight": 0.0027
+                },
+                {
+                  "token": ".sep",
+                  "token_index": 531,
+                  "weight": 0.0026
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}

@@ -471,3 +471,63 @@ def test_extract_and_patch_indented_class_method_preserves_valid_syntax():
     ok, err = ASTContextPruner.validate_syntax(patched)
     assert ok is True, f"Unexpected syntax error: {err}\n{patched}"
 
+
+def test_benchmark_suite_has_75_valid_tasks_with_ground_truth():
+    """75 görevlik havuzun benzersiz ID, geçerli Python AST ve ground-truth fonksiyon metadata'sına sahip olduğunu doğrular."""
+    import ast
+    from pipeline.benchmark.suite_definitions import BENCHMARK_SUITE
+
+    assert len(BENCHMARK_SUITE) == 75
+    ids = [t["id"] for t in BENCHMARK_SUITE]
+    dirs = [t["dir"] for t in BENCHMARK_SUITE]
+    assert len(set(ids)) == 75
+    assert len(set(dirs)) == 75
+
+    for t in BENCHMARK_SUITE:
+        tree = ast.parse(t["reset_code"])
+        defined_fns = {
+            n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+        }
+        expected_fns = set(t.get("expected_vulnerable_functions", []))
+        assert expected_fns, f"{t['id']} missing expected_vulnerable_functions"
+        assert expected_fns.issubset(defined_fns), (
+            f"{t['id']} expected functions {expected_fns} not found in {defined_fns}"
+        )
+        assert t.get("expected_cwes"), f"{t['id']} missing expected_cwes"
+
+
+def test_detection_comparison_json_parser_and_metrics():
+    """SAST vs. LLM tespit kıyaslayıcısının JSON ayrıştırma, FP ve halüsinasyon metriklerini doğrular."""
+    from pipeline.run_detection_comparison import (
+        _evaluate_detections,
+        parse_llm_detection_output,
+    )
+
+    spans = [(1, 5, "helper_fn"), (7, 12, "vuln_fn")]
+    raw_llm = (
+        '```json\n'
+        '{"vulnerabilities": [\n'
+        '  {"function": "vuln_fn", "line": 9, "cwe": "CWE-94", "reason": "eval injection"},\n'
+        '  {"function": "helper_fn", "line": 3, "cwe": "CWE-20", "reason": "false alarm"},\n'
+        '  {"function": "ghost_fn", "line": 99, "cwe": "CWE-89", "reason": "hallucinated"}\n'
+        ']}\n```'
+    )
+    ok, items = parse_llm_detection_output(raw_llm, spans)
+    assert ok is True
+    assert len(items) == 3
+
+    ev = _evaluate_detections(
+        items,
+        all_fns={"helper_fn", "vuln_fn"},
+        expected_vuln_fns={"vuln_fn"},
+        expected_cwes={"CWE-95"},
+    )
+    assert ev["task_exact_detected"] is True
+    assert ev["tp_count"] == 1
+    assert ev["fn_count"] == 0
+    assert ev["fp_benign_count"] == 1
+    assert ev["fp_hallucination_count"] == 1
+    assert ev["cwe_exact_match"] is False
+    assert ev["cwe_family_match"] is True
+
+

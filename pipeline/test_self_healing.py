@@ -13,7 +13,8 @@ def run_self_healing_demonstration():
     print("=" * 70)
 
     cfg = AVRConfig()
-    task_dir = Path("pipeline/sample_task")
+    repo_root = Path(__file__).resolve().parent.parent
+    task_dir = repo_root / "pipeline" / "tasks" / "task_01_sqli_auth"
     target_file = task_dir / "app.py"
 
     # 1. Adım: Orijinal zafiyetli kodu yükle

@@ -1081,7 +1081,7 @@ if __name__ == "__main__":
     import sys
     from pipeline.sast.sast_engine import SASTEngine
 
-    target_file = "pipeline/sample_task/app.py"
+    target_file = "pipeline/tasks/task_01_sqli_auth/app.py"
     sast = SASTEngine(target_file)
     findings = sast.scan_with_bandit()
 

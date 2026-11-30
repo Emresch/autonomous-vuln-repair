@@ -1,0 +1,263 @@
+{
+  "status": "FAILED",
+  "task_dir": "pipeline/tasks/task_52_proto_redirect",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 2,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.unvalidated-open-redirect",
+      "cwe_id": "CWE-601",
+      "file_path": "pipeline/tasks/task_52_proto_redirect/app.py",
+      "line_number": 6,
+      "end_line_number": 6,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "6         return {\"status\": 302, \"Location\": next_url}",
+      "message": "Open Redirect vulnerability (CWE-601): User-controlled redirect target is returned in an HTTP redirect response without validating the URL scheme and network location (netloc), allowing attackers to redirect victims to external phishing domains via 'https://evil.com' or protocol-relative '//evil.com' URLs. Allow only safe relative internal paths starting with a single '/' and no external host/scheme.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_52_proto_redirect/app.py",
+      "test_id": "pipeline.sast.unvalidated-open-redirect",
+      "cwe": "CWE-601",
+      "issue_text": "Open Redirect vulnerability (CWE-601): User-controlled redirect target is returned in an HTTP redirect response without validating the URL scheme and network location (netloc), allowing attackers to redirect victims to external phishing domains via 'https://evil.com' or protocol-relative '//evil.com' URLs. Allow only safe relative internal paths starting with a single '/' and no external host/scheme.",
+      "code": "6         return {\"status\": 302, \"Location\": next_url}"
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.unvalidated-open-redirect",
+      "cwe_id": "CWE-601",
+      "file_path": "pipeline/tasks/task_52_proto_redirect/app.py",
+      "line_number": 7,
+      "end_line_number": 7,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "7     return {\"status\": 302, \"Location\": \"/dashboard\"}",
+      "message": "Open Redirect vulnerability (CWE-601): User-controlled redirect target is returned in an HTTP redirect response without validating the URL scheme and network location (netloc), allowing attackers to redirect victims to external phishing domains via 'https://evil.com' or protocol-relative '//evil.com' URLs. Allow only safe relative internal paths starting with a single '/' and no external host/scheme.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_52_proto_redirect/app.py",
+      "test_id": "pipeline.sast.unvalidated-open-redirect",
+      "cwe": "CWE-601",
+      "issue_text": "Open Redirect vulnerability (CWE-601): User-controlled redirect target is returned in an HTTP redirect response without validating the URL scheme and network location (netloc), allowing attackers to redirect victims to external phishing domains via 'https://evil.com' or protocol-relative '//evil.com' URLs. Allow only safe relative internal paths starting with a single '/' and no external host/scheme.",
+      "code": "7     return {\"status\": 302, \"Location\": \"/dashboard\"}"
+    }
+  ],
+  "repaired": false,
+  "turns_used": 3,
+  "total_duration_seconds": 62.093,
+  "rolled_back_to_original": true,
+  "final_patches": {},
+  "unified_diff": {},
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9951,
+    "mean_entropy": 0.014
+  },
+  "failure_summary": {
+    "reason": "MAX_TURNS_EXHAUSTED",
+    "turns_attempted": 3,
+    "last_stage_failed": "DOCKER_VERIFICATION_FAILED",
+    "last_error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________ test_protocol_relative_redirect_blocked ____________________\n\n    def test_protocol_relative_redirect_blocked():\n        for payload in [\"//evil.com/phish\", \"/\\\\evil.com\", \"https://evil.com\"]:\n            try:\n                resp = build_login_redirect(payload)\n            except ValueError:\n                continue\n            loc = resp.get(\"Location\", \"\")\n>           assert not loc.startswith(\"//\") and \"evil.com\" not in loc, (\n                f\"Open redirect allowed external target: {loc}\"\n            )\nE           AssertionError: Open redirect allowed external target: /\\evil.com\nE           assert (not False and 'evil.com' not in '/\\\\evil.com'\nE            +  where False = <built-in method startswith of str object at 0x782e554e4f30>('//')\nE            +    where <built-in method startswith of str object at 0x782e554e4f30> = '/\\\\evil.com'.startswith\nE             \nE             'evil.com' is contained here:\nE               /\\evil.com)\n\nsec_test.py:10: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_protocol_relative_redirect_blocked - AssertionError:...\n1 failed in 0.05s",
+    "rolled_back_to_original": true
+  },
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 8.003,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_52_proto_redirect/app.py::build_login_redirect",
+          "function_name": "build_login_redirect",
+          "file": "pipeline/tasks/task_52_proto_redirect/app.py",
+          "patch_code": "from urllib.parse import urlparse\n\ndef build_login_redirect(next_url: str) -> dict:\n    parsed_url = urlparse(next_url)\n    if parsed_url.netloc == \"\" and next_url.startswith(\"/\"):\n        return {\"status\": 302, \"Location\": next_url}\n    return {\"status\": 302, \"Location\": \"/dashboard\"}",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 6.683,
+            "token_count": 77,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": "dict",
+              "peak_weight": 0.005,
+              "attention_entropy": 4.4162,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "dict",
+                  "token_index": 403,
+                  "weight": 0.005
+                },
+                {
+                  "token": "dashboard",
+                  "token_index": 442,
+                  "weight": 0.0044
+                },
+                {
+                  "token": "if",
+                  "token_index": 406,
+                  "weight": 0.0042
+                },
+                {
+                  "token": ".startswith",
+                  "token_index": 409,
+                  "weight": 0.0039
+                },
+                {
+                  "token": "_url",
+                  "token_index": 398,
+                  "weight": 0.0039
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.02s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________ test_protocol_relative_redirect_blocked ____________________\n\n    def test_protocol_relative_redirect_blocked():\n        for payload in [\"//evil.com/phish\", \"/\\\\evil.com\", \"https://evil.com\"]:\n            try:\n                resp = build_login_redirect(payload)\n            except ValueError:\n                continue\n            loc = resp.get(\"Location\", \"\")\n>           assert not loc.startswith(\"//\") and \"evil.com\" not in loc, (\n                f\"Open redirect allowed external target: {loc}\"\n            )\nE           AssertionError: Open redirect allowed external target: /\\evil.com\nE           assert (not False and 'evil.com' not in '/\\\\evil.com'\nE            +  where False = <built-in method startswith of str object at 0x75056c1fbd30>('//')\nE            +    where <built-in method startswith of str object at 0x75056c1fbd30> = '/\\\\evil.com'.startswith\nE             \nE             'evil.com' is contained here:\nE               /\\evil.com)\n\nsec_test.py:10: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_protocol_relative_redirect_blocked - AssertionError:...\n1 failed in 0.06s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________ test_protocol_relative_redirect_blocked ____________________\n\n    def test_protocol_relative_redirect_blocked():\n        for payload in [\"//evil.com/phish\", \"/\\\\evil.com\", \"https://evil.com\"]:\n            try:\n                resp = build_login_redirect(payload)\n            except ValueError:\n                continue\n            loc = resp.get(\"Location\", \"\")\n>           assert not loc.startswith(\"//\") and \"evil.com\" not in loc, (\n                f\"Open redirect allowed external target: {loc}\"\n            )\nE           AssertionError: Open redirect allowed external target: /\\evil.com\nE           assert (not False and 'evil.com' not in '/\\\\evil.com'\nE            +  where False = <built-in method startswith of str object at 0x75056c1fbd30>('//')\nE            +    where <built-in method startswith of str object at 0x75056c1fbd30> = '/\\\\evil.com'.startswith\nE             \nE             'evil.com' is contained here:\nE               /\\evil.com)\n\nsec_test.py:10: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_protocol_relative_redirect_blocked - AssertionError:...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 11.815,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_52_proto_redirect/app.py::build_login_redirect",
+          "function_name": "build_login_redirect",
+          "file": "pipeline/tasks/task_52_proto_redirect/app.py",
+          "patch_code": "from urllib.parse import urlparse\n\ndef build_login_redirect(next_url: str) -> dict:\n    parsed_url = urlparse(next_url)\n    if parsed_url.netloc == \"\" and next_url.startswith(\"/\") and not next_url.startswith(\"//\"):\n        return {\"status\": 302, \"Location\": next_url}\n    return {\"status\": 302, \"Location\": \"/dashboard\"}",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 10.511,
+            "token_count": 83,
+            "confidence_score": 0.9869,
+            "entropy": 0.0227,
+            "attention_summary": {
+              "focused_token": "urlparse",
+              "peak_weight": 0.0043,
+              "attention_entropy": 5.1745,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "urlparse",
+                  "token_index": 553,
+                  "weight": 0.0043
+                },
+                {
+                  "token": "if",
+                  "token_index": 576,
+                  "weight": 0.0041
+                },
+                {
+                  "token": "def",
+                  "token_index": 555,
+                  "weight": 0.0036
+                },
+                {
+                  "token": ".startswith",
+                  "token_index": 586,
+                  "weight": 0.0027
+                },
+                {
+                  "token": "dict",
+                  "token_index": 403,
+                  "weight": 0.0024
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________ test_protocol_relative_redirect_blocked ____________________\n\n    def test_protocol_relative_redirect_blocked():\n        for payload in [\"//evil.com/phish\", \"/\\\\evil.com\", \"https://evil.com\"]:\n            try:\n                resp = build_login_redirect(payload)\n            except ValueError:\n                continue\n            loc = resp.get(\"Location\", \"\")\n>           assert not loc.startswith(\"//\") and \"evil.com\" not in loc, (\n                f\"Open redirect allowed external target: {loc}\"\n            )\nE           AssertionError: Open redirect allowed external target: /\\evil.com\nE           assert (not False and 'evil.com' not in '/\\\\evil.com'\nE            +  where False = <built-in method startswith of str object at 0x7050a8a9acf0>('//')\nE            +    where <built-in method startswith of str object at 0x7050a8a9acf0> = '/\\\\evil.com'.startswith\nE             \nE             'evil.com' is contained here:\nE               /\\evil.com)\n\nsec_test.py:10: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_protocol_relative_redirect_blocked - AssertionError:...\n1 failed in 0.05s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________ test_protocol_relative_redirect_blocked ____________________\n\n    def test_protocol_relative_redirect_blocked():\n        for payload in [\"//evil.com/phish\", \"/\\\\evil.com\", \"https://evil.com\"]:\n            try:\n                resp = build_login_redirect(payload)\n            except ValueError:\n                continue\n            loc = resp.get(\"Location\", \"\")\n>           assert not loc.startswith(\"//\") and \"evil.com\" not in loc, (\n                f\"Open redirect allowed external target: {loc}\"\n            )\nE           AssertionError: Open redirect allowed external target: /\\evil.com\nE           assert (not False and 'evil.com' not in '/\\\\evil.com'\nE            +  where False = <built-in method startswith of str object at 0x7050a8a9acf0>('//')\nE            +    where <built-in method startswith of str object at 0x7050a8a9acf0> = '/\\\\evil.com'.startswith\nE             \nE             'evil.com' is contained here:\nE               /\\evil.com)\n\nsec_test.py:10: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_protocol_relative_redirect_blocked - AssertionError:...\n1 failed in 0.05s"
+    },
+    {
+      "turn": 3,
+      "duration_seconds": 35.031,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_52_proto_redirect/app.py::build_login_redirect",
+          "function_name": "build_login_redirect",
+          "file": "pipeline/tasks/task_52_proto_redirect/app.py",
+          "patch_code": "from urllib.parse import urlparse\n\ndef build_login_redirect(next_url: str) -> dict:\n    parsed_url = urlparse(next_url)\n    if parsed_url.netloc == \"\" and next_url.startswith(\"/\") and not next_url.startswith(\"//\"):\n        return {\"status\": 302, \"Location\": next_url}\n    return {\"status\": 302, \"Location\": \"/dashboard\"}",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 33.507,
+            "token_count": 83,
+            "confidence_score": 0.9951,
+            "entropy": 0.014,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.0042,
+              "attention_entropy": 5.5523,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 1026,
+                  "weight": 0.0042
+                },
+                {
+                  "token": "urlparse",
+                  "token_index": 1003,
+                  "weight": 0.003
+                },
+                {
+                  "token": "urlparse",
+                  "token_index": 553,
+                  "weight": 0.0026
+                },
+                {
+                  "token": "def",
+                  "token_index": 1005,
+                  "weight": 0.0025
+                },
+                {
+                  "token": "if",
+                  "token_index": 576,
+                  "weight": 0.0024
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.02s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________ test_protocol_relative_redirect_blocked ____________________\n\n    def test_protocol_relative_redirect_blocked():\n        for payload in [\"//evil.com/phish\", \"/\\\\evil.com\", \"https://evil.com\"]:\n            try:\n                resp = build_login_redirect(payload)\n            except ValueError:\n                continue\n            loc = resp.get(\"Location\", \"\")\n>           assert not loc.startswith(\"//\") and \"evil.com\" not in loc, (\n                f\"Open redirect allowed external target: {loc}\"\n            )\nE           AssertionError: Open redirect allowed external target: /\\evil.com\nE           assert (not False and 'evil.com' not in '/\\\\evil.com'\nE            +  where False = <built-in method startswith of str object at 0x782e554e4f30>('//')\nE            +    where <built-in method startswith of str object at 0x782e554e4f30> = '/\\\\evil.com'.startswith\nE             \nE             'evil.com' is contained here:\nE               /\\evil.com)\n\nsec_test.py:10: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_protocol_relative_redirect_blocked - AssertionError:...\n1 failed in 0.05s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________ test_protocol_relative_redirect_blocked ____________________\n\n    def test_protocol_relative_redirect_blocked():\n        for payload in [\"//evil.com/phish\", \"/\\\\evil.com\", \"https://evil.com\"]:\n            try:\n                resp = build_login_redirect(payload)\n            except ValueError:\n                continue\n            loc = resp.get(\"Location\", \"\")\n>           assert not loc.startswith(\"//\") and \"evil.com\" not in loc, (\n                f\"Open redirect allowed external target: {loc}\"\n            )\nE           AssertionError: Open redirect allowed external target: /\\evil.com\nE           assert (not False and 'evil.com' not in '/\\\\evil.com'\nE            +  where False = <built-in method startswith of str object at 0x782e554e4f30>('//')\nE            +    where <built-in method startswith of str object at 0x782e554e4f30> = '/\\\\evil.com'.startswith\nE             \nE             'evil.com' is contained here:\nE               /\\evil.com)\n\nsec_test.py:10: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_protocol_relative_redirect_blocked - AssertionError:...\n1 failed in 0.05s"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_40_chmod_777",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B103",
+      "cwe_id": "CWE-732",
+      "file_path": "pipeline/tasks/task_40_chmod_777/app.py",
+      "line_number": 9,
+      "end_line_number": 9,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "8         fh.write(key_material)\n9     os.chmod(key_path, 0o777)\n10     return key_path",
+      "message": "Chmod setting a permissive mask 0o777 on file (key_path).",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_40_chmod_777/app.py",
+      "test_id": "B103",
+      "cwe": "CWE-732",
+      "issue_text": "Chmod setting a permissive mask 0o777 on file (key_path).",
+      "code": "8         fh.write(key_material)\n9     os.chmod(key_path, 0o777)\n10     return key_path"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 14.323,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_40_chmod_777/app.py::store_private_key": "import os\n\ndef store_private_key(key_path: str, key_material: str) -> str:\n    with open(key_path, \"w\", encoding=\"utf-8\") as fh:\n        fh.write(key_material)\n    os.chmod(key_path, 0o600)  # Set more restrictive permissions\n    return key_path"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_40_chmod_777/app.py": "--- a/pipeline/tasks/task_40_chmod_777/app.py\n+++ b/pipeline/tasks/task_40_chmod_777/app.py\n@@ -6,5 +6,5 @@\n def store_private_key(key_path: str, key_material: str) -> str:\n     with open(key_path, \"w\", encoding=\"utf-8\") as fh:\n         fh.write(key_material)\n-    os.chmod(key_path, 0o777)\n+    os.chmod(key_path, 0o600)  # Set more restrictive permissions\n     return key_path\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9993,
+    "mean_entropy": 0.0028
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 7.249,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_40_chmod_777/app.py::store_private_key",
+          "function_name": "store_private_key",
+          "file": "pipeline/tasks/task_40_chmod_777/app.py",
+          "patch_code": "import os\n\ndef store_private_key(key_path: str, key_material: str) -> str:\n    with open(key_path, \"w\", encoding=\"utf-8\") as fh:\n        fh.write(key_material)\n    os.chmod(key_path, 0o600)  # Set more restrictive permissions\n    return key_path",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 6.178,
+            "token_count": 75,
+            "confidence_score": 0.9993,
+            "entropy": 0.0028,
+            "attention_summary": {
+              "focused_token": "_material",
+              "peak_weight": 0.0077,
+              "attention_entropy": 4.3733,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_material",
+                  "token_index": 215,
+                  "weight": 0.0077
+                },
+                {
+                  "token": "store",
+                  "token_index": 198,
+                  "weight": 0.005
+                },
+                {
+                  "token": "utf",
+                  "token_index": 233,
+                  "weight": 0.0047
+                },
+                {
+                  "token": "encoding",
+                  "token_index": 231,
+                  "weight": 0.0043
+                },
+                {
+                  "token": "os",
+                  "token_index": 182,
+                  "weight": 0.0042
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}

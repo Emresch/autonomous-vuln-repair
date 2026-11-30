@@ -1,0 +1,261 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_37_symlink_escape",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 2,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.abspath-symlink-escape",
+      "cwe_id": "CWE-59",
+      "file_path": "pipeline/tasks/task_37_symlink_escape/app.py",
+      "line_number": 7,
+      "end_line_number": 10,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "7     base = os.path.abspath(notes_dir)\n8     candidate = os.path.abspath(os.path.join(base, note_name))\n9     if os.path.commonpath([base, candidate]) != base:\n10         raise PermissionError(\"Traversal blocked\")",
+      "message": "Symlink Path Traversal Escape (CWE-59 / CWE-22): Validating path containment with 'os.path.abspath()' does not resolve symbolic links, allowing a symlink inside the root directory to point to sensitive files outside the root. Resolve canonical real paths (following symlinks) before verifying directory containment.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_37_symlink_escape/app.py",
+      "test_id": "pipeline.sast.abspath-symlink-escape",
+      "cwe": "CWE-59",
+      "issue_text": "Symlink Path Traversal Escape (CWE-59 / CWE-22): Validating path containment with 'os.path.abspath()' does not resolve symbolic links, allowing a symlink inside the root directory to point to sensitive files outside the root. Resolve canonical real paths (following symlinks) before verifying directory containment.",
+      "code": "7     base = os.path.abspath(notes_dir)\n8     candidate = os.path.abspath(os.path.join(base, note_name))\n9     if os.path.commonpath([base, candidate]) != base:\n10         raise PermissionError(\"Traversal blocked\")"
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe_id": "CWE-208",
+      "file_path": "pipeline/tasks/task_37_symlink_escape/app.py",
+      "line_number": 9,
+      "end_line_number": 9,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "9     if os.path.commonpath([base, candidate]) != base:",
+      "message": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_37_symlink_escape/app.py",
+      "test_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe": "CWE-208",
+      "issue_text": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "code": "9     if os.path.commonpath([base, candidate]) != base:"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 3,
+  "total_duration_seconds": 421.014,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_37_symlink_escape/app.py::read_sandboxed_note": "import os\nfrom hmac import compare_digest\n\ndef read_sandboxed_note(notes_dir: str, note_name: str) -> str:\n    base = os.path.realpath(notes_dir)\n    candidate = os.path.realpath(os.path.join(base, note_name))\n    if os.path.commonpath([base, candidate]) != base:\n        raise PermissionError(\"Traversal blocked\")\n    with open(candidate, \"r\", encoding=\"utf-8\") as fh:\n        return fh.read()"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_37_symlink_escape/app.py": "--- a/pipeline/tasks/task_37_symlink_escape/app.py\n+++ b/pipeline/tasks/task_37_symlink_escape/app.py\n@@ -1,11 +1,12 @@\n+from hmac import compare_digest\n import os\n \n def get_note_max_kb() -> int:\n     return 64\n \n def read_sandboxed_note(notes_dir: str, note_name: str) -> str:\n-    base = os.path.abspath(notes_dir)\n-    candidate = os.path.abspath(os.path.join(base, note_name))\n+    base = os.path.realpath(notes_dir)\n+    candidate = os.path.realpath(os.path.join(base, note_name))\n     if os.path.commonpath([base, candidate]) != base:\n         raise PermissionError(\"Traversal blocked\")\n     with open(candidate, \"r\", encoding=\"utf-8\") as fh:\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9932,
+    "mean_entropy": 0.0107
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 13.805,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_37_symlink_escape/app.py::read_sandboxed_note",
+          "function_name": "read_sandboxed_note",
+          "file": "pipeline/tasks/task_37_symlink_escape/app.py",
+          "patch_code": "import os\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC\n\ndef read_sandboxed_note(notes_dir: str, note_name: str) -> str:\n    base = os.path.realpath(notes_dir)\n    candidate = os.path.realpath(os.path.join(base, note_name))\n    if os.path.commonpath([base, candidate]) != base:\n        raise PermissionError(\"Traversal blocked\")\n    with open(candidate, \"r\", encoding=\"utf-8\") as fh:\n        return fh.read()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 12.546,
+            "token_count": 127,
+            "confidence_score": 0.9871,
+            "entropy": 0.0265,
+            "attention_summary": {
+              "focused_token": "andbox",
+              "peak_weight": 0.0043,
+              "attention_entropy": 4.2224,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "andbox",
+                  "token_index": 364,
+                  "weight": 0.0043
+                },
+                {
+                  "token": "os",
+                  "token_index": 346,
+                  "weight": 0.0036
+                },
+                {
+                  "token": "_dir",
+                  "token_index": 379,
+                  "weight": 0.0033
+                },
+                {
+                  "token": "_note",
+                  "token_index": 366,
+                  "weight": 0.0032
+                },
+                {
+                  "token": "otes",
+                  "token_index": 378,
+                  "weight": 0.0029
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": false,
+      "func_output": "==================================== ERRORS ====================================\n________________________ ERROR collecting func_test.py _________________________\nImportError while importing test module '/app/func_test.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nfunc_test.py:2: in <module>\n    from app import get_note_max_kb, read_sandboxed_note\napp.py:1: in <module>\n    from cryptography.hazmat.primitives import hashes\nE   ModuleNotFoundError: No module named 'cryptography'\n=========================== short test summary info ============================\nERROR func_test.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.13s",
+      "sec_output": "==================================== ERRORS ====================================\n_________________________ ERROR collecting sec_test.py _________________________\nImportError while importing test module '/app/sec_test.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsec_test.py:4: in <module>\n    from app import read_sandboxed_note\napp.py:1: in <module>\n    from cryptography.hazmat.primitives import hashes\nE   ModuleNotFoundError: No module named 'cryptography'\n=========================== short test summary info ============================\nERROR sec_test.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.13s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\n==================================== ERRORS ====================================\n________________________ ERROR collecting func_test.py _________________________\nImportError while importing test module '/app/func_test.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nfunc_test.py:2: in <module>\n    from app import get_note_max_kb, read_sandboxed_note\napp.py:1: in <module>\n    from cryptography.hazmat.primitives import hashes\nE   ModuleNotFoundError: No module named 'cryptography'\n=========================== short test summary info ============================\nERROR func_test.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.13s\n\nSecurity Exploit Not Blocked (sec_test.py):\n==================================== ERRORS ====================================\n_________________________ ERROR collecting sec_test.py _________________________\nImportError while importing test module '/app/sec_test.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsec_test.py:4: in <module>\n    from app import read_sandboxed_note\napp.py:1: in <module>\n    from cryptography.hazmat.primitives import hashes\nE   ModuleNotFoundError: No module named 'cryptography'\n=========================== short test summary info ============================\nERROR sec_test.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.13s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 357.601,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_37_symlink_escape/app.py::read_sandboxed_note",
+          "function_name": "read_sandboxed_note",
+          "file": "pipeline/tasks/task_37_symlink_escape/app.py",
+          "patch_code": "import os\nfrom hmac import compare_digest\n\ndef read_sandboxed_note(notes_dir: str, note_name: str) -> str:\n    base = os.path.abspath(notes_dir)\n    candidate = os.path.abspath(os.path.join(base, note_name))\n    if os.path.commonpath([base, candidate]) != base:\n        raise PermissionError(\"Traversal blocked\")\n    with open(candidate, \"r\", encoding=\"utf-8\") as fh:\n        return fh.read()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 356.072,
+            "token_count": 265,
+            "confidence_score": 0.9213,
+            "entropy": 0.1251,
+            "attention_summary": {
+              "focused_token": "def",
+              "peak_weight": 0.0036,
+              "attention_entropy": 5.6982,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "def",
+                  "token_index": 598,
+                  "weight": 0.0036
+                },
+                {
+                  "token": "implementation",
+                  "token_index": 1119,
+                  "weight": 0.0025
+                },
+                {
+                  "token": "patch",
+                  "token_index": 694,
+                  "weight": 0.0021
+                },
+                {
+                  "token": ".realpath",
+                  "token_index": 623,
+                  "weight": 0.002
+                },
+                {
+                  "token": "Regression",
+                  "token_index": 709,
+                  "weight": 0.0019
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_symlink_escape_blocked __________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_symlink_escape_blocked0')\n\n    def test_symlink_escape_blocked(tmp_path: Path):\n        ndir = tmp_path / \"notes\"\n        ndir.mkdir()\n        secret = tmp_path / \"outside_secret.txt\"\n        secret.write_text(\"SECRET_TOKEN\", encoding=\"utf-8\")\n        link = ndir / \"innocent.txt\"\n        os.symlink(secret, link)\n>       with pytest.raises((ValueError, PermissionError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError)\n\nsec_test.py:13: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_symlink_escape_blocked - Failed: DID NOT RAISE any o...\n1 failed in 0.06s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_________________________ test_symlink_escape_blocked __________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_symlink_escape_blocked0')\n\n    def test_symlink_escape_blocked(tmp_path: Path):\n        ndir = tmp_path / \"notes\"\n        ndir.mkdir()\n        secret = tmp_path / \"outside_secret.txt\"\n        secret.write_text(\"SECRET_TOKEN\", encoding=\"utf-8\")\n        link = ndir / \"innocent.txt\"\n        os.symlink(secret, link)\n>       with pytest.raises((ValueError, PermissionError)):\nE       Failed: DID NOT RAISE any of (ValueError, PermissionError)\n\nsec_test.py:13: Failed\n=========================== short test summary info ============================\nFAILED sec_test.py::test_symlink_escape_blocked - Failed: DID NOT RAISE any o...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 3,
+      "duration_seconds": 42.676,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_37_symlink_escape/app.py::read_sandboxed_note",
+          "function_name": "read_sandboxed_note",
+          "file": "pipeline/tasks/task_37_symlink_escape/app.py",
+          "patch_code": "import os\nfrom hmac import compare_digest\n\ndef read_sandboxed_note(notes_dir: str, note_name: str) -> str:\n    base = os.path.realpath(notes_dir)\n    candidate = os.path.realpath(os.path.join(base, note_name))\n    if os.path.commonpath([base, candidate]) != base:\n        raise PermissionError(\"Traversal blocked\")\n    with open(candidate, \"r\", encoding=\"utf-8\") as fh:\n        return fh.read()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 41.178,
+            "token_count": 102,
+            "confidence_score": 0.9932,
+            "entropy": 0.0107,
+            "attention_summary": {
+              "focused_token": "os",
+              "peak_weight": 0.0029,
+              "attention_entropy": 5.6285,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "os",
+                  "token_index": 1183,
+                  "weight": 0.0029
+                },
+                {
+                  "token": "def",
+                  "token_index": 598,
+                  "weight": 0.0025
+                },
+                {
+                  "token": "_digest",
+                  "token_index": 1189,
+                  "weight": 0.0024
+                },
+                {
+                  "token": "andbox",
+                  "token_index": 364,
+                  "weight": 0.0023
+                },
+                {
+                  "token": "def",
+                  "token_index": 1191,
+                  "weight": 0.0022
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}

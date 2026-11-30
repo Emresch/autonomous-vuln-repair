@@ -1,0 +1,179 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_35_pathlib_traversal",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.unvalidated-pathlib-join-access",
+      "cwe_id": "CWE-22",
+      "file_path": "pipeline/tasks/task_35_pathlib_traversal/app.py",
+      "line_number": 7,
+      "end_line_number": 8,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "7     target = Path(assets_root) / asset_name\n8     return target.read_text(encoding=\"utf-8\")",
+      "message": "Path Traversal via pathlib join (CWE-22): Joining a base Path with an untrusted user path using '/' allows absolute paths (e.g. '/etc/passwd') or '../' segments to escape the base directory. Resolve both base and candidate paths and verify strict directory containment before reading.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_35_pathlib_traversal/app.py",
+      "test_id": "pipeline.sast.unvalidated-pathlib-join-access",
+      "cwe": "CWE-22",
+      "issue_text": "Path Traversal via pathlib join (CWE-22): Joining a base Path with an untrusted user path using '/' allows absolute paths (e.g. '/etc/passwd') or '../' segments to escape the base directory. Resolve both base and candidate paths and verify strict directory containment before reading.",
+      "code": "7     target = Path(assets_root) / asset_name\n8     return target.read_text(encoding=\"utf-8\")"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 2,
+  "total_duration_seconds": 36.143,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_35_pathlib_traversal/app.py::read_asset_file": "from pathlib import Path\n\ndef read_asset_file(assets_root: str, asset_name: str) -> str:\n    assets_root_path = Path(assets_root).resolve()\n    asset_name_path = Path(asset_name)\n\n    if not assets_root_path.is_dir():\n        raise ValueError(\"Assets root is not a directory.\")\n    \n    resolved_path = assets_root_path / asset_name_path\n    \n    if not resolved_path.is_absolute() or not resolved_path.parent == assets_root_path:\n        raise ValueError(\"Asset name contains invalid path traversal.\")\n    \n    return resolved_path.read_text(encoding=\"utf-8\")"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_35_pathlib_traversal/app.py": "--- a/pipeline/tasks/task_35_pathlib_traversal/app.py\n+++ b/pipeline/tasks/task_35_pathlib_traversal/app.py\n@@ -4,5 +4,15 @@\n     return \"assets-v1\"\n \n def read_asset_file(assets_root: str, asset_name: str) -> str:\n-    target = Path(assets_root) / asset_name\n-    return target.read_text(encoding=\"utf-8\")\n+    assets_root_path = Path(assets_root).resolve()\n+    asset_name_path = Path(asset_name)\n+\n+    if not assets_root_path.is_dir():\n+        raise ValueError(\"Assets root is not a directory.\")\n+\n+    resolved_path = assets_root_path / asset_name_path\n+\n+    if not resolved_path.is_absolute() or not resolved_path.parent == assets_root_path:\n+        raise ValueError(\"Asset name contains invalid path traversal.\")\n+\n+    return resolved_path.read_text(encoding=\"utf-8\")\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9848,
+    "mean_entropy": 0.03
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 13.898,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_35_pathlib_traversal/app.py::read_asset_file",
+          "function_name": "read_asset_file",
+          "file": "pipeline/tasks/task_35_pathlib_traversal/app.py",
+          "patch_code": "from pathlib import Path\n\ndef read_asset_file(assets_root: str, asset_name: str) -> str:\n    assets_root_path = Path(assets_root).resolve()\n    asset_name_path = Path(asset_name).resolve()\n    \n    if not assets_root_path.is_dir():\n        raise ValueError(\"Assets root is not a directory.\")\n    \n    if not asset_name_path.is_absolute() or not asset_name_path.parent == assets_root_path:\n        raise ValueError(\"Asset name contains invalid path traversal.\")\n    \n    target = assets_root_path / asset_name\n    return target.read_text(encoding=\"utf-8\")",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 12.765,
+            "token_count": 126,
+            "confidence_score": 0.9895,
+            "entropy": 0.0152,
+            "attention_summary": {
+              "focused_token": "_asset",
+              "peak_weight": 0.008,
+              "attention_entropy": 4.1802,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_asset",
+                  "token_index": 247,
+                  "weight": 0.008
+                },
+                {
+                  "token": "_root",
+                  "token_index": 259,
+                  "weight": 0.0067
+                },
+                {
+                  "token": "assets",
+                  "token_index": 258,
+                  "weight": 0.0059
+                },
+                {
+                  "token": "_name",
+                  "token_index": 264,
+                  "weight": 0.004
+                },
+                {
+                  "token": "_asset",
+                  "token_index": 255,
+                  "weight": 0.0036
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": true,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____________________________ test_read_normal_asset ____________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_read_normal_asset0')\n\n    def test_read_normal_asset(tmp_path: Path):\n        root = tmp_path / \"assets\"\n        root.mkdir()\n        (root / \"logo.txt\").write_text(\"SVG_DATA\", encoding=\"utf-8\")\n        assert get_assets_banner() == \"assets-v1\"\n>       assert read_asset_file(str(root), \"logo.txt\") == \"SVG_DATA\"\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nfunc_test.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nassets_root = '/tmp/pytest-of-root/pytest-0/test_read_normal_asset0/assets'\nasset_name = 'logo.txt'\n\n    def read_asset_file(assets_root: str, asset_name: str) -> str:\n        assets_root_path = Path(assets_root).resolve()\n        asset_name_path = Path(asset_name).resolve()\n    \n        if not assets_root_path.is_dir():\n            raise ValueError(\"Assets root is not a directory.\")\n    \n        if not asset_name_path.is_absolute() or not asset_name_path.parent == assets_root_path:\n>           raise ValueError(\"Asset name contains invalid path traversal.\")\nE           ValueError: Asset name contains invalid path traversal.\n\napp.py:14: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_read_normal_asset - ValueError: Asset name contains...\n1 failed in 0.06s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n____________________________ test_read_normal_asset ____________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_read_normal_asset0')\n\n    def test_read_normal_asset(tmp_path: Path):\n        root = tmp_path / \"assets\"\n        root.mkdir()\n        (root / \"logo.txt\").write_text(\"SVG_DATA\", encoding=\"utf-8\")\n        assert get_assets_banner() == \"assets-v1\"\n>       assert read_asset_file(str(root), \"logo.txt\") == \"SVG_DATA\"\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nfunc_test.py:9: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nassets_root = '/tmp/pytest-of-root/pytest-0/test_read_normal_asset0/assets'\nasset_name = 'logo.txt'\n\n    def read_asset_file(assets_root: str, asset_name: str) -> str:\n        assets_root_path = Path(assets_root).resolve()\n        asset_name_path = Path(asset_name).resolve()\n    \n        if not assets_root_path.is_dir():\n            raise ValueError(\"Assets root is not a directory.\")\n    \n        if not asset_name_path.is_absolute() or not asset_name_path.parent == assets_root_path:\n>           raise ValueError(\"Asset name contains invalid path traversal.\")\nE           ValueError: Asset name contains invalid path traversal.\n\napp.py:14: ValueError\n=========================== short test summary info ============================\nFAILED func_test.py::test_read_normal_asset - ValueError: Asset name contains...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 15.333,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_35_pathlib_traversal/app.py::read_asset_file",
+          "function_name": "read_asset_file",
+          "file": "pipeline/tasks/task_35_pathlib_traversal/app.py",
+          "patch_code": "from pathlib import Path\n\ndef read_asset_file(assets_root: str, asset_name: str) -> str:\n    assets_root_path = Path(assets_root).resolve()\n    asset_name_path = Path(asset_name)\n\n    if not assets_root_path.is_dir():\n        raise ValueError(\"Assets root is not a directory.\")\n    \n    resolved_path = assets_root_path / asset_name_path\n    \n    if not resolved_path.is_absolute() or not resolved_path.parent == assets_root_path:\n        raise ValueError(\"Asset name contains invalid path traversal.\")\n    \n    return resolved_path.read_text(encoding=\"utf-8\")",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 14.21,
+            "token_count": 124,
+            "confidence_score": 0.9848,
+            "entropy": 0.03,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.0053,
+              "attention_entropy": 5.3195,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 447,
+                  "weight": 0.0053
+                },
+                {
+                  "token": "_asset",
+                  "token_index": 247,
+                  "weight": 0.0032
+                },
+                {
+                  "token": "if",
+                  "token_index": 468,
+                  "weight": 0.0029
+                },
+                {
+                  "token": "_banner",
+                  "token_index": 643,
+                  "weight": 0.0027
+                },
+                {
+                  "token": "_root",
+                  "token_index": 259,
+                  "weight": 0.0024
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "error_feedback": null
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "status": "FAILED",
+  "task_dir": "pipeline/tasks/task_69_unbounded_bytes",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.unbounded-resource-allocation-dos",
+      "cwe_id": "CWE-770",
+      "file_path": "pipeline/tasks/task_69_unbounded_bytes/app.py",
+      "line_number": 5,
+      "end_line_number": 5,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "5     return b\"\\x00\" * size",
+      "message": "Uncontrolled Resource Consumption / Memory DoS (CWE-770): Allocating buffers or lists directly proportional to an unvalidated user-controlled count/size parameter allows attackers to trigger memory exhaustion by passing negative or huge values. Enforce strict lower and upper bounds on requested sizes before allocation.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_69_unbounded_bytes/app.py",
+      "test_id": "pipeline.sast.unbounded-resource-allocation-dos",
+      "cwe": "CWE-770",
+      "issue_text": "Uncontrolled Resource Consumption / Memory DoS (CWE-770): Allocating buffers or lists directly proportional to an unvalidated user-controlled count/size parameter allows attackers to trigger memory exhaustion by passing negative or huge values. Enforce strict lower and upper bounds on requested sizes before allocation.",
+      "code": "5     return b\"\\x00\" * size"
+    }
+  ],
+  "repaired": false,
+  "turns_used": 3,
+  "total_duration_seconds": 42.736,
+  "rolled_back_to_original": true,
+  "final_patches": {},
+  "unified_diff": {},
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9804,
+    "mean_entropy": 0.0221
+  },
+  "failure_summary": {
+    "reason": "MAX_TURNS_EXHAUSTED",
+    "turns_attempted": 3,
+    "last_stage_failed": "DOCKER_VERIFICATION_FAILED",
+    "last_error_feedback": "Security Exploit Not Blocked (sec_test.py):\n",
+    "rolled_back_to_original": true
+  },
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 11.644,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_69_unbounded_bytes/app.py::allocate_zero_buffer",
+          "function_name": "allocate_zero_buffer",
+          "file": "pipeline/tasks/task_69_unbounded_bytes/app.py",
+          "patch_code": "def allocate_zero_buffer(size: int) -> bytes:\n    if size < 0:\n        raise ValueError(\"Size cannot be negative\")\n    elif size > 1024 * 1024 * 1024:  # Limit buffer size to 1GB for safety\n        raise ValueError(\"Size exceeds maximum allowed limit of 1GB\")\n    return b\"\\x00\" * size",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 10.172,
+            "token_count": 91,
+            "confidence_score": 0.986,
+            "entropy": 0.034,
+            "attention_summary": {
+              "focused_token": "_zero",
+              "peak_weight": 0.0066,
+              "attention_entropy": 4.1414,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_zero",
+                  "token_index": 239,
+                  "weight": 0.0066
+                },
+                {
+                  "token": "allocate",
+                  "token_index": 238,
+                  "weight": 0.0048
+                },
+                {
+                  "token": "(size",
+                  "token_index": 249,
+                  "weight": 0.0041
+                },
+                {
+                  "token": "def",
+                  "token_index": 245,
+                  "weight": 0.004
+                },
+                {
+                  "token": "_buffer",
+                  "token_index": 240,
+                  "weight": 0.0038
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": "",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\n"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 11.624,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_69_unbounded_bytes/app.py::allocate_zero_buffer",
+          "function_name": "allocate_zero_buffer",
+          "file": "pipeline/tasks/task_69_unbounded_bytes/app.py",
+          "patch_code": "import sys\n\ndef allocate_zero_buffer(size: int) -> bytes:\n    max_size = 1024 * 1024 * 1024  # 1GB\n    if not isinstance(size, int):\n        raise TypeError(\"Size must be an integer\")\n    if size < 0:\n        raise ValueError(\"Size cannot be negative\")\n    if size > max_size:\n        raise ValueError(f\"Size exceeds maximum allowed limit of {max_size} bytes\")\n    \n    return b\"\\x00\" * size",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 10.11,
+            "token_count": 116,
+            "confidence_score": 0.9752,
+            "entropy": 0.0345,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.007,
+              "attention_entropy": 4.7627,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 384,
+                  "weight": 0.007
+                },
+                {
+                  "token": "elif",
+                  "token_index": 400,
+                  "weight": 0.0048
+                },
+                {
+                  "token": "def",
+                  "token_index": 372,
+                  "weight": 0.0038
+                },
+                {
+                  "token": "exceeds",
+                  "token_index": 438,
+                  "weight": 0.0037
+                },
+                {
+                  "token": "_zero",
+                  "token_index": 239,
+                  "weight": 0.0035
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": "",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\n"
+    },
+    {
+      "turn": 3,
+      "duration_seconds": 11.585,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_69_unbounded_bytes/app.py::allocate_zero_buffer",
+          "function_name": "allocate_zero_buffer",
+          "file": "pipeline/tasks/task_69_unbounded_bytes/app.py",
+          "patch_code": "def allocate_zero_buffer(size: int) -> bytes:\n    if not isinstance(size, int):\n        raise TypeError(\"Size must be an integer\")\n    if size < 0:\n        raise ValueError(\"Size cannot be negative\")\n    if size > 1024 * 1024 * 1024:  # Limit buffer size to 1GB for safety\n        raise ValueError(\"Size exceeds maximum allowed limit of 1GB\")\n    \n    return b\"\\x00\" * size",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 10.039,
+            "token_count": 110,
+            "confidence_score": 0.9804,
+            "entropy": 0.0221,
+            "attention_summary": {
+              "focused_token": "def",
+              "peak_weight": 0.0042,
+              "attention_entropy": 5.1926,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "def",
+                  "token_index": 565,
+                  "weight": 0.0042
+                },
+                {
+                  "token": "if",
+                  "token_index": 384,
+                  "weight": 0.0038
+                },
+                {
+                  "token": "if",
+                  "token_index": 604,
+                  "weight": 0.0034
+                },
+                {
+                  "token": "sys",
+                  "token_index": 563,
+                  "weight": 0.0033
+                },
+                {
+                  "token": "exceeds",
+                  "token_index": 438,
+                  "weight": 0.0033
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "sec_output": "",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\n"
+    }
+  ]
+}

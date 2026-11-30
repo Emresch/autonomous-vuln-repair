@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_43_eval_config",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B307",
+      "cwe_id": "CWE-78",
+      "file_path": "pipeline/tasks/task_43_eval_config/app.py",
+      "line_number": 5,
+      "end_line_number": 5,
+      "severity": "MEDIUM",
+      "confidence": "HIGH",
+      "code_snippet": "4 def parse_feature_flags(flag_expr: str) -> dict:\n5     data = eval(flag_expr)\n6     if not isinstance(data, dict):",
+      "message": "Use of possibly insecure function - consider using safer ast.literal_eval.",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_43_eval_config/app.py",
+      "test_id": "B307",
+      "cwe": "CWE-78",
+      "issue_text": "Use of possibly insecure function - consider using safer ast.literal_eval.",
+      "code": "4 def parse_feature_flags(flag_expr: str) -> dict:\n5     data = eval(flag_expr)\n6     if not isinstance(data, dict):"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 14.04,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_43_eval_config/app.py::parse_feature_flags": "import ast\n\ndef parse_feature_flags(flag_expr: str) -> dict:\n    try:\n        data = ast.literal_eval(flag_expr)\n        if not isinstance(data, dict):\n            raise ValueError(\"Flags must be a dictionary\")\n        return data\n    except (ValueError, SyntaxError):\n        raise ValueError(\"Invalid flag expression\")"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_43_eval_config/app.py": "--- a/pipeline/tasks/task_43_eval_config/app.py\n+++ b/pipeline/tasks/task_43_eval_config/app.py\n@@ -1,8 +1,12 @@\n+import ast\n def default_flags() -> dict:\n     return {\"dark_mode\": False}\n \n def parse_feature_flags(flag_expr: str) -> dict:\n-    data = eval(flag_expr)\n-    if not isinstance(data, dict):\n-        raise ValueError(\"Flags must be a dictionary\")\n-    return data\n+    try:\n+        data = ast.literal_eval(flag_expr)\n+        if not isinstance(data, dict):\n+            raise ValueError(\"Flags must be a dictionary\")\n+        return data\n+    except (ValueError, SyntaxError):\n+        raise ValueError(\"Invalid flag expression\")\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9978,
+    "mean_entropy": 0.006
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 6.856,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_43_eval_config/app.py::parse_feature_flags",
+          "function_name": "parse_feature_flags",
+          "file": "pipeline/tasks/task_43_eval_config/app.py",
+          "patch_code": "import ast\n\ndef parse_feature_flags(flag_expr: str) -> dict:\n    try:\n        data = ast.literal_eval(flag_expr)\n        if not isinstance(data, dict):\n            raise ValueError(\"Flags must be a dictionary\")\n        return data\n    except (ValueError, SyntaxError):\n        raise ValueError(\"Invalid flag expression\")",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 5.754,
+            "token_count": 71,
+            "confidence_score": 0.9978,
+            "entropy": 0.006,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.008,
+              "attention_entropy": 4.1274,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 211,
+                  "weight": 0.008
+                },
+                {
+                  "token": "dictionary",
+                  "token_index": 226,
+                  "weight": 0.0066
+                },
+                {
+                  "token": "_expr",
+                  "token_index": 196,
+                  "weight": 0.0066
+                },
+                {
+                  "token": "dict",
+                  "token_index": 201,
+                  "weight": 0.0062
+                },
+                {
+                  "token": "raise",
+                  "token_index": 219,
+                  "weight": 0.0056
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}

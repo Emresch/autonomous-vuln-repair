@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_30_os_system_cmdi",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B605",
+      "cwe_id": "CWE-78",
+      "file_path": "pipeline/tasks/task_30_os_system_cmdi/app.py",
+      "line_number": 9,
+      "end_line_number": 9,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "8     target = os.path.join(work_dir, marker_name)\n9     return os.system(f\"touch {target}\")",
+      "message": "Starting a process with a shell, possible injection detected, security issue.",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_30_os_system_cmdi/app.py",
+      "test_id": "B605",
+      "cwe": "CWE-78",
+      "issue_text": "Starting a process with a shell, possible injection detected, security issue.",
+      "code": "8     target = os.path.join(work_dir, marker_name)\n9     return os.system(f\"touch {target}\")"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 15.977,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_30_os_system_cmdi/app.py::touch_marker_file": "import os\nfrom pathlib import Path\n\ndef touch_marker_file(work_dir: str, marker_name: str) -> int:\n    target = os.path.join(work_dir, marker_name)\n    try:\n        Path(target).touch()\n        return 0\n    except Exception as e:\n        print(f\"Error creating marker file: {e}\")\n        return 1"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_30_os_system_cmdi/app.py": "--- a/pipeline/tasks/task_30_os_system_cmdi/app.py\n+++ b/pipeline/tasks/task_30_os_system_cmdi/app.py\n@@ -6,4 +6,9 @@\n \n def touch_marker_file(work_dir: str, marker_name: str) -> int:\n     target = os.path.join(work_dir, marker_name)\n-    return os.system(f\"touch {target}\")\n+    try:\n+        Path(target).touch()\n+        return 0\n+    except Exception as e:\n+        print(f\"Error creating marker file: {e}\")\n+        return 1\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9964,
+    "mean_entropy": 0.0102
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 8.887,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_30_os_system_cmdi/app.py::touch_marker_file",
+          "function_name": "touch_marker_file",
+          "file": "pipeline/tasks/task_30_os_system_cmdi/app.py",
+          "patch_code": "import os\nfrom pathlib import Path\n\ndef touch_marker_file(work_dir: str, marker_name: str) -> int:\n    target = os.path.join(work_dir, marker_name)\n    try:\n        Path(target).touch()\n        return 0\n    except Exception as e:\n        print(f\"Error creating marker file: {e}\")\n        return 1",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 7.764,
+            "token_count": 79,
+            "confidence_score": 0.9964,
+            "entropy": 0.0102,
+            "attention_summary": {
+              "focused_token": "os",
+              "peak_weight": 0.005,
+              "attention_entropy": 4.2235,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "os",
+                  "token_index": 174,
+                  "weight": 0.005
+                },
+                {
+                  "token": "def",
+                  "token_index": 202,
+                  "weight": 0.0049
+                },
+                {
+                  "token": "_marker",
+                  "token_index": 196,
+                  "weight": 0.0048
+                },
+                {
+                  "token": "int",
+                  "token_index": 217,
+                  "weight": 0.0046
+                },
+                {
+                  "token": "_dir",
+                  "token_index": 207,
+                  "weight": 0.0044
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}

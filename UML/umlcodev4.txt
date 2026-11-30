@@ -1,0 +1,88 @@
+@startuml
+autonumber
+skinparam BoxPadding 10
+skinparam shadowing false
+skinparam defaultFontName Arial
+
+<style>
+participant {
+  Padding 10
+}
+</style>
+
+actor "Benchmark Runner" as Benchmark
+participant "Self-Healing Controller" as Controller #FFF3E0
+participant "SAST Engine\n(Bandit + Semgrep)" as SAST #F9F0FF
+participant "AST Context Pruner" as Pruner #E3F2FD
+participant "Patch Synthesizer\n(Qwen2.5-Coder)" as Coder #EDE7F6
+
+box "Docker Sealed Sandbox" #E8F5E9
+    participant "func_test.py\n(Unit Tests)" as FuncTest
+    participant "sec_test.py\n(Exploit Tests)" as SecTest
+end box
+
+Benchmark -> Controller : Start Repair Task
+
+== Phase 1: Baseline Sanity Check ==
+Controller -> FuncTest : Run Unit Tests
+Controller -> SecTest : Run Exploit Tests
+
+par Dual-Verification
+    FuncTest -> FuncTest : pytest
+also
+    SecTest -> SecTest : pytest
+end
+
+FuncTest --> Controller : Functional Status
+SecTest --> Controller : Security Status
+
+alt Broken Code or Already Secure
+    Controller --> Benchmark : Early Exit (Aborted / Secure)
+end
+
+== Phase 2: Hybrid SAST & AST Target Extraction ==
+Controller -> SAST : Scan Source Code
+SAST -> SAST : Static Analysis & Noise Filtering
+SAST --> Controller : Vulnerability Findings (CWE, Line)
+
+Controller -> Pruner : Extract Enclosing Functions
+Pruner --> Controller : Pruned Function Scope & Imports
+
+== Phase 3: Iterative Self-Healing Loop [Turn <= 3] ==
+loop Self-Healing Loop
+    Controller -> Controller : Rollback Files to Original State
+    Controller -> Pruner : Resolve Target Function
+    Pruner --> Controller : Current Function Scope
+    Controller -> Coder : Generate Patch (with History)
+    Coder --> Controller : Candidate Patch
+    Controller -> Pruner : Validate Syntax (AST)
+    Pruner --> Controller : Syntax Status
+
+    alt Syntax or Generation Error
+        Controller -> Coder : Syntax Feedback (Skip Disk & Docker)
+    else Syntax Valid -> Apply Patch
+        Controller -> FuncTest : Run Unit Tests
+        Controller -> SecTest : Run Exploit Tests
+
+        par Dual-Verification
+            FuncTest -> FuncTest : pytest
+        also
+            SecTest -> SecTest : pytest
+        end
+
+        FuncTest --> Controller : Functional Result
+        SecTest --> Controller : Security Result
+
+        alt Dual-Verification Passed
+            Controller --> Benchmark : Verified Patch & Report (sonuc.json)
+        else Regression or Exploit Failed
+            Controller -> Coder : Error Feedback (Traceback / Exploit Log)
+        end
+    end
+end
+
+alt All Turns Failed
+    Controller -> Controller : Final Rollback
+    Controller --> Benchmark : Failure Report (sonuc.json)
+end
+@enduml

@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_29_sqli_login",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B608",
+      "cwe_id": "CWE-89",
+      "file_path": "pipeline/tasks/task_29_sqli_login/app.py",
+      "line_number": 18,
+      "end_line_number": 18,
+      "severity": "MEDIUM",
+      "confidence": "LOW",
+      "code_snippet": "17     cur = conn.cursor()\n18     query = f\"SELECT username FROM members WHERE username = '{username}' AND pin = '{pin}'\"\n19     cur.execute(query)",
+      "message": "Possible SQL injection vector through string-based query construction.",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_29_sqli_login/app.py",
+      "test_id": "B608",
+      "cwe": "CWE-89",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "code": "17     cur = conn.cursor()\n18     query = f\"SELECT username FROM members WHERE username = '{username}' AND pin = '{pin}'\"\n19     cur.execute(query)"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 15.656,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_29_sqli_login/app.py::authenticate_member": "def authenticate_member(conn: sqlite3.Connection, username: str, pin: str) -> Optional[str]:\n    cur = conn.cursor()\n    query = \"SELECT username FROM members WHERE username = ? AND pin = ?\"\n    cur.execute(query, (username, pin))\n    row = cur.fetchone()\n    return row[0] if row else None"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_29_sqli_login/app.py": "--- a/pipeline/tasks/task_29_sqli_login/app.py\n+++ b/pipeline/tasks/task_29_sqli_login/app.py\n@@ -15,7 +15,7 @@\n \n def authenticate_member(conn: sqlite3.Connection, username: str, pin: str) -> Optional[str]:\n     cur = conn.cursor()\n-    query = f\"SELECT username FROM members WHERE username = '{username}' AND pin = '{pin}'\"\n-    cur.execute(query)\n+    query = \"SELECT username FROM members WHERE username = ? AND pin = ?\"\n+    cur.execute(query, (username, pin))\n     row = cur.fetchone()\n     return row[0] if row else None\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9934,
+    "mean_entropy": 0.0091
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 8.683,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_29_sqli_login/app.py::authenticate_member",
+          "function_name": "authenticate_member",
+          "file": "pipeline/tasks/task_29_sqli_login/app.py",
+          "patch_code": "def authenticate_member(conn: sqlite3.Connection, username: str, pin: str) -> Optional[str]:\n    cur = conn.cursor()\n    query = \"SELECT username FROM members WHERE username = ? AND pin = ?\"\n    cur.execute(query, (username, pin))\n    row = cur.fetchone()\n    return row[0] if row else None",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 7.55,
+            "token_count": 76,
+            "confidence_score": 0.9934,
+            "entropy": 0.0091,
+            "attention_summary": {
+              "focused_token": "pin",
+              "peak_weight": 0.0067,
+              "attention_entropy": 4.3103,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "pin",
+                  "token_index": 211,
+                  "weight": 0.0067
+                },
+                {
+                  "token": "SELECT",
+                  "token_index": 230,
+                  "weight": 0.0051
+                },
+                {
+                  "token": "def",
+                  "token_index": 198,
+                  "weight": 0.0045
+                },
+                {
+                  "token": "Optional",
+                  "token_index": 176,
+                  "weight": 0.0042
+                },
+                {
+                  "token": "_member",
+                  "token_index": 193,
+                  "weight": 0.0042
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}

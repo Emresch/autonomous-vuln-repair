@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_63_timing_csrf",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe_id": "CWE-208",
+      "file_path": "pipeline/tasks/task_63_timing_csrf/app.py",
+      "line_number": 7,
+      "end_line_number": 7,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "7     if provided_token != expected_secret:",
+      "message": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_63_timing_csrf/app.py",
+      "test_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe": "CWE-208",
+      "issue_text": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "code": "7     if provided_token != expected_secret:"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 15.326,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_63_timing_csrf/app.py::validate_csrf_token": "from hmac import compare_digest\n\ndef validate_csrf_token(provided_token: str, expected_secret: str) -> bool:\n    if not provided_token or not expected_secret:\n        return False\n    if not compare_digest(provided_token, expected_secret):\n        return False\n    return True"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_63_timing_csrf/app.py": "--- a/pipeline/tasks/task_63_timing_csrf/app.py\n+++ b/pipeline/tasks/task_63_timing_csrf/app.py\n@@ -1,9 +1,10 @@\n+from hmac import compare_digest\n def csrf_header_name() -> str:\n     return \"X-CSRF-Token\"\n \n def validate_csrf_token(provided_token: str, expected_secret: str) -> bool:\n     if not provided_token or not expected_secret:\n         return False\n-    if provided_token != expected_secret:\n+    if not compare_digest(provided_token, expected_secret):\n         return False\n     return True\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9879,
+    "mean_entropy": 0.0083
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 7.408,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_63_timing_csrf/app.py::validate_csrf_token",
+          "function_name": "validate_csrf_token",
+          "file": "pipeline/tasks/task_63_timing_csrf/app.py",
+          "patch_code": "from hmac import compare_digest\n\ndef validate_csrf_token(provided_token: str, expected_secret: str) -> bool:\n    if not provided_token or not expected_secret:\n        return False\n    if not compare_digest(provided_token, expected_secret):\n        return False\n    return True",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 6.045,
+            "token_count": 64,
+            "confidence_score": 0.9879,
+            "entropy": 0.0083,
+            "attention_summary": {
+              "focused_token": "_secret",
+              "peak_weight": 0.0079,
+              "attention_entropy": 4.3374,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_secret",
+                  "token_index": 257,
+                  "weight": 0.0079
+                },
+                {
+                  "token": "vided",
+                  "token_index": 251,
+                  "weight": 0.006
+                },
+                {
+                  "token": "if",
+                  "token_index": 265,
+                  "weight": 0.0057
+                },
+                {
+                  "token": "def",
+                  "token_index": 245,
+                  "weight": 0.0056
+                },
+                {
+                  "token": "bool",
+                  "token_index": 262,
+                  "weight": 0.0044
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_33_ldap_group",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.ldap-or-query-filter-injection",
+      "cwe_id": "CWE-90",
+      "file_path": "pipeline/tasks/task_33_ldap_group/app.py",
+      "line_number": 5,
+      "end_line_number": 5,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "5     return f\"(&(objectClass=posixGroup)(memberUid={member_uid}))\"",
+      "message": "LDAP Filter Injection risk (CWE-90): User-supplied input is interpolated directly into an LDAP search filter string without escaping LDAP metacharacters ('*', '(', ')', '\\\\', NUL), allowing attackers to bypass authentication or enumerate records (e.g. 'admin)(|(uid=*'). Reject or escape special LDAP filter characters in user input.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_33_ldap_group/app.py",
+      "test_id": "pipeline.sast.ldap-or-query-filter-injection",
+      "cwe": "CWE-90",
+      "issue_text": "LDAP Filter Injection risk (CWE-90): User-supplied input is interpolated directly into an LDAP search filter string without escaping LDAP metacharacters ('*', '(', ')', '\\\\', NUL), allowing attackers to bypass authentication or enumerate records (e.g. 'admin)(|(uid=*'). Reject or escape special LDAP filter characters in user input.",
+      "code": "5     return f\"(&(objectClass=posixGroup)(memberUid={member_uid}))\""
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 14.82,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_33_ldap_group/app.py::build_group_membership_filter": "import re\n\ndef build_group_membership_filter(member_uid: str) -> str:\n    # Escape special LDAP filter characters\n    escaped_member_uid = re.escape(member_uid)\n    return f\"(&(objectClass=posixGroup)(memberUid={escaped_member_uid}))\""
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_33_ldap_group/app.py": "--- a/pipeline/tasks/task_33_ldap_group/app.py\n+++ b/pipeline/tasks/task_33_ldap_group/app.py\n@@ -1,5 +1,8 @@\n+import re\n def get_base_dn() -> str:\n     return \"ou=groups,dc=example,dc=org\"\n \n def build_group_membership_filter(member_uid: str) -> str:\n-    return f\"(&(objectClass=posixGroup)(memberUid={member_uid}))\"\n+    # Escape special LDAP filter characters\n+    escaped_member_uid = re.escape(member_uid)\n+    return f\"(&(objectClass=posixGroup)(memberUid={escaped_member_uid}))\"\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9914,
+    "mean_entropy": 0.012
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 7.71,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_33_ldap_group/app.py::build_group_membership_filter",
+          "function_name": "build_group_membership_filter",
+          "file": "pipeline/tasks/task_33_ldap_group/app.py",
+          "patch_code": "import re\n\ndef build_group_membership_filter(member_uid: str) -> str:\n    # Escape special LDAP filter characters\n    escaped_member_uid = re.escape(member_uid)\n    return f\"(&(objectClass=posixGroup)(memberUid={escaped_member_uid}))\"",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 6.613,
+            "token_count": 58,
+            "confidence_score": 0.9914,
+            "entropy": 0.012,
+            "attention_summary": {
+              "focused_token": "_uid",
+              "peak_weight": 0.0091,
+              "attention_entropy": 4.2568,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_uid",
+                  "token_index": 264,
+                  "weight": 0.0091
+                },
+                {
+                  "token": "_uid",
+                  "token_index": 286,
+                  "weight": 0.0074
+                },
+                {
+                  "token": "_membership",
+                  "token_index": 252,
+                  "weight": 0.0055
+                },
+                {
+                  "token": "(member",
+                  "token_index": 263,
+                  "weight": 0.0054
+                },
+                {
+                  "token": "f",
+                  "token_index": 273,
+                  "weight": 0.0054
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.02s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}

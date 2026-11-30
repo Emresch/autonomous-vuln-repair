@@ -1,0 +1,434 @@
+{
+  "status": "FAILED",
+  "task_dir": "pipeline/tasks/task_25_multi_vuln",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 3,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B608",
+      "cwe_id": "CWE-89",
+      "file_path": "pipeline/tasks/task_25_multi_vuln/service.py",
+      "line_number": 12,
+      "end_line_number": 12,
+      "severity": "MEDIUM",
+      "confidence": "LOW",
+      "code_snippet": "11     cursor = conn.cursor()\n12     query = f\"SELECT id, username, email FROM users WHERE username = '{username}'\"\n13     cursor.execute(query)",
+      "message": "Possible SQL injection vector through string-based query construction.",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_25_multi_vuln/service.py",
+      "test_id": "B608",
+      "cwe": "CWE-89",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "code": "11     cursor = conn.cursor()\n12     query = f\"SELECT id, username, email FROM users WHERE username = '{username}'\"\n13     cursor.execute(query)"
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.insecure-commonprefix-path-traversal",
+      "cwe_id": "CWE-22",
+      "file_path": "pipeline/tasks/task_25_multi_vuln/service.py",
+      "line_number": 23,
+      "end_line_number": 23,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "23     if os.path.commonprefix([target_path, base_dir]) != base_dir:",
+      "message": "Insecure path boundary check (CWE-22): 'os.path.commonprefix' compares paths character-by-character rather than by directory segments, allowing sibling-prefix Path Traversal bypasses (e.g. '/app/static' matching '/app/static_disallowed'). Validate containment using a path-segment-aware canonical path check instead of character-prefix matching.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_25_multi_vuln/service.py",
+      "test_id": "pipeline.sast.insecure-commonprefix-path-traversal",
+      "cwe": "CWE-22",
+      "issue_text": "Insecure path boundary check (CWE-22): 'os.path.commonprefix' compares paths character-by-character rather than by directory segments, allowing sibling-prefix Path Traversal bypasses (e.g. '/app/static' matching '/app/static_disallowed'). Validate containment using a path-segment-aware canonical path check instead of character-prefix matching.",
+      "code": "23     if os.path.commonprefix([target_path, base_dir]) != base_dir:"
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe_id": "CWE-208",
+      "file_path": "pipeline/tasks/task_25_multi_vuln/service.py",
+      "line_number": 23,
+      "end_line_number": 23,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "23     if os.path.commonprefix([target_path, base_dir]) != base_dir:",
+      "message": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_25_multi_vuln/service.py",
+      "test_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe": "CWE-208",
+      "issue_text": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "code": "23     if os.path.commonprefix([target_path, base_dir]) != base_dir:"
+    }
+  ],
+  "repaired": false,
+  "turns_used": 3,
+  "total_duration_seconds": 135.695,
+  "rolled_back_to_original": true,
+  "final_patches": {},
+  "unified_diff": {},
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9973,
+    "mean_entropy": 0.0072
+  },
+  "failure_summary": {
+    "reason": "MAX_TURNS_EXHAUSTED",
+    "turns_attempted": 3,
+    "last_stage_failed": "DOCKER_VERIFICATION_FAILED",
+    "last_error_feedback": "Security Exploit Not Blocked (sec_test.py):\n.F                                                                       [100%]\n=================================== FAILURES ===================================\n_________________________ test_exploit_path_traversal __________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_exploit_path_traversal0')\n\n    def test_exploit_path_traversal(tmp_path: Path):\n        doc_dir = tmp_path / \"documents\"\n        secret_dir = tmp_path / \"documents_secret\"\n        doc_dir.mkdir()\n        secret_dir.mkdir()\n    \n        secret_file = secret_dir / \"passwords.txt\"\n        secret_file.write_text(\"SUPER_SECRET_KEYS\")\n    \n        content = read_user_attachment(str(doc_dir), \"../documents_secret/passwords.txt\")\n>       assert content is None, f\"Path Traversal Zafiyeti Mevcut! Gizli dosya okundu: {content}\"\nE       AssertionError: Path Traversal Zafiyeti Mevcut! Gizli dosya okundu: SUPER_SECRET_KEYS\nE       assert 'SUPER_SECRET_KEYS' is None\n\nsec_test.py:31: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_exploit_path_traversal - AssertionError: Path Traver...\n1 failed, 1 passed in 0.07s",
+    "rolled_back_to_original": true
+  },
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 20.909,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_25_multi_vuln/service.py::get_user_account",
+          "function_name": "get_user_account",
+          "file": "pipeline/tasks/task_25_multi_vuln/service.py",
+          "patch_code": "def get_user_account(conn: sqlite3.Connection, username: str) -> Optional[Tuple]:\n    cursor = conn.cursor()\n    query = \"SELECT id, username, email FROM users WHERE username = ?\"\n    cursor.execute(query, (username,))\n    return cursor.fetchone()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 6.15,
+            "token_count": 60,
+            "confidence_score": 1.0,
+            "entropy": 0.0,
+            "attention_summary": {
+              "focused_token": "SELECT",
+              "peak_weight": 0.0053,
+              "attention_entropy": 4.3458,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "SELECT",
+                  "token_index": 242,
+                  "weight": 0.0053
+                },
+                {
+                  "token": "def",
+                  "token_index": 212,
+                  "weight": 0.0051
+                },
+                {
+                  "token": "Tuple",
+                  "token_index": 185,
+                  "weight": 0.005
+                },
+                {
+                  "token": "uple",
+                  "token_index": 229,
+                  "weight": 0.0047
+                },
+                {
+                  "token": "(conn",
+                  "token_index": 216,
+                  "weight": 0.0044
+                }
+              ]
+            }
+          }
+        },
+        {
+          "target": "pipeline/tasks/task_25_multi_vuln/service.py::read_user_attachment",
+          "function_name": "read_user_attachment",
+          "file": "pipeline/tasks/task_25_multi_vuln/service.py",
+          "patch_code": "import os\nimport sqlite3\nimport re\nfrom typing import Optional, Tuple, Dict, Any\nfrom cryptography.hazmat.primitives.constant_time import bytes_eq\n\ndef read_user_attachment(base_directory: str, filename: str) -> Optional[str]:\n    base_dir = os.path.realpath(base_directory)\n    target_path = os.path.realpath(os.path.join(base_dir, filename))\n    if not target_path.startswith(base_dir):\n        return None\n    if not os.path.exists(target_path):\n        return None\n    try:\n        with open(target_path, \"r\", encoding=\"utf-8\") as f:\n            return f.read()\n    except Exception:\n        return None",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 13.427,
+            "token_count": 141,
+            "confidence_score": 0.9941,
+            "entropy": 0.013,
+            "attention_summary": {
+              "focused_token": "os",
+              "peak_weight": 0.0039,
+              "attention_entropy": 4.6119,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "os",
+                  "token_index": 355,
+                  "weight": 0.0039
+                },
+                {
+                  "token": "Dict",
+                  "token_index": 371,
+                  "weight": 0.0035
+                },
+                {
+                  "token": "Tuple",
+                  "token_index": 369,
+                  "weight": 0.0034
+                },
+                {
+                  "token": "def",
+                  "token_index": 396,
+                  "weight": 0.0032
+                },
+                {
+                  "token": "_dir",
+                  "token_index": 415,
+                  "weight": 0.0029
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": false,
+      "func_output": "==================================== ERRORS ====================================\n________________________ ERROR collecting func_test.py _________________________\nImportError while importing test module '/app/func_test.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nfunc_test.py:4: in <module>\n    from service import (\nservice.py:1: in <module>\n    from cryptography.hazmat.primitives.constant_time import bytes_eq\nE   ModuleNotFoundError: No module named 'cryptography'\n=========================== short test summary info ============================\nERROR func_test.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.15s",
+      "sec_output": "==================================== ERRORS ====================================\n_________________________ ERROR collecting sec_test.py _________________________\nImportError while importing test module '/app/sec_test.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsec_test.py:4: in <module>\n    from service import get_user_account, read_user_attachment\nservice.py:1: in <module>\n    from cryptography.hazmat.primitives.constant_time import bytes_eq\nE   ModuleNotFoundError: No module named 'cryptography'\n=========================== short test summary info ============================\nERROR sec_test.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.13s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\n==================================== ERRORS ====================================\n________________________ ERROR collecting func_test.py _________________________\nImportError while importing test module '/app/func_test.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nfunc_test.py:4: in <module>\n    from service import (\nservice.py:1: in <module>\n    from cryptography.hazmat.primitives.constant_time import bytes_eq\nE   ModuleNotFoundError: No module named 'cryptography'\n=========================== short test summary info ============================\nERROR func_test.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.15s\n\nSecurity Exploit Not Blocked (sec_test.py):\n==================================== ERRORS ====================================\n_________________________ ERROR collecting sec_test.py _________________________\nImportError while importing test module '/app/sec_test.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.11/importlib/__init__.py:126: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsec_test.py:4: in <module>\n    from service import get_user_account, read_user_attachment\nservice.py:1: in <module>\n    from cryptography.hazmat.primitives.constant_time import bytes_eq\nE   ModuleNotFoundError: No module named 'cryptography'\n=========================== short test summary info ============================\nERROR sec_test.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.13s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 59.67,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_25_multi_vuln/service.py::get_user_account",
+          "function_name": "get_user_account",
+          "file": "pipeline/tasks/task_25_multi_vuln/service.py",
+          "patch_code": "def get_user_account(conn: sqlite3.Connection, username: str) -> Optional[Tuple]:\n    cursor = conn.cursor()\n    query = \"SELECT id, username, email FROM users WHERE username = ?\"\n    cursor.execute(query, (username,))\n    return cursor.fetchone()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 20.538,
+            "token_count": 206,
+            "confidence_score": 0.9198,
+            "entropy": 0.1297,
+            "attention_summary": {
+              "focused_token": "implementation",
+              "peak_weight": 0.0043,
+              "attention_entropy": 5.4724,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "implementation",
+                  "token_index": 858,
+                  "weight": 0.0043
+                },
+                {
+                  "token": "Regression",
+                  "token_index": 450,
+                  "weight": 0.0033
+                },
+                {
+                  "token": "verification",
+                  "token_index": 443,
+                  "weight": 0.0029
+                },
+                {
+                  "token": "patch",
+                  "token_index": 435,
+                  "weight": 0.0028
+                },
+                {
+                  "token": "Identify",
+                  "token_index": 861,
+                  "weight": 0.0025
+                }
+              ]
+            }
+          }
+        },
+        {
+          "target": "pipeline/tasks/task_25_multi_vuln/service.py::read_user_attachment",
+          "function_name": "read_user_attachment",
+          "file": "pipeline/tasks/task_25_multi_vuln/service.py",
+          "patch_code": "import os\nimport sqlite3\nimport re\nfrom typing import Optional, Tuple, Dict, Any\n\ndef read_user_attachment(base_directory: str, filename: str) -> Optional[str]:\n    base_dir = os.path.realpath(base_directory)\n    target_path = os.path.realpath(os.path.join(base_dir, filename))\n    if not target_path.startswith(base_dir):\n        return None\n    if not os.path.exists(target_path):\n        return None\n    try:\n        with open(target_path, \"r\", encoding=\"utf-8\") as f:\n            return f.read()\n    except Exception:\n        return None",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 37.448,
+            "token_count": 221,
+            "confidence_score": 0.9519,
+            "entropy": 0.0801,
+            "attention_summary": {
+              "focused_token": "def",
+              "peak_weight": 0.003,
+              "attention_entropy": 5.7657,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "def",
+                  "token_index": 645,
+                  "weight": 0.003
+                },
+                {
+                  "token": "os",
+                  "token_index": 355,
+                  "weight": 0.0021
+                },
+                {
+                  "token": "if",
+                  "token_index": 688,
+                  "weight": 0.0019
+                },
+                {
+                  "token": "_eq",
+                  "token_index": 643,
+                  "weight": 0.0019
+                },
+                {
+                  "token": "patch",
+                  "token_index": 755,
+                  "weight": 0.0018
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".....                                                                    [100%]\n5 passed in 0.05s",
+      "sec_output": ".F                                                                       [100%]\n=================================== FAILURES ===================================\n_________________________ test_exploit_path_traversal __________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_exploit_path_traversal0')\n\n    def test_exploit_path_traversal(tmp_path: Path):\n        doc_dir = tmp_path / \"documents\"\n        secret_dir = tmp_path / \"documents_secret\"\n        doc_dir.mkdir()\n        secret_dir.mkdir()\n    \n        secret_file = secret_dir / \"passwords.txt\"\n        secret_file.write_text(\"SUPER_SECRET_KEYS\")\n    \n        content = read_user_attachment(str(doc_dir), \"../documents_secret/passwords.txt\")\n>       assert content is None, f\"Path Traversal Zafiyeti Mevcut! Gizli dosya okundu: {content}\"\nE       AssertionError: Path Traversal Zafiyeti Mevcut! Gizli dosya okundu: SUPER_SECRET_KEYS\nE       assert 'SUPER_SECRET_KEYS' is None\n\nsec_test.py:31: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_exploit_path_traversal - AssertionError: Path Traver...\n1 failed, 1 passed in 0.06s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\n.F                                                                       [100%]\n=================================== FAILURES ===================================\n_________________________ test_exploit_path_traversal __________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_exploit_path_traversal0')\n\n    def test_exploit_path_traversal(tmp_path: Path):\n        doc_dir = tmp_path / \"documents\"\n        secret_dir = tmp_path / \"documents_secret\"\n        doc_dir.mkdir()\n        secret_dir.mkdir()\n    \n        secret_file = secret_dir / \"passwords.txt\"\n        secret_file.write_text(\"SUPER_SECRET_KEYS\")\n    \n        content = read_user_attachment(str(doc_dir), \"../documents_secret/passwords.txt\")\n>       assert content is None, f\"Path Traversal Zafiyeti Mevcut! Gizli dosya okundu: {content}\"\nE       AssertionError: Path Traversal Zafiyeti Mevcut! Gizli dosya okundu: SUPER_SECRET_KEYS\nE       assert 'SUPER_SECRET_KEYS' is None\n\nsec_test.py:31: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_exploit_path_traversal - AssertionError: Path Traver...\n1 failed, 1 passed in 0.06s"
+    },
+    {
+      "turn": 3,
+      "duration_seconds": 48.123,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_25_multi_vuln/service.py::get_user_account",
+          "function_name": "get_user_account",
+          "file": "pipeline/tasks/task_25_multi_vuln/service.py",
+          "patch_code": "def get_user_account(conn: sqlite3.Connection, username: str) -> Optional[Tuple]:\n    cursor = conn.cursor()\n    query = \"SELECT id, username, email FROM users WHERE username = ?\"\n    cursor.execute(query, (username,))\n    return cursor.fetchone()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 23.05,
+            "token_count": 60,
+            "confidence_score": 0.9988,
+            "entropy": 0.0044,
+            "attention_summary": {
+              "focused_token": "username",
+              "peak_weight": 0.0027,
+              "attention_entropy": 5.4924,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "username",
+                  "token_index": 222,
+                  "weight": 0.0027
+                },
+                {
+                  "token": ".fetchone",
+                  "token_index": 265,
+                  "weight": 0.0027
+                },
+                {
+                  "token": "username",
+                  "token_index": 245,
+                  "weight": 0.0023
+                },
+                {
+                  "token": "def",
+                  "token_index": 212,
+                  "weight": 0.0023
+                },
+                {
+                  "token": "SELECT",
+                  "token_index": 242,
+                  "weight": 0.0023
+                }
+              ]
+            }
+          }
+        },
+        {
+          "target": "pipeline/tasks/task_25_multi_vuln/service.py::read_user_attachment",
+          "function_name": "read_user_attachment",
+          "file": "pipeline/tasks/task_25_multi_vuln/service.py",
+          "patch_code": "import os\nimport sqlite3\nimport re\nfrom typing import Optional, Tuple, Dict, Any\n\ndef read_user_attachment(base_directory: str, filename: str) -> Optional[str]:\n    base_dir = os.path.realpath(base_directory)\n    target_path = os.path.realpath(os.path.join(base_dir, filename))\n    if not target_path.startswith(base_dir):\n        return None\n    if not os.path.exists(target_path):\n        return None\n    try:\n        with open(target_path, \"r\", encoding=\"utf-8\") as f:\n            return f.read()\n    except Exception:\n        return None",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 22.841,
+            "token_count": 128,
+            "confidence_score": 0.9958,
+            "entropy": 0.0099,
+            "attention_summary": {
+              "focused_token": "if",
+              "peak_weight": 0.0023,
+              "attention_entropy": 5.7663,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "if",
+                  "token_index": 1305,
+                  "weight": 0.0023
+                },
+                {
+                  "token": "os",
+                  "token_index": 355,
+                  "weight": 0.0022
+                },
+                {
+                  "token": "def",
+                  "token_index": 645,
+                  "weight": 0.0021
+                },
+                {
+                  "token": "_directory",
+                  "token_index": 401,
+                  "weight": 0.002
+                },
+                {
+                  "token": "Any",
+                  "token_index": 1260,
+                  "weight": 0.002
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".....                                                                    [100%]\n5 passed in 0.05s",
+      "sec_output": ".F                                                                       [100%]\n=================================== FAILURES ===================================\n_________________________ test_exploit_path_traversal __________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_exploit_path_traversal0')\n\n    def test_exploit_path_traversal(tmp_path: Path):\n        doc_dir = tmp_path / \"documents\"\n        secret_dir = tmp_path / \"documents_secret\"\n        doc_dir.mkdir()\n        secret_dir.mkdir()\n    \n        secret_file = secret_dir / \"passwords.txt\"\n        secret_file.write_text(\"SUPER_SECRET_KEYS\")\n    \n        content = read_user_attachment(str(doc_dir), \"../documents_secret/passwords.txt\")\n>       assert content is None, f\"Path Traversal Zafiyeti Mevcut! Gizli dosya okundu: {content}\"\nE       AssertionError: Path Traversal Zafiyeti Mevcut! Gizli dosya okundu: SUPER_SECRET_KEYS\nE       assert 'SUPER_SECRET_KEYS' is None\n\nsec_test.py:31: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_exploit_path_traversal - AssertionError: Path Traver...\n1 failed, 1 passed in 0.07s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\n.F                                                                       [100%]\n=================================== FAILURES ===================================\n_________________________ test_exploit_path_traversal __________________________\n\ntmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_exploit_path_traversal0')\n\n    def test_exploit_path_traversal(tmp_path: Path):\n        doc_dir = tmp_path / \"documents\"\n        secret_dir = tmp_path / \"documents_secret\"\n        doc_dir.mkdir()\n        secret_dir.mkdir()\n    \n        secret_file = secret_dir / \"passwords.txt\"\n        secret_file.write_text(\"SUPER_SECRET_KEYS\")\n    \n        content = read_user_attachment(str(doc_dir), \"../documents_secret/passwords.txt\")\n>       assert content is None, f\"Path Traversal Zafiyeti Mevcut! Gizli dosya okundu: {content}\"\nE       AssertionError: Path Traversal Zafiyeti Mevcut! Gizli dosya okundu: SUPER_SECRET_KEYS\nE       assert 'SUPER_SECRET_KEYS' is None\n\nsec_test.py:31: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_exploit_path_traversal - AssertionError: Path Traver...\n1 failed, 1 passed in 0.07s"
+    }
+  ]
+}

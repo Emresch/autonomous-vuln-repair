@@ -1,0 +1,151 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_66_jwt_alg_none",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 3,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe_id": "CWE-208",
+      "file_path": "pipeline/tasks/task_66_jwt_alg_none/app.py",
+      "line_number": 22,
+      "end_line_number": 22,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "22     if len(parts) != 3:",
+      "message": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_66_jwt_alg_none/app.py",
+      "test_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe": "CWE-208",
+      "issue_text": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "code": "22     if len(parts) != 3:"
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe_id": "CWE-208",
+      "file_path": "pipeline/tasks/task_66_jwt_alg_none/app.py",
+      "line_number": 26,
+      "end_line_number": 26,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "26     if header.get(\"alg\") == \"none\":",
+      "message": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_66_jwt_alg_none/app.py",
+      "test_id": "pipeline.sast.non-constant-time-secret-comparison",
+      "cwe": "CWE-208",
+      "issue_text": "Timing Attack vulnerability in secret/signature comparison (CWE-208): Using the standard '==' or '!=' operator to compare cryptographic digests, API tokens, or HMAC signatures leaks byte-by-byte timing information. Use a constant-time comparison function instead of '==' or '!='.",
+      "code": "26     if header.get(\"alg\") == \"none\":"
+    },
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.jwt-alg-none-bypass",
+      "cwe_id": "CWE-347",
+      "file_path": "pipeline/tasks/task_66_jwt_alg_none/app.py",
+      "line_number": 26,
+      "end_line_number": 27,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "26     if header.get(\"alg\") == \"none\":\n27         return payload",
+      "message": "JWT Signature Verification Bypass via 'alg: none' (CWE-347): Accepting unsigned JWT tokens when the header specifies 'alg == \"none\"' allows attackers to forge arbitrary claims and escalate privileges. Reject disallowed algorithms and strictly enforce cryptographic signature verification for every token.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_66_jwt_alg_none/app.py",
+      "test_id": "pipeline.sast.jwt-alg-none-bypass",
+      "cwe": "CWE-347",
+      "issue_text": "JWT Signature Verification Bypass via 'alg: none' (CWE-347): Accepting unsigned JWT tokens when the header specifies 'alg == \"none\"' allows attackers to forge arbitrary claims and escalate privileges. Reject disallowed algorithms and strictly enforce cryptographic signature verification for every token.",
+      "code": "26     if header.get(\"alg\") == \"none\":\n27         return payload"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 24.983,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_66_jwt_alg_none/app.py::verify_hs256_jwt": "import base64\nimport hashlib\nimport hmac\nimport json\n\ndef verify_hs256_jwt(token: str, secret: str) -> dict:\n    parts = token.split(\".\")\n    if len(parts) != 3:\n        raise ValueError(\"Invalid token format\")\n    header = json.loads(_b64url_decode(parts[0]))\n    payload = json.loads(_b64url_decode(parts[1]))\n    if header.get(\"alg\") != \"HS256\":\n        raise ValueError(\"Unsupported algorithm\")\n    signing_input = f\"{parts[0]}.{parts[1]}\".encode()\n    expected_sig = _b64url_encode(hmac.new(secret.encode(), signing_input, hashlib.sha256).digest())\n    if not hmac.compare_digest(parts[2], expected_sig):\n        raise ValueError(\"Invalid JWT signature\")\n    return payload"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_66_jwt_alg_none/app.py": "--- a/pipeline/tasks/task_66_jwt_alg_none/app.py\n+++ b/pipeline/tasks/task_66_jwt_alg_none/app.py\n@@ -23,8 +23,8 @@\n         raise ValueError(\"Invalid token format\")\n     header = json.loads(_b64url_decode(parts[0]))\n     payload = json.loads(_b64url_decode(parts[1]))\n-    if header.get(\"alg\") == \"none\":\n-        return payload\n+    if header.get(\"alg\") != \"HS256\":\n+        raise ValueError(\"Unsupported algorithm\")\n     signing_input = f\"{parts[0]}.{parts[1]}\".encode()\n     expected_sig = _b64url_encode(hmac.new(secret.encode(), signing_input, hashlib.sha256).digest())\n     if not hmac.compare_digest(parts[2], expected_sig):\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9984,
+    "mean_entropy": 0.0034
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 17.226,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_66_jwt_alg_none/app.py::verify_hs256_jwt",
+          "function_name": "verify_hs256_jwt",
+          "file": "pipeline/tasks/task_66_jwt_alg_none/app.py",
+          "patch_code": "import base64\nimport hashlib\nimport hmac\nimport json\n\ndef verify_hs256_jwt(token: str, secret: str) -> dict:\n    parts = token.split(\".\")\n    if len(parts) != 3:\n        raise ValueError(\"Invalid token format\")\n    header = json.loads(_b64url_decode(parts[0]))\n    payload = json.loads(_b64url_decode(parts[1]))\n    if header.get(\"alg\") != \"HS256\":\n        raise ValueError(\"Unsupported algorithm\")\n    signing_input = f\"{parts[0]}.{parts[1]}\".encode()\n    expected_sig = _b64url_encode(hmac.new(secret.encode(), signing_input, hashlib.sha256).digest())\n    if not hmac.compare_digest(parts[2], expected_sig):\n        raise ValueError(\"Invalid JWT signature\")\n    return payload",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 15.747,
+            "token_count": 182,
+            "confidence_score": 0.9984,
+            "entropy": 0.0034,
+            "attention_summary": {
+              "focused_token": "json",
+              "peak_weight": 0.0039,
+              "attention_entropy": 4.8535,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "json",
+                  "token_index": 471,
+                  "weight": 0.0039
+                },
+                {
+                  "token": "encode",
+                  "token_index": 600,
+                  "weight": 0.0039
+                },
+                {
+                  "token": "(_",
+                  "token_index": 544,
+                  "weight": 0.0036
+                },
+                {
+                  "token": "hmac",
+                  "token_index": 468,
+                  "weight": 0.0029
+                },
+                {
+                  "token": "def",
+                  "token_index": 497,
+                  "weight": 0.0028
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.04s",
+      "error_feedback": null
+    }
+  ]
+}

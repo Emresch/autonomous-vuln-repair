@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_58_ssl_unverified",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B323",
+      "cwe_id": "CWE-295",
+      "file_path": "pipeline/tasks/task_58_ssl_unverified/app.py",
+      "line_number": 7,
+      "end_line_number": 7,
+      "severity": "MEDIUM",
+      "confidence": "HIGH",
+      "code_snippet": "6 def create_tls_client_context() -> ssl.SSLContext:\n7     ctx = ssl._create_unverified_context()\n8     return ctx",
+      "message": "By default, Python will create a secure, verified ssl context for use in such classes as HTTPSConnection. However, it still allows using an insecure context via the _create_unverified_context that  reverts to the previous behavior that does not validate certificates or perform hostname checks.",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_58_ssl_unverified/app.py",
+      "test_id": "B323",
+      "cwe": "CWE-295",
+      "issue_text": "By default, Python will create a secure, verified ssl context for use in such classes as HTTPSConnection. However, it still allows using an insecure context via the _create_unverified_context that  reverts to the previous behavior that does not validate certificates or perform hostname checks.",
+      "code": "6 def create_tls_client_context() -> ssl.SSLContext:\n7     ctx = ssl._create_unverified_context()\n8     return ctx"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 13.349,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_58_ssl_unverified/app.py::create_tls_client_context": "import ssl\n\ndef create_tls_client_context() -> ssl.SSLContext:\n    ctx = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)\n    ctx.check_hostname = True\n    ctx.verify_mode = ssl.CERT_REQUIRED\n    return ctx"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_58_ssl_unverified/app.py": "--- a/pipeline/tasks/task_58_ssl_unverified/app.py\n+++ b/pipeline/tasks/task_58_ssl_unverified/app.py\n@@ -4,5 +4,7 @@\n     return \"avr-tls-client\"\n \n def create_tls_client_context() -> ssl.SSLContext:\n-    ctx = ssl._create_unverified_context()\n+    ctx = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)\n+    ctx.check_hostname = True\n+    ctx.verify_mode = ssl.CERT_REQUIRED\n     return ctx\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9909,
+    "mean_entropy": 0.0196
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 6.045,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_58_ssl_unverified/app.py::create_tls_client_context",
+          "function_name": "create_tls_client_context",
+          "file": "pipeline/tasks/task_58_ssl_unverified/app.py",
+          "patch_code": "import ssl\n\ndef create_tls_client_context() -> ssl.SSLContext:\n    ctx = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)\n    ctx.check_hostname = True\n    ctx.verify_mode = ssl.CERT_REQUIRED\n    return ctx",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 4.739,
+            "token_count": 55,
+            "confidence_score": 0.9909,
+            "entropy": 0.0196,
+            "attention_summary": {
+              "focused_token": "ssl",
+              "peak_weight": 0.0062,
+              "attention_entropy": 3.7767,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "ssl",
+                  "token_index": 246,
+                  "weight": 0.0062
+                },
+                {
+                  "token": ".S",
+                  "token_index": 247,
+                  "weight": 0.0047
+                },
+                {
+                  "token": "def",
+                  "token_index": 239,
+                  "weight": 0.0046
+                },
+                {
+                  "token": "SL",
+                  "token_index": 248,
+                  "weight": 0.0045
+                },
+                {
+                  "token": "ssl",
+                  "token_index": 254,
+                  "weight": 0.0038
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.05s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.05s",
+      "error_feedback": null
+    }
+  ]
+}

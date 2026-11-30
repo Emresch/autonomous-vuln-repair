@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_47_marshal_loads",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B302",
+      "cwe_id": "CWE-502",
+      "file_path": "pipeline/tasks/task_47_marshal_loads/app.py",
+      "line_number": 11,
+      "end_line_number": 11,
+      "severity": "MEDIUM",
+      "confidence": "HIGH",
+      "code_snippet": "10     except Exception:\n11         return marshal.loads(payload)",
+      "message": "Deserialization with the marshal module is possibly dangerous.",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_47_marshal_loads/app.py",
+      "test_id": "B302",
+      "cwe": "CWE-502",
+      "issue_text": "Deserialization with the marshal module is possibly dangerous.",
+      "code": "10     except Exception:\n11         return marshal.loads(payload)"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 12.658,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_47_marshal_loads/app.py::decode_telemetry_record": "import json\n\ndef decode_telemetry_record(payload: bytes) -> dict:\n    try:\n        return json.loads(payload.decode(\"utf-8\"))\n    except Exception:\n        raise ValueError(\"Failed to decode payload as JSON\")"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_47_marshal_loads/app.py": "--- a/pipeline/tasks/task_47_marshal_loads/app.py\n+++ b/pipeline/tasks/task_47_marshal_loads/app.py\n@@ -8,4 +8,4 @@\n     try:\n         return json.loads(payload.decode(\"utf-8\"))\n     except Exception:\n-        return marshal.loads(payload)\n+        raise ValueError(\"Failed to decode payload as JSON\")\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9929,
+    "mean_entropy": 0.0184
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 5.674,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_47_marshal_loads/app.py::decode_telemetry_record",
+          "function_name": "decode_telemetry_record",
+          "file": "pipeline/tasks/task_47_marshal_loads/app.py",
+          "patch_code": "import json\n\ndef decode_telemetry_record(payload: bytes) -> dict:\n    try:\n        return json.loads(payload.decode(\"utf-8\"))\n    except Exception:\n        raise ValueError(\"Failed to decode payload as JSON\")",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 4.41,
+            "token_count": 50,
+            "confidence_score": 0.9929,
+            "entropy": 0.0184,
+            "attention_summary": {
+              "focused_token": "(payload",
+              "peak_weight": 0.0079,
+              "attention_entropy": 4.4209,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "(payload",
+                  "token_index": 206,
+                  "weight": 0.0079
+                },
+                {
+                  "token": "etry",
+                  "token_index": 194,
+                  "weight": 0.0067
+                },
+                {
+                  "token": "except",
+                  "token_index": 228,
+                  "weight": 0.0061
+                },
+                {
+                  "token": "def",
+                  "token_index": 200,
+                  "weight": 0.006
+                },
+                {
+                  "token": "dict",
+                  "token_index": 211,
+                  "weight": 0.0059
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}

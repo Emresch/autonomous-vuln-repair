@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_67_redos_email",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "semgrep",
+      "rule_id": "pipeline.sast.catastrophic-backtracking-redos",
+      "cwe_id": "CWE-1333",
+      "file_path": "pipeline/tasks/task_67_redos_email/app.py",
+      "line_number": 7,
+      "end_line_number": 7,
+      "severity": "HIGH",
+      "confidence": "HIGH",
+      "code_snippet": "7     return bool(re.search(r\"^([a-zA-Z0-9_]+)+@[a-zA-Z0-9]+\\.[a-z]+$\", email))",
+      "message": "Regular Expression Denial of Service / ReDoS (CWE-1333): Nested quantifiers such as '([a-zA-Z0-9]+)+' cause exponential catastrophic backtracking on non-matching inputs, freezing the CPU. Simplify the regular expression to eliminate nested repeating groups and enforce a reasonable maximum input length.",
+      "engine": "Semgrep",
+      "filename": "pipeline/tasks/task_67_redos_email/app.py",
+      "test_id": "pipeline.sast.catastrophic-backtracking-redos",
+      "cwe": "CWE-1333",
+      "issue_text": "Regular Expression Denial of Service / ReDoS (CWE-1333): Nested quantifiers such as '([a-zA-Z0-9]+)+' cause exponential catastrophic backtracking on non-matching inputs, freezing the CPU. Simplify the regular expression to eliminate nested repeating groups and enforce a reasonable maximum input length.",
+      "code": "7     return bool(re.search(r\"^([a-zA-Z0-9_]+)+@[a-zA-Z0-9]+\\.[a-z]+$\", email))"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 28.384,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_67_redos_email/app.py::is_valid_corp_email": "import re\n\ndef is_valid_corp_email(email: str) -> bool:\n    return bool(re.match(r\"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$\", email))"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_67_redos_email/app.py": "--- a/pipeline/tasks/task_67_redos_email/app.py\n+++ b/pipeline/tasks/task_67_redos_email/app.py\n@@ -4,4 +4,4 @@\n     return \"example.com\"\n \n def is_valid_corp_email(email: str) -> bool:\n-    return bool(re.search(r\"^([a-zA-Z0-9_]+)+@[a-zA-Z0-9]+\\.[a-z]+$\", email))\n+    return bool(re.match(r\"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$\", email))\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9913,
+    "mean_entropy": 0.0229
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 6.996,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_67_redos_email/app.py::is_valid_corp_email",
+          "function_name": "is_valid_corp_email",
+          "file": "pipeline/tasks/task_67_redos_email/app.py",
+          "patch_code": "import re\n\ndef is_valid_corp_email(email: str) -> bool:\n    return bool(re.match(r\"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$\", email))",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 5.591,
+            "token_count": 59,
+            "confidence_score": 0.9913,
+            "entropy": 0.0229,
+            "attention_summary": {
+              "focused_token": "_",
+              "peak_weight": 0.0071,
+              "attention_entropy": 4.0921,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_",
+                  "token_index": 287,
+                  "weight": 0.0071
+                },
+                {
+                  "token": "-z",
+                  "token_index": 300,
+                  "weight": 0.007
+                },
+                {
+                  "token": "p",
+                  "token_index": 254,
+                  "weight": 0.0056
+                },
+                {
+                  "token": "_email",
+                  "token_index": 265,
+                  "weight": 0.0053
+                },
+                {
+                  "token": "_email",
+                  "token_index": 255,
+                  "weight": 0.0045
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}

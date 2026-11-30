@@ -1,0 +1,115 @@
+{
+  "status": "REPAIRED",
+  "task_dir": "pipeline/tasks/task_28_sqli_orderby",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B608",
+      "cwe_id": "CWE-89",
+      "file_path": "pipeline/tasks/task_28_sqli_orderby/app.py",
+      "line_number": 22,
+      "end_line_number": 22,
+      "severity": "MEDIUM",
+      "confidence": "LOW",
+      "code_snippet": "21     cur = conn.cursor()\n22     query = f\"SELECT id, name, price FROM items ORDER BY {sort_column}\"\n23     cur.execute(query)",
+      "message": "Possible SQL injection vector through string-based query construction.",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_28_sqli_orderby/app.py",
+      "test_id": "B608",
+      "cwe": "CWE-89",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "code": "21     cur = conn.cursor()\n22     query = f\"SELECT id, name, price FROM items ORDER BY {sort_column}\"\n23     cur.execute(query)"
+    }
+  ],
+  "repaired": true,
+  "turns_used": 1,
+  "total_duration_seconds": 17.626,
+  "rolled_back_to_original": false,
+  "final_patches": {
+    "pipeline/tasks/task_28_sqli_orderby/app.py::list_items_sorted": "def list_items_sorted(conn: sqlite3.Connection, sort_column: str = \"name\") -> List[Tuple]:\n    allowed_columns = {\"id\", \"name\", \"price\"}\n    if sort_column not in allowed_columns:\n        raise ValueError(\"Invalid sort column\")\n    \n    cur = conn.cursor()\n    query = f\"SELECT id, name, price FROM items ORDER BY {sort_column}\"\n    cur.execute(query)\n    return cur.fetchall()"
+  },
+  "unified_diff": {
+    "pipeline/tasks/task_28_sqli_orderby/app.py": "--- a/pipeline/tasks/task_28_sqli_orderby/app.py\n+++ b/pipeline/tasks/task_28_sqli_orderby/app.py\n@@ -18,6 +18,10 @@\n     return cur.fetchone()[0]\n \n def list_items_sorted(conn: sqlite3.Connection, sort_column: str = \"name\") -> List[Tuple]:\n+    allowed_columns = {\"id\", \"name\", \"price\"}\n+    if sort_column not in allowed_columns:\n+        raise ValueError(\"Invalid sort column\")\n+\n     cur = conn.cursor()\n     query = f\"SELECT id, name, price FROM items ORDER BY {sort_column}\"\n     cur.execute(query)\n"
+  },
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9848,
+    "mean_entropy": 0.0172
+  },
+  "failure_summary": null,
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 10.601,
+      "stage_failed": null,
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_28_sqli_orderby/app.py::list_items_sorted",
+          "function_name": "list_items_sorted",
+          "file": "pipeline/tasks/task_28_sqli_orderby/app.py",
+          "patch_code": "def list_items_sorted(conn: sqlite3.Connection, sort_column: str = \"name\") -> List[Tuple]:\n    allowed_columns = {\"id\", \"name\", \"price\"}\n    if sort_column not in allowed_columns:\n        raise ValueError(\"Invalid sort column\")\n    \n    cur = conn.cursor()\n    query = f\"SELECT id, name, price FROM items ORDER BY {sort_column}\"\n    cur.execute(query)\n    return cur.fetchall()",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 9.491,
+            "token_count": 94,
+            "confidence_score": 0.9848,
+            "entropy": 0.0172,
+            "attention_summary": {
+              "focused_token": "_column",
+              "peak_weight": 0.0071,
+              "attention_entropy": 4.3124,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_column",
+                  "token_index": 213,
+                  "weight": 0.0071
+                },
+                {
+                  "token": "items",
+                  "token_index": 243,
+                  "weight": 0.0059
+                },
+                {
+                  "token": "(conn",
+                  "token_index": 206,
+                  "weight": 0.0048
+                },
+                {
+                  "token": "_items",
+                  "token_index": 196,
+                  "weight": 0.0045
+                },
+                {
+                  "token": "SELECT",
+                  "token_index": 236,
+                  "weight": 0.0043
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": true,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "error_feedback": null
+    }
+  ]
+}

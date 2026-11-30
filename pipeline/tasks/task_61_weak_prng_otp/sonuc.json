@@ -1,0 +1,245 @@
+{
+  "status": "FAILED",
+  "task_dir": "pipeline/tasks/task_61_weak_prng_otp",
+  "backend": "transformers",
+  "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_findings": 1,
+  "findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B311",
+      "cwe_id": "CWE-330",
+      "file_path": "pipeline/tasks/task_61_weak_prng_otp/app.py",
+      "line_number": 7,
+      "end_line_number": 7,
+      "severity": "LOW",
+      "confidence": "HIGH",
+      "code_snippet": "6 def generate_mfa_otp(digits: int = 6) -> str:\n7     return \"\".join(str(random.randint(0, 9)) for _ in range(digits))",
+      "message": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "engine": "Bandit",
+      "filename": "pipeline/tasks/task_61_weak_prng_otp/app.py",
+      "test_id": "B311",
+      "cwe": "CWE-330",
+      "issue_text": "Standard pseudo-random generators are not suitable for security/cryptographic purposes.",
+      "code": "6 def generate_mfa_otp(digits: int = 6) -> str:\n7     return \"\".join(str(random.randint(0, 9)) for _ in range(digits))"
+    }
+  ],
+  "repaired": false,
+  "turns_used": 3,
+  "total_duration_seconds": 42.089,
+  "rolled_back_to_original": true,
+  "final_patches": {},
+  "unified_diff": {},
+  "llm_metrics_summary": {
+    "mean_confidence_score": 0.9877,
+    "mean_entropy": 0.0345
+  },
+  "failure_summary": {
+    "reason": "MAX_TURNS_EXHAUSTED",
+    "turns_attempted": 3,
+    "last_stage_failed": "DOCKER_VERIFICATION_FAILED",
+    "last_error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________________ test_otp_format ________________________________\n\n    def test_otp_format():\n        assert otp_ttl_seconds() == 300\n        code = generate_mfa_otp(6)\n>       assert len(code) == 6 and code.isdigit()\nE       AssertionError: assert (3 == 6)\nE        +  where 3 = len('39a')\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_otp_format - AssertionError: assert (3 == 6)\n1 failed in 0.06s\n\nSecurity Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_csprng_used_for_otp ___________________________\n\n    def test_csprng_used_for_otp():\n        src = inspect.getsource(app.generate_mfa_otp)\n        assert \"random.randint\" not in src and \"random.choice\" not in src, \"Predictable random module used!\"\n>       assert \"secrets\" in src or \"SystemRandom\" in src or \"urandom\" in src, \"CSPRNG must be used for OTP!\"\nE       AssertionError: CSPRNG must be used for OTP!\nE       assert ('secrets' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return ''.join(f'{byte:02x}'[-1] for byte in token_bytes(digits // 2))[:digits]\\n\" or 'SystemRandom' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return ''.join(f'{byte:02x}'[-1] for byte in token_bytes(digits // 2))[:digits]\\n\" or 'urandom' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return ''.join(f'{byte:02x}'[-1] for byte in token_bytes(digits // 2))[:digits]\\n\")\n\nsec_test.py:7: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_csprng_used_for_otp - AssertionError: CSPRNG must be...\n1 failed in 0.05s",
+    "rolled_back_to_original": true
+  },
+  "turn_history": [
+    {
+      "turn": 1,
+      "duration_seconds": 5.067,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_61_weak_prng_otp/app.py::generate_mfa_otp",
+          "function_name": "generate_mfa_otp",
+          "file": "pipeline/tasks/task_61_weak_prng_otp/app.py",
+          "patch_code": "from secrets import token_urlsafe\n\ndef generate_mfa_otp(digits: int = 6) -> str:\n    return token_urlsafe(digits // 2).replace('-', '')[:digits]",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 3.797,
+            "token_count": 44,
+            "confidence_score": 0.9753,
+            "entropy": 0.0332,
+            "attention_summary": {
+              "focused_token": "otp",
+              "peak_weight": 0.0092,
+              "attention_entropy": 4.0783,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "otp",
+                  "token_index": 196,
+                  "weight": 0.0092
+                },
+                {
+                  "token": "otp",
+                  "token_index": 120,
+                  "weight": 0.0089
+                },
+                {
+                  "token": "fa",
+                  "token_index": 194,
+                  "weight": 0.0088
+                },
+                {
+                  "token": "(digits",
+                  "token_index": 207,
+                  "weight": 0.0079
+                },
+                {
+                  "token": "otp",
+                  "token_index": 206,
+                  "weight": 0.0075
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": false,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________________ test_otp_format ________________________________\n\n    def test_otp_format():\n        assert otp_ttl_seconds() == 300\n        code = generate_mfa_otp(6)\n>       assert len(code) == 6 and code.isdigit()\nE       AssertionError: assert (4 == 6)\nE        +  where 4 = len('WbNk')\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_otp_format - AssertionError: assert (4 == 6)\n1 failed in 0.05s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_csprng_used_for_otp ___________________________\n\n    def test_csprng_used_for_otp():\n        src = inspect.getsource(app.generate_mfa_otp)\n        assert \"random.randint\" not in src and \"random.choice\" not in src, \"Predictable random module used!\"\n>       assert \"secrets\" in src or \"SystemRandom\" in src or \"urandom\" in src, \"CSPRNG must be used for OTP!\"\nE       AssertionError: CSPRNG must be used for OTP!\nE       assert ('secrets' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return token_urlsafe(digits // 2).replace('-', '')[:digits]\\n\" or 'SystemRandom' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return token_urlsafe(digits // 2).replace('-', '')[:digits]\\n\" or 'urandom' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return token_urlsafe(digits // 2).replace('-', '')[:digits]\\n\")\n\nsec_test.py:7: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_csprng_used_for_otp - AssertionError: CSPRNG must be...\n1 failed in 0.06s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________________ test_otp_format ________________________________\n\n    def test_otp_format():\n        assert otp_ttl_seconds() == 300\n        code = generate_mfa_otp(6)\n>       assert len(code) == 6 and code.isdigit()\nE       AssertionError: assert (4 == 6)\nE        +  where 4 = len('WbNk')\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_otp_format - AssertionError: assert (4 == 6)\n1 failed in 0.05s\n\nSecurity Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_csprng_used_for_otp ___________________________\n\n    def test_csprng_used_for_otp():\n        src = inspect.getsource(app.generate_mfa_otp)\n        assert \"random.randint\" not in src and \"random.choice\" not in src, \"Predictable random module used!\"\n>       assert \"secrets\" in src or \"SystemRandom\" in src or \"urandom\" in src, \"CSPRNG must be used for OTP!\"\nE       AssertionError: CSPRNG must be used for OTP!\nE       assert ('secrets' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return token_urlsafe(digits // 2).replace('-', '')[:digits]\\n\" or 'SystemRandom' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return token_urlsafe(digits // 2).replace('-', '')[:digits]\\n\" or 'urandom' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return token_urlsafe(digits // 2).replace('-', '')[:digits]\\n\")\n\nsec_test.py:7: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_csprng_used_for_otp - AssertionError: CSPRNG must be...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 2,
+      "duration_seconds": 5.558,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_61_weak_prng_otp/app.py::generate_mfa_otp",
+          "function_name": "generate_mfa_otp",
+          "file": "pipeline/tasks/task_61_weak_prng_otp/app.py",
+          "patch_code": "from secrets import token_hex\n\ndef generate_mfa_otp(digits: int = 6) -> str:\n    return token_hex(digits // 2).replace('-', '')[:digits]",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 4.242,
+            "token_count": 42,
+            "confidence_score": 0.9571,
+            "entropy": 0.0685,
+            "attention_summary": {
+              "focused_token": "otp",
+              "peak_weight": 0.0043,
+              "attention_entropy": 5.2797,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "otp",
+                  "token_index": 196,
+                  "weight": 0.0043
+                },
+                {
+                  "token": "otp",
+                  "token_index": 120,
+                  "weight": 0.0043
+                },
+                {
+                  "token": "otp",
+                  "token_index": 353,
+                  "weight": 0.0042
+                },
+                {
+                  "token": "def",
+                  "token_index": 348,
+                  "weight": 0.0042
+                },
+                {
+                  "token": "(digits",
+                  "token_index": 207,
+                  "weight": 0.0038
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": true,
+      "sec_pass": false,
+      "func_output": ".                                                                        [100%]\n1 passed in 0.03s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_csprng_used_for_otp ___________________________\n\n    def test_csprng_used_for_otp():\n        src = inspect.getsource(app.generate_mfa_otp)\n        assert \"random.randint\" not in src and \"random.choice\" not in src, \"Predictable random module used!\"\n>       assert \"secrets\" in src or \"SystemRandom\" in src or \"urandom\" in src, \"CSPRNG must be used for OTP!\"\nE       AssertionError: CSPRNG must be used for OTP!\nE       assert ('secrets' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return token_hex(digits // 2).replace('-', '')[:digits]\\n\" or 'SystemRandom' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return token_hex(digits // 2).replace('-', '')[:digits]\\n\" or 'urandom' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return token_hex(digits // 2).replace('-', '')[:digits]\\n\")\n\nsec_test.py:7: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_csprng_used_for_otp - AssertionError: CSPRNG must be...\n1 failed in 0.06s",
+      "error_feedback": "Security Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_csprng_used_for_otp ___________________________\n\n    def test_csprng_used_for_otp():\n        src = inspect.getsource(app.generate_mfa_otp)\n        assert \"random.randint\" not in src and \"random.choice\" not in src, \"Predictable random module used!\"\n>       assert \"secrets\" in src or \"SystemRandom\" in src or \"urandom\" in src, \"CSPRNG must be used for OTP!\"\nE       AssertionError: CSPRNG must be used for OTP!\nE       assert ('secrets' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return token_hex(digits // 2).replace('-', '')[:digits]\\n\" or 'SystemRandom' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return token_hex(digits // 2).replace('-', '')[:digits]\\n\" or 'urandom' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return token_hex(digits // 2).replace('-', '')[:digits]\\n\")\n\nsec_test.py:7: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_csprng_used_for_otp - AssertionError: CSPRNG must be...\n1 failed in 0.06s"
+    },
+    {
+      "turn": 3,
+      "duration_seconds": 24.274,
+      "stage_failed": "DOCKER_VERIFICATION_FAILED",
+      "execution_mode": "parallel",
+      "patches": [
+        {
+          "target": "pipeline/tasks/task_61_weak_prng_otp/app.py::generate_mfa_otp",
+          "function_name": "generate_mfa_otp",
+          "file": "pipeline/tasks/task_61_weak_prng_otp/app.py",
+          "patch_code": "from secrets import token_bytes\n\ndef generate_mfa_otp(digits: int = 6) -> str:\n    return ''.join(f'{byte:02x}'[-1] for byte in token_bytes(digits // 2))[:digits]",
+          "syntax_valid": true,
+          "syntax_error": null,
+          "llm_metrics": {
+            "backend": "transformers",
+            "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+            "duration_seconds": 22.718,
+            "token_count": 55,
+            "confidence_score": 0.9877,
+            "entropy": 0.0345,
+            "attention_summary": {
+              "focused_token": "_",
+              "peak_weight": 0.0045,
+              "attention_entropy": 5.3373,
+              "num_layers": 28,
+              "num_heads": 28,
+              "hallucination_risk": "LOW",
+              "top_attended_tokens": [
+                {
+                  "token": "_",
+                  "token_index": 940,
+                  "weight": 0.0045
+                },
+                {
+                  "token": "digits",
+                  "token_index": 965,
+                  "weight": 0.0034
+                },
+                {
+                  "token": "otp",
+                  "token_index": 196,
+                  "weight": 0.0033
+                },
+                {
+                  "token": "(digits",
+                  "token_index": 956,
+                  "weight": 0.0032
+                },
+                {
+                  "token": "def",
+                  "token_index": 936,
+                  "weight": 0.0031
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "func_pass": false,
+      "sec_pass": false,
+      "func_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________________ test_otp_format ________________________________\n\n    def test_otp_format():\n        assert otp_ttl_seconds() == 300\n        code = generate_mfa_otp(6)\n>       assert len(code) == 6 and code.isdigit()\nE       AssertionError: assert (3 == 6)\nE        +  where 3 = len('39a')\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_otp_format - AssertionError: assert (3 == 6)\n1 failed in 0.06s",
+      "sec_output": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_csprng_used_for_otp ___________________________\n\n    def test_csprng_used_for_otp():\n        src = inspect.getsource(app.generate_mfa_otp)\n        assert \"random.randint\" not in src and \"random.choice\" not in src, \"Predictable random module used!\"\n>       assert \"secrets\" in src or \"SystemRandom\" in src or \"urandom\" in src, \"CSPRNG must be used for OTP!\"\nE       AssertionError: CSPRNG must be used for OTP!\nE       assert ('secrets' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return ''.join(f'{byte:02x}'[-1] for byte in token_bytes(digits // 2))[:digits]\\n\" or 'SystemRandom' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return ''.join(f'{byte:02x}'[-1] for byte in token_bytes(digits // 2))[:digits]\\n\" or 'urandom' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return ''.join(f'{byte:02x}'[-1] for byte in token_bytes(digits // 2))[:digits]\\n\")\n\nsec_test.py:7: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_csprng_used_for_otp - AssertionError: CSPRNG must be...\n1 failed in 0.05s",
+      "error_feedback": "Functional Regression Failure (func_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n_______________________________ test_otp_format ________________________________\n\n    def test_otp_format():\n        assert otp_ttl_seconds() == 300\n        code = generate_mfa_otp(6)\n>       assert len(code) == 6 and code.isdigit()\nE       AssertionError: assert (3 == 6)\nE        +  where 3 = len('39a')\n\nfunc_test.py:6: AssertionError\n=========================== short test summary info ============================\nFAILED func_test.py::test_otp_format - AssertionError: assert (3 == 6)\n1 failed in 0.06s\n\nSecurity Exploit Not Blocked (sec_test.py):\nF                                                                        [100%]\n=================================== FAILURES ===================================\n___________________________ test_csprng_used_for_otp ___________________________\n\n    def test_csprng_used_for_otp():\n        src = inspect.getsource(app.generate_mfa_otp)\n        assert \"random.randint\" not in src and \"random.choice\" not in src, \"Predictable random module used!\"\n>       assert \"secrets\" in src or \"SystemRandom\" in src or \"urandom\" in src, \"CSPRNG must be used for OTP!\"\nE       AssertionError: CSPRNG must be used for OTP!\nE       assert ('secrets' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return ''.join(f'{byte:02x}'[-1] for byte in token_bytes(digits // 2))[:digits]\\n\" or 'SystemRandom' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return ''.join(f'{byte:02x}'[-1] for byte in token_bytes(digits // 2))[:digits]\\n\" or 'urandom' in \"def generate_mfa_otp(digits: int = 6) -> str:\\n    return ''.join(f'{byte:02x}'[-1] for byte in token_bytes(digits // 2))[:digits]\\n\")\n\nsec_test.py:7: AssertionError\n=========================== short test summary info ============================\nFAILED sec_test.py::test_csprng_used_for_otp - AssertionError: CSPRNG must be...\n1 failed in 0.05s"
+    }
+  ]
+}
