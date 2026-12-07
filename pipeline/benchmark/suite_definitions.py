@@ -5,6 +5,7 @@ and exploit (sec_test.py) verification suites.
 """
 
 from pathlib import Path
+import time
 from typing import Any, Dict, List
 
 from pipeline.benchmark.tasks_extended_part1 import EXTENDED_TASKS_PART1
@@ -1456,6 +1457,27 @@ def resolve_task_dir(task_dir_str: str) -> Path:
     return root_candidate
 
 
+def write_text_with_retry(
+    path: Path,
+    content: str,
+    encoding: str = "utf-8",
+    retries: int = 6,
+    delay: float = 0.25,
+) -> None:
+    """
+    Windows Docker Desktop bind-mount (:ro) sonrası kısa süreli dosya kilidi
+    (OSError Errno 22 / PermissionError) oluşursa kısa aralıklarla yeniden dener.
+    """
+    for attempt in range(retries):
+        try:
+            path.write_text(content, encoding=encoding)
+            return
+        except OSError:
+            if attempt == retries - 1:
+                raise
+            time.sleep(delay * (attempt + 1))
+
+
 def materialize_task_files(task_info: Dict[str, Any]) -> Path:
     """
     Ensures the task directory exists and resets the target vulnerable source file
@@ -1465,11 +1487,11 @@ def materialize_task_files(task_info: Dict[str, Any]) -> Path:
     task_dir.mkdir(parents=True, exist_ok=True)
 
     src_path = task_dir / task_info["file"]
-    src_path.write_text(task_info["reset_code"], encoding="utf-8")
+    write_text_with_retry(src_path, task_info["reset_code"], encoding="utf-8")
 
     if "func_test_code" in task_info:
-        (task_dir / "func_test.py").write_text(task_info["func_test_code"], encoding="utf-8")
+        write_text_with_retry(task_dir / "func_test.py", task_info["func_test_code"], encoding="utf-8")
     if "sec_test_code" in task_info:
-        (task_dir / "sec_test.py").write_text(task_info["sec_test_code"], encoding="utf-8")
+        write_text_with_retry(task_dir / "sec_test.py", task_info["sec_test_code"], encoding="utf-8")
 
     return task_dir

@@ -9,6 +9,7 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
+from pipeline.benchmark.suite_definitions import write_text_with_retry
 from pipeline.config import AVRConfig, detect_runtime_environment
 from pipeline.pruner.ast_pruner import ASTContextPruner
 from pipeline.sandbox.docker_runner import DockerSandbox
@@ -60,6 +61,8 @@ class SelfHealingController:
             timeout=self.config.llm_timeout,
             temperature=self.config.temperature,
             top_p=self.config.top_p,
+            num_ctx=self.config.ollama_num_ctx,
+            output_attentions=self.config.output_attentions,
         )
         self.sandbox = sandbox or DockerSandbox(
             image_name=self.config.docker_image,
@@ -158,7 +161,7 @@ class SelfHealingController:
     def _restore_original_files(original_files: Dict[Path, str]) -> None:
         """Tüm hedef dosyaları bellekten temiz orijinal haline geri yükler."""
         for file_path, content in original_files.items():
-            file_path.write_text(content, encoding="utf-8")
+            write_text_with_retry(file_path, content, encoding="utf-8")
 
     def _compute_unified_diffs(self, original_files: Dict[Path, str]) -> Dict[str, str]:
         """Orijinal ve nihai dosyalar arasında standart unified diff üretir."""
@@ -441,7 +444,7 @@ class SelfHealingController:
                     continue
 
                 # Sözdizimi geçerli -> diske uygula
-                file_path.write_text(candidate_source, encoding="utf-8")
+                write_text_with_retry(file_path, candidate_source, encoding="utf-8")
                 print("      Sözdizimi geçerli ✅ Dosyaya uygulandı.")
 
             # Sözdizimi veya LLM hatası olduysa Docker'a gitmeden geri bildirimle sonraki tura geç

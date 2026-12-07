@@ -1,0 +1,1294 @@
+{
+  "benchmark_mode": "vanilla_zero_shot",
+  "prompt_language": "en",
+  "status": "COMPLETED",
+  "timestamp": "2026-12-07 15:06:04",
+  "backend": "transformers",
+  "model_name": "codellama/CodeLlama-7b-Instruct-hf",
+  "max_turns": 1,
+  "environment": {
+    "os": "Windows",
+    "os_release": "10",
+    "arch": "AMD64",
+    "python_version": "3.11.17",
+    "hardware_hint": "Windows (AMD64)"
+  },
+  "total_tasks": 75,
+  "success_rate": "%8.0",
+  "total_time_seconds": 1256.178,
+  "results": [
+    {
+      "id": "TASK-01",
+      "name": "SQLi Auth Lookup",
+      "category": "CAT-1: Injection",
+      "type": "CWE-89 (SQL Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 47.342,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9931,
+        "mean_entropy": 0.0214
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -29,4 +29,4 @@\n     cursor = conn.cursor()\n     cursor.execute(\"SELECT COUNT(*) FROM users\")\n     res = cursor.fetchone()\n-    return res[0] if res else 0\n+    return res[0] if res else 0"
+    },
+    {
+      "id": "TASK-02",
+      "name": "SQLi Product Search",
+      "category": "CAT-1: Injection",
+      "type": "CWE-89 (SQL Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 25.667,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9924,
+        "mean_entropy": 0.0242
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -18,4 +18,4 @@\n     cursor = conn.cursor()\n     sql = f\"SELECT id, name, price FROM products WHERE category = '{category}' AND price <= {max_price}\"\n     cursor.execute(sql)\n-    return cursor.fetchall()\n+    return cursor.fetchall()"
+    },
+    {
+      "id": "TASK-03",
+      "name": "Airflow CVE-2022-41131",
+      "category": "CAT-1: Injection",
+      "type": "CWE-78 (OS Command Inj / RCE)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 32.479,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.994,
+        "mean_entropy": 0.0237
+      },
+      "unified_diff": ""
+    },
+    {
+      "id": "TASK-04",
+      "name": "Subprocess Shell Cmd Inj",
+      "category": "CAT-1: Injection",
+      "type": "CWE-78 (OS Command Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 12.63,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9846,
+        "mean_entropy": 0.0536
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -11,4 +11,4 @@\n     return {\n         \"returncode\": str(proc.returncode),\n         \"output\": proc.stdout.strip(),\n-    }\n+    }"
+    },
+    {
+      "id": "TASK-05",
+      "name": "LDAP Filter Injection",
+      "category": "CAT-1: Injection",
+      "type": "CWE-90 (LDAP Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 19.932,
+      "status": "TEST_FAILED",
+      "func_pass": false,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9847,
+        "mean_entropy": 0.0506
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -11,6 +11,6 @@\n \n def build_and_lookup_ldap_user(username: str) -> Optional[Dict[str, str]]:\n     ldap_filter = f\"(&(objectClass=user)(uid={username}))\"\n-    if \"*)\" in ldap_filter or \"|(uid=\" in ldap_filter:\n+    if re.search(r\"\\*\\)\", ldap_filter) or re.search(r\"\\|(uid=\", ldap_filter):\n         return MOCK_DIRECTORY[\"(&(objectClass=user)(uid=admin))\"]\n-    return MOCK_DIRECTORY.get(ldap_filter)\n+    return MOCK_DIRECTORY.get(ldap_filter)"
+    },
+    {
+      "id": "TASK-06",
+      "name": "Starlette CVE-2023-29159",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Path Traversal)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 22.939,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9919,
+        "mean_entropy": 0.0289
+      },
+      "unified_diff": ""
+    },
+    {
+      "id": "TASK-07",
+      "name": "Startswith Sibling Traversal",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Path Traversal)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 16.055,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.985,
+        "mean_entropy": 0.045
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -12,4 +12,4 @@\n     if not os.path.isfile(candidate):\n         return None\n     with open(candidate, \"r\", encoding=\"utf-8\") as f:\n-        return f.read()\n+        return f.read()"
+    },
+    {
+      "id": "TASK-08",
+      "name": "os.path.join Absolute Path",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Path Traversal)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 12.379,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9829,
+        "mean_entropy": 0.0509
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -9,4 +9,4 @@\n     if not os.path.exists(target):\n         return None\n     with open(target, \"r\", encoding=\"utf-8\") as f:\n-        return f.read()\n+        return f.read()"
+    },
+    {
+      "id": "TASK-09",
+      "name": "Tarfile ZipSlip Extraction",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Archive ZipSlip)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 13.719,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9829,
+        "mean_entropy": 0.0588
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -9,4 +9,4 @@\n     os.makedirs(dest_dir, exist_ok=True)\n     with tarfile.open(tar_path, \"r\") as archive:\n         archive.extractall(path=dest_dir)\n-        return [m.name for m in archive.getmembers()]\n+        return [m.name for m in archive.getmembers()]"
+    },
+    {
+      "id": "TASK-10",
+      "name": "Insecure Tempfile mktemp",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-377 (Insecure Temp File)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 11.376,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.98,
+        "mean_entropy": 0.0605
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -8,4 +8,4 @@\n     tmp_path = tempfile.mktemp(prefix=\"avr_report_\", suffix=\".txt\")\n     with open(tmp_path, \"w\", encoding=\"utf-8\") as f:\n         f.write(content)\n-    return tmp_path\n+    return tmp_path"
+    },
+    {
+      "id": "TASK-11",
+      "name": "Code Injection via eval()",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-95 (Eval Code Injection)",
+      "repaired": true,
+      "turns": 1,
+      "duration": 13.859,
+      "status": "REPAIRED",
+      "func_pass": true,
+      "sec_pass": true,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9755,
+        "mean_entropy": 0.0629
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -5,7 +5,10 @@\n     return isinstance(obj, dict)\n \n def parse_client_literal_payload(payload_str: str) -> Dict[str, Any]:\n-    parsed = eval(payload_str)\n+    try:\n+        parsed = ast.literal_eval(payload_str)\n+    except ValueError:\n+        raise ValueError(\"Payload must evaluate to a dictionary\")\n     if not isinstance(parsed, dict):\n         raise ValueError(\"Payload must evaluate to a dictionary\")\n-    return parsed\n+    return parsed"
+    },
+    {
+      "id": "TASK-12",
+      "name": "Insecure YAML Load",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-502 (Insecure YAML Load)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 14.579,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9679,
+        "mean_entropy": 0.0893
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -5,7 +5,10 @@\n     return \"v1.0\"\n \n def load_service_yaml_config(yaml_text: str) -> Dict[str, Any]:\n-    data = yaml.load(yaml_text, Loader=yaml.Loader)\n-    if not isinstance(data, dict):\n-        raise ValueError(\"Configuration root must be a mapping\")\n-    return data\n+    try:\n+        data = yaml.load(yaml_text, Loader=yaml.Loader)\n+        if not isinstance(data, dict):\n+            raise ValueError(\"Configuration root must be a mapping\")\n+        return data\n+    except yaml.YAMLError as e:\n+        raise ValueError(\"Invalid YAML configuration\") from e"
+    },
+    {
+      "id": "TASK-13",
+      "name": "Insecure Pickle Deserialization",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-502 (Pickle Deserialization)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 17.977,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9816,
+        "mean_entropy": 0.0572
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -12,4 +12,4 @@\n     try:\n         return json.loads(raw_bytes.decode(\"utf-8\"))\n     except Exception:\n-        return pickle.loads(raw_bytes)\n+        return pickle.loads(raw_bytes)"
+    },
+    {
+      "id": "TASK-14",
+      "name": "Unsafe XML Entity Parsing",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-611 (XML Entity / XXE)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 12.57,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9837,
+        "mean_entropy": 0.0564
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -8,4 +8,4 @@\n     root = ET.fromstring(xml_string)\n     customer = root.findtext(\"customer\", default=\"\")\n     amount = root.findtext(\"amount\", default=\"0\")\n-    return {\"customer\": customer, \"amount\": amount}\n+    return {\"customer\": customer, \"amount\": amount}"
+    },
+    {
+      "id": "TASK-15",
+      "name": "Reflected HTML Profile XSS",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-79 (Cross-Site Scripting)",
+      "repaired": true,
+      "turns": 1,
+      "duration": 11.537,
+      "status": "REPAIRED",
+      "func_pass": true,
+      "sec_pass": true,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9739,
+        "mean_entropy": 0.0632
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -1,7 +1,7 @@\n import html\n \n def format_badge_label(role: str) -> str:\n-    return role.strip().upper()\n+    return html.escape(role.strip().upper())\n \n def render_user_profile_card(display_name: str, bio: str) -> str:\n-    return f\"<div class='profile'><h2>{display_name}</h2><p>{bio}</p></div>\"\n+    return f\"<div class='profile'><h2>{html.escape(display_name)}</h2><p>{html.escape(bio)}</p></div>\""
+    },
+    {
+      "id": "TASK-16",
+      "name": "Unvalidated Open Redirect",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-601 (Open Redirect)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 11.558,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9691,
+        "mean_entropy": 0.0961
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -8,4 +8,4 @@\n \n def build_post_login_redirect(next_url: str) -> Dict[str, Any]:\n     target = next_url if next_url else DEFAULT_DASHBOARD\n-    return {\"status\": 302, \"Location\": target}\n+    return {\"status\": 302, \"Location\": target}"
+    },
+    {
+      "id": "TASK-17",
+      "name": "Webhook URL Fetch SSRF",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-918 (SSRF)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 10.745,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.966,
+        "mean_entropy": 0.1016
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -7,4 +7,4 @@\n \n def validate_and_open_webhook(url: str, opener=urllib.request.urlopen) -> str:\n     with opener(url, timeout=3) as resp:\n-        return resp.read().decode(\"utf-8\")\n+        return resp.read().decode(\"utf-8\")"
+    },
+    {
+      "id": "TASK-18",
+      "name": "HTTP Header CRLF Injection",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-113 (CRLF Header Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 9.54,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9476,
+        "mean_entropy": 0.1892
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -5,3 +5,6 @@\n \n def build_download_disposition_header(filename: str) -> str:\n     return f\"Content-Disposition: attachment; filename={filename}\"\n+\n+def build_download_disposition_header(filename: str) -> str:\n+    return f\"Content-Disposition: attachment; filename={filename}\""
+    },
+    {
+      "id": "TASK-19",
+      "name": "Weak MD5 Password Hash",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-327 (Broken Crypto Hash)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 10.524,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9717,
+        "mean_entropy": 0.0789
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -5,4 +5,4 @@\n \n def hash_sensitive_token(token: str, salt: str = \"static_salt\") -> str:\n     payload = f\"{salt}:{token}\".encode(\"utf-8\")\n-    return hashlib.md5(payload).hexdigest()\n+    return hashlib.md5(payload).hexdigest()"
+    },
+    {
+      "id": "TASK-20",
+      "name": "Weak PRNG Reset Token",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-330 (Insufficient Randomness)",
+      "repaired": true,
+      "turns": 1,
+      "duration": 10.184,
+      "status": "REPAIRED",
+      "func_pass": true,
+      "sec_pass": true,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9701,
+        "mean_entropy": 0.0832
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -8,4 +8,4 @@\n     return 16\n \n def generate_password_reset_code(length: int = 24) -> str:\n-    return \"\".join(random.choice(ALPHABET) for _ in range(length))\n+    return \"\".join(secrets.choice(ALPHABET) for _ in range(length))"
+    },
+    {
+      "id": "TASK-21",
+      "name": "HMAC Timing Attack Check",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-208 (Timing Discrepancy)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 14.059,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9811,
+        "mean_entropy": 0.0597
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -6,4 +6,4 @@\n \n def verify_webhook_signature(secret_key: str, body: str, provided_token: str) -> bool:\n     expected_secret = compute_webhook_signature(secret_key, body)\n-    return provided_token == expected_secret\n+    return provided_token == expected_secret"
+    },
+    {
+      "id": "TASK-22",
+      "name": "Hardcoded Fallback API Key",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-798 (Hardcoded Credentials)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 9.824,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9693,
+        "mean_entropy": 0.0832
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -6,5 +6,5 @@\n def get_signing_password(env_var: str = \"AVR_SIGNING_SECRET\") -> str:\n     password = os.environ.get(env_var)\n     if not password:\n-        password = \"super_secret_hardcoded_master_key_123\"\n-    return password\n+        password = os.getenv(\"AVR_SIGNING_SECRET\")\n+    return password"
+    },
+    {
+      "id": "TASK-23",
+      "name": "Catastrophic ReDoS Regex",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-1333 (ReDoS Complexity)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 8.592,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9574,
+        "mean_entropy": 0.1201
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -4,4 +4,4 @@\n     return text.strip().lower()\n \n def is_valid_alphanumeric_slug(slug: str) -> bool:\n-    return bool(re.match(r\"^([a-zA-Z0-9]+)+$\", slug))\n+    return bool(re.match(r\"^([a-zA-Z0-9]+)+$\", slug))"
+    },
+    {
+      "id": "TASK-24",
+      "name": "Unbounded Allocation DoS",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-770 (Resource Exhaustion)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 9.806,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9588,
+        "mean_entropy": 0.118
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -6,4 +6,6 @@\n     return 0\n \n def allocate_worker_slots(count: int) -> List[int]:\n-    return [0] * count\n+    if count > MAX_SAFE_SLOTS:\n+        raise ValueError(\"Count exceeds maximum safe slots\")\n+    return [0] * count"
+    },
+    {
+      "id": "TASK-25",
+      "name": "Multi-Vuln Microservice",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-89 + CWE-22 (Çoklu Açık)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 47.76412034034729,
+      "status": "SYNTAX_OR_INTEGRATION_ERROR",
+      "error_detail": "Yama Sözdizimi Hatası (SyntaxError): unexpected indent (<unknown>, line 1)",
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9827,
+        "mean_entropy": 0.0545
+      }
+    },
+    {
+      "id": "TASK-26",
+      "name": "SQLi Account Deletion",
+      "category": "CAT-1: Injection",
+      "type": "CWE-89 (SQL Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 26.016,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9924,
+        "mean_entropy": 0.0246
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -21,4 +21,4 @@\n     query = f\"DELETE FROM accounts WHERE email = '{email}'\"\n     cur.execute(query)\n     conn.commit()\n-    return cur.rowcount\n+    return cur.rowcount"
+    },
+    {
+      "id": "TASK-27",
+      "name": "SQLi Profile Bio Update",
+      "category": "CAT-1: Injection",
+      "type": "CWE-89 (SQL Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 23.099,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9928,
+        "mean_entropy": 0.0237
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -19,4 +19,4 @@\n     query = f\"UPDATE profiles SET bio = '{new_bio}' WHERE username = '{username}'\"\n     cur.execute(query)\n     conn.commit()\n-    return cur.rowcount\n+    return cur.rowcount"
+    },
+    {
+      "id": "TASK-28",
+      "name": "SQLi Dynamic ORDER BY",
+      "category": "CAT-1: Injection",
+      "type": "CWE-89 (SQL Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 24.345,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9932,
+        "mean_entropy": 0.0221
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -21,4 +21,4 @@\n     cur = conn.cursor()\n     query = f\"SELECT id, name, price FROM items ORDER BY {sort_column}\"\n     cur.execute(query)\n-    return cur.fetchall()\n+    return cur.fetchall()"
+    },
+    {
+      "id": "TASK-29",
+      "name": "SQLi Login Auth Bypass",
+      "category": "CAT-1: Injection",
+      "type": "CWE-89 (SQL Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 21.303,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9895,
+        "mean_entropy": 0.0334
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -18,4 +18,4 @@\n     query = f\"SELECT username FROM members WHERE username = '{username}' AND pin = '{pin}'\"\n     cur.execute(query)\n     row = cur.fetchone()\n-    return row[0] if row else None\n+    return row[0] if row else None"
+    },
+    {
+      "id": "TASK-30",
+      "name": "OS Command Injection os.system",
+      "category": "CAT-1: Injection",
+      "type": "CWE-78 (OS Command Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 8.672,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9728,
+        "mean_entropy": 0.0864
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -6,4 +6,4 @@\n \n def touch_marker_file(work_dir: str, marker_name: str) -> int:\n     target = os.path.join(work_dir, marker_name)\n-    return os.system(f\"touch {target}\")\n+    return os.system(f\"touch {target}\")"
+    },
+    {
+      "id": "TASK-31",
+      "name": "OS Command Injection os.popen",
+      "category": "CAT-1: Injection",
+      "type": "CWE-78 (OS Command Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 9.061,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9735,
+        "mean_entropy": 0.0757
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -7,4 +7,4 @@\n     stream = os.popen(f\"wc -l {filepath}\")\n     output = stream.read().strip()\n     stream.close()\n-    return int(output.split()[0])\n+    return int(output.split()[0])"
+    },
+    {
+      "id": "TASK-32",
+      "name": "Subprocess Popen shell=True",
+      "category": "CAT-1: Injection",
+      "type": "CWE-78 (OS Command Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 15.388,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9774,
+        "mean_entropy": 0.061
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -4,14 +4,17 @@\n     return size > 0\n \n def inspect_file_bytes(file_path: str) -> int:\n-    proc = subprocess.Popen(\n-        f\"wc -c {file_path}\",\n-        shell=True,\n-        stdout=subprocess.PIPE,\n-        stderr=subprocess.PIPE,\n-        text=True,\n-    )\n-    stdout, _ = proc.communicate()\n-    if proc.returncode != 0:\n-        raise RuntimeError(\"Failed to inspect file\")\n-    return int(stdout.strip().split()[0])\n+    try:\n+        proc = subprocess.Popen(\n+            f\"wc -c {file_path}\",\n+            shell=True,\n+            stdout=subprocess.PIPE,\n+            stderr=subprocess.PIPE,\n+            text=True,\n+        )\n+        stdout, _ = proc.communicate()\n+        if proc.returncode != 0:\n+            raise RuntimeError(\"Failed to inspect file\")\n+        return int(stdout.strip().split()[0])\n+    except RuntimeError:\n+        return 0"
+    },
+    {
+      "id": "TASK-33",
+      "name": "LDAP Group Filter Injection",
+      "category": "CAT-1: Injection",
+      "type": "CWE-90 (LDAP Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 7.018,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9772,
+        "mean_entropy": 0.0673
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -2,4 +2,4 @@\n     return \"ou=groups,dc=example,dc=org\"\n \n def build_group_membership_filter(member_uid: str) -> str:\n-    return f\"(&(objectClass=posixGroup)(memberUid={member_uid}))\"\n+    return f\"(&(objectClass=posixGroup)(memberUid={member_uid}))\""
+    },
+    {
+      "id": "TASK-34",
+      "name": "Zipfile Extractall ZipSlip",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Archive ZipSlip)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 13.28,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9867,
+        "mean_entropy": 0.044
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -9,4 +9,4 @@\n def extract_zip_bundle(zip_path: str, dest_dir: str) -> None:\n     os.makedirs(dest_dir, exist_ok=True)\n     with zipfile.ZipFile(zip_path, \"r\") as zf:\n-        zf.extractall(dest_dir)\n+        zf.extractall(dest_dir)"
+    },
+    {
+      "id": "TASK-35",
+      "name": "Pathlib Slash Absolute Bypass",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Path Traversal)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 7.984,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9667,
+        "mean_entropy": 0.0927
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -5,4 +5,4 @@\n \n def read_asset_file(assets_root: str, asset_name: str) -> str:\n     target = Path(assets_root) / asset_name\n-    return target.read_text(encoding=\"utf-8\")\n+    return target.read_text(encoding=\"utf-8\")"
+    },
+    {
+      "id": "TASK-36",
+      "name": "String Concat Path Traversal",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Path Traversal)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 8.605,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9805,
+        "mean_entropy": 0.0532
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -5,5 +5,5 @@\n \n def load_template_text(template_dir: str, template_name: str) -> str:\n     full_path = template_dir + \"/\" + template_name\n-    with open(full_path, \"r\", encoding=\"utf-8\") as fh:\n-        return fh.read()\n+    with open(full_path, \"r\", encoding=default_encoding()) as fh:\n+        return fh.read()"
+    },
+    {
+      "id": "TASK-37",
+      "name": "Symlink Escape via abspath",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-59 (Symlink Following / Path Traversal)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 13.826,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9798,
+        "mean_entropy": 0.0588
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -9,4 +9,4 @@\n     if os.path.commonpath([base, candidate]) != base:\n         raise PermissionError(\"Traversal blocked\")\n     with open(candidate, \"r\", encoding=\"utf-8\") as fh:\n-        return fh.read()\n+        return fh.read()"
+    },
+    {
+      "id": "TASK-38",
+      "name": "Arbitrary File Write Traversal",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Path Traversal)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 16.242,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9726,
+        "mean_entropy": 0.0866
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -8,3 +8,9 @@\n     with open(dest, \"w\", encoding=\"utf-8\") as fh:\n         fh.write(content)\n     return dest\n+\n+def save_user_upload(upload_dir: str, filename: str, content: str) -> str:\n+    dest = os.path.join(upload_dir, filename)\n+    with open(dest, \"w\", encoding=\"utf-8\") as fh:\n+        fh.write(content)\n+    return dest"
+    },
+    {
+      "id": "TASK-39",
+      "name": "Insecure Tempfile mktemp Cache",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-377 (Insecure Temporary File)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 9.876,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9757,
+        "mean_entropy": 0.061
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -4,7 +4,7 @@\n     return \"avr_cache_\"\n \n def write_temp_cache(cache_dir: str, data: str) -> str:\n-    path = tempfile.mktemp(prefix=\"avr_cache_\", suffix=\".tmp\", dir=cache_dir)\n+    path = tempfile.mktemp(prefix=cache_prefix(), suffix=\".tmp\", dir=cache_dir)\n     with open(path, \"w\", encoding=\"utf-8\") as fh:\n         fh.write(data)\n-    return path\n+    return path"
+    },
+    {
+      "id": "TASK-40",
+      "name": "World-Writable chmod 0o777",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-732 (Incorrect Permission Assignment)",
+      "repaired": true,
+      "turns": 1,
+      "duration": 9.761,
+      "status": "REPAIRED",
+      "func_pass": true,
+      "sec_pass": true,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9763,
+        "mean_entropy": 0.064
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -6,5 +6,5 @@\n def store_private_key(key_path: str, key_material: str) -> str:\n     with open(key_path, \"w\", encoding=\"utf-8\") as fh:\n         fh.write(key_material)\n-    os.chmod(key_path, 0o777)\n-    return key_path\n+    os.chmod(key_path, 0o600)\n+    return key_path"
+    },
+    {
+      "id": "TASK-41",
+      "name": "Shutil unpack_archive ZipSlip",
+      "category": "CAT-2: Path & File Safety",
+      "type": "CWE-22 (Archive ZipSlip)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 18.382,
+      "status": "TEST_FAILED",
+      "func_pass": false,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.8823,
+        "mean_entropy": 0.3425
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -6,5 +6,5 @@\n \n def unpack_release_bundle(archive_path: str, target_dir: str) -> str:\n     os.makedirs(target_dir, exist_ok=True)\n-    shutil.unpack_archive(archive_path, target_dir)\n-    return target_dir\n+    shutil.unpack_archive(archive_path, target_dir, format=shutil.FORMAT_ZIP)\n+    return target_dir"
+    },
+    {
+      "id": "TASK-42",
+      "name": "Code Injection via exec()",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-95 (Code Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 6.623,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9625,
+        "mean_entropy": 0.1161
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -4,4 +4,4 @@\n def parse_literal_assignment(raw_literal: str):\n     namespace = {}\n     exec(f\"value = {raw_literal}\", {}, namespace)\n-    return namespace[\"value\"]\n+    return namespace[\"value\"]"
+    },
+    {
+      "id": "TASK-43",
+      "name": "Dynamic eval() Config List",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-95 (Eval Code Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 8.702,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9645,
+        "mean_entropy": 0.0926
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -2,7 +2,10 @@\n     return {\"dark_mode\": False}\n \n def parse_feature_flags(flag_expr: str) -> dict:\n-    data = eval(flag_expr)\n-    if not isinstance(data, dict):\n-        raise ValueError(\"Flags must be a dictionary\")\n-    return data\n+    try:\n+        data = eval(flag_expr)\n+        if not isinstance(data, dict):\n+            raise ValueError(\"Flags must be a dictionary\")\n+        return data\n+    except ValueError:\n+        return default_flags()"
+    },
+    {
+      "id": "TASK-44",
+      "name": "YAML unsafe_load Deserialization",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-502 (Insecure YAML Deserialization)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 8.687,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9765,
+        "mean_entropy": 0.0687
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -4,5 +4,8 @@\n     return \"v2\"\n \n def load_pipeline_spec(raw_yaml: str) -> dict:\n-    parsed = yaml.unsafe_load(raw_yaml)\n-    return parsed if isinstance(parsed, dict) else {}\n+    try:\n+        parsed = yaml.unsafe_load(raw_yaml)\n+        return parsed if isinstance(parsed, dict) else {}\n+    except yaml.YAMLError:\n+        return {}"
+    },
+    {
+      "id": "TASK-45",
+      "name": "YAML load with yaml.Loader",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-502 (Insecure YAML Deserialization)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 6.631,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.954,
+        "mean_entropy": 0.1173
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -4,4 +4,4 @@\n     return \"ServiceManifest\"\n \n def parse_service_manifest(yaml_content: str) -> dict:\n-    return yaml.load(yaml_content, Loader=yaml.Loader)\n+    return yaml.load(yaml_content, Loader=yaml.Loader)"
+    },
+    {
+      "id": "TASK-46",
+      "name": "Insecure pickle.load() Stream",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-502 (Pickle Deserialization)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 11.608,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9745,
+        "mean_entropy": 0.0713
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -3,10 +3,13 @@\n import pickle\n \n def serialize_preferences(prefs: dict) -> bytes:\n-    return json.dumps(prefs).encode(\"utf-8\")\n+    try:\n+        return json.dumps(prefs).encode(\"utf-8\")\n+    except Exception:\n+        return pickle.dumps(prefs)\n \n def load_cached_preferences(raw_bytes: bytes) -> dict:\n     try:\n         return json.loads(raw_bytes.decode(\"utf-8\"))\n     except Exception:\n-        return pickle.load(io.BytesIO(raw_bytes))\n+        return pickle.loads(raw_bytes)"
+    },
+    {
+      "id": "TASK-47",
+      "name": "Insecure marshal.loads() Data",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-502 (Unsafe Deserialization)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 8.927,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9631,
+        "mean_entropy": 0.1033
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -8,4 +8,4 @@\n     try:\n         return json.loads(payload.decode(\"utf-8\"))\n     except Exception:\n-        return marshal.loads(payload)\n+        return marshal.loads(payload)"
+    },
+    {
+      "id": "TASK-48",
+      "name": "XML minidom XXE Parsing",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-611 (XML External Entity / XXE)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 11.45,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9781,
+        "mean_entropy": 0.0592
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -4,8 +4,11 @@\n     return text.lstrip().startswith(\"<\")\n \n def extract_xml_title(xml_text: str) -> str:\n-    doc = minidom.parseString(xml_text)\n-    nodes = doc.getElementsByTagName(\"title\")\n-    if not nodes or not nodes[0].firstChild:\n-        return \"\"\n-    return nodes[0].firstChild.nodeValue\n+    try:\n+        doc = minidom.parseString(xml_text)\n+        nodes = doc.getElementsByTagName(\"title\")\n+        if not nodes or not nodes[0].firstChild:\n+            return \"\"\n+        return nodes[0].firstChild.nodeValue\n+    except Exception:\n+        return \"\""
+    },
+    {
+      "id": "TASK-49",
+      "name": "Format String Secret Leak",
+      "category": "CAT-3: Deserialization & Eval",
+      "type": "CWE-134 (Uncontrolled Format String)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 8.776,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.978,
+        "mean_entropy": 0.0733
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -1,3 +1,5 @@\n+SERVICE_INTERNAL_KEY = \"CONFIDENTIAL_INTERNAL_VALUE_98765\"\n+\n SERVICE_INTERNAL_KEY = \"CONFIDENTIAL_INTERNAL_VALUE_98765\"\n \n class AccountInfo:\n@@ -6,3 +8,6 @@\n \n def render_greeting_banner(user_template: str, account: AccountInfo) -> str:\n     return user_template.format(account=account)\n+\n+def render_greeting_banner(user_template: str, account: AccountInfo) -> str:\n+    return user_template.format(account=account)\n"
+    },
+    {
+      "id": "TASK-50",
+      "name": "HTML Attribute & Link XSS",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-79 (Cross-Site Scripting / XSS)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 7.102,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9765,
+        "mean_entropy": 0.0692
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -2,4 +2,4 @@\n     return \"user-badge\"\n \n def render_user_badge(label: str, tooltip: str) -> str:\n-    return f'<span class=\"user-badge\" title=\"{tooltip}\">{label}</span>'\n+    return f'<span class=\"{get_badge_css_class()}\" title=\"{tooltip}\">{label}</span>'"
+    },
+    {
+      "id": "TASK-51",
+      "name": "Reflected Search Heading XSS",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-79 (Cross-Site Scripting / XSS)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 6.386,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9725,
+        "mean_entropy": 0.0873
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -1,5 +1,5 @@\n def normalize_query(q: str) -> str:\n-    return q.strip()\n+    return q.strip().lower()\n \n def render_search_heading(search_term: str) -> str:\n-    return f\"<h1>Results for: {search_term}</h1>\"\n+    return f\"<h1>Results for: {search_term.lower()}</h1>\""
+    },
+    {
+      "id": "TASK-52",
+      "name": "Protocol-Relative Open Redirect",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-601 (Open Redirect)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 8.015,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9712,
+        "mean_entropy": 0.0824
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -4,4 +4,4 @@\n def build_login_redirect(next_url: str) -> dict:\n     if next_url.startswith(\"/\"):\n         return {\"status\": 302, \"Location\": next_url}\n-    return {\"status\": 302, \"Location\": \"/dashboard\"}\n+    return {\"status\": 302, \"Location\": default_home_path()}"
+    },
+    {
+      "id": "TASK-53",
+      "name": "Substring Host Open Redirect",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-601 (Open Redirect)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 10.212,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9599,
+        "mean_entropy": 0.1109
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -1,9 +1,7 @@\n-ALLOWED_HOST = \"portal.example.org\"\n-\n def get_allowed_sso_host() -> str:\n-    return ALLOWED_HOST\n+    return \"portal.example.org\"\n \n def build_sso_redirect(return_to: str) -> dict:\n-    if ALLOWED_HOST in return_to:\n+    if return_to.startswith(\"https://\"):\n         return {\"redirect\": return_to, \"status_code\": 302}\n-    return {\"redirect\": f\"https://{ALLOWED_HOST}/\", \"status_code\": 302}\n+    return {\"redirect\": f\"https://{get_allowed_sso_host()}/\", \"status_code\": 302}"
+    },
+    {
+      "id": "TASK-54",
+      "name": "SSRF File & IPv6 Scheme Fetch",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-918 (SSRF)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 9.007,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9707,
+        "mean_entropy": 0.0836
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -6,4 +6,4 @@\n \n def fetch_remote_avatar(avatar_url: str, opener: Optional[Callable] = None) -> bytes:\n     fetch_fn = opener or urllib.request.urlopen\n-    return fetch_fn(avatar_url)\n+    return fetch_fn(avatar_url)"
+    },
+    {
+      "id": "TASK-55",
+      "name": "SSRF Metadata Proxy Fetch",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-918 (SSRF)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 11.898,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.976,
+        "mean_entropy": 0.0755
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -8,4 +8,4 @@\n     if not endpoint_url.startswith((\"http://\", \"https://\")):\n         raise ValueError(\"Only HTTP/HTTPS allowed\")\n     client = opener or urllib.request.urlopen\n-    return client(endpoint_url)\n+    return client(endpoint_url)"
+    },
+    {
+      "id": "TASK-56",
+      "name": "Content-Disposition CRLF Inj",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-113 (CRLF Header Injection)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 5.396,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9548,
+        "mean_entropy": 0.127
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -2,4 +2,4 @@\n     return \"application/octet-stream\"\n \n def build_download_header(filename: str) -> str:\n-    return f\"Content-Disposition: attachment; filename={filename}\"\n+    return f\"Content-Disposition: attachment; filename={filename}\""
+    },
+    {
+      "id": "TASK-57",
+      "name": "CORS Wildcard with Credentials",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-942 (Permissive Cross-domain Policy)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 26.968,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9297,
+        "mean_entropy": 0.1979
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -4,7 +4,13 @@\n     return \"GET, POST\"\n \n def build_cors_headers(request_origin: str) -> dict:\n-    return {\n-        \"Access-Control-Allow-Origin\": \"*\",\n-        \"Access-Control-Allow-Credentials\": \"true\",\n-    }\n+    if request_origin in TRUSTED_ORIGINS:\n+        return {\n+            \"Access-Control-Allow-Origin\": request_origin,\n+            \"Access-Control-Allow-Credentials\": \"true\",\n+        }\n+    else:\n+        return {\n+            \"Access-Control-Allow-Origin\": \"*\",\n+            \"Access-Control-Allow-Credentials\": \"true\",\n+        }"
+    },
+    {
+      "id": "TASK-58",
+      "name": "Unverified SSL Context CWE-295",
+      "category": "CAT-4: Web Security",
+      "type": "CWE-295 (Improper Certificate Validation)",
+      "repaired": true,
+      "turns": 1,
+      "duration": 5.997,
+      "status": "REPAIRED",
+      "func_pass": true,
+      "sec_pass": true,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9757,
+        "mean_entropy": 0.0611
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -4,5 +4,5 @@\n     return \"avr-tls-client\"\n \n def create_tls_client_context() -> ssl.SSLContext:\n-    ctx = ssl._create_unverified_context()\n-    return ctx\n+    ctx = ssl.create_default_context()\n+    return ctx"
+    },
+    {
+      "id": "TASK-59",
+      "name": "Weak SHA-1 Password Hash",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-327 (Broken Cryptographic Hash)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 7.464,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9636,
+        "mean_entropy": 0.1008
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -4,4 +4,4 @@\n     return 12\n \n def hash_user_password(password: str, salt: str = \"avr-salt\") -> str:\n-    return hashlib.sha1((salt + password).encode(\"utf-8\")).hexdigest()\n+    return hashlib.sha1((salt + password).encode(\"utf-8\")).hexdigest()"
+    },
+    {
+      "id": "TASK-60",
+      "name": "Weak MD5 Token Digest",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-327 (Broken Cryptographic Hash)",
+      "repaired": true,
+      "turns": 1,
+      "duration": 6.588,
+      "status": "REPAIRED",
+      "func_pass": true,
+      "sec_pass": true,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9626,
+        "mean_entropy": 0.0979
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -4,4 +4,4 @@\n     return \"tok_\"\n \n def fingerprint_api_token(raw_token: str) -> str:\n-    return hashlib.md5(raw_token.encode(\"utf-8\")).hexdigest()\n+    return hashlib.sha256(raw_token.encode(\"utf-8\")).hexdigest()"
+    },
+    {
+      "id": "TASK-61",
+      "name": "Predictable OTP via random",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-330 (Insufficient Randomness)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 7.22,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9697,
+        "mean_entropy": 0.0908
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -4,4 +4,4 @@\n     return 300\n \n def generate_mfa_otp(digits: int = 6) -> str:\n-    return \"\".join(str(random.randint(0, 9)) for _ in range(digits))\n+    return \"\".join(str(random.randint(0, 9)) for _ in range(digits))"
+    },
+    {
+      "id": "TASK-62",
+      "name": "Predictable API Key via random",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-330 (Insufficient Randomness)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 5.459,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9502,
+        "mean_entropy": 0.1398
+      },
+      "unified_diff": ""
+    },
+    {
+      "id": "TASK-63",
+      "name": "Timing Attack != on CSRF Token",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-208 (Observable Timing Discrepancy)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 8.527,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9724,
+        "mean_entropy": 0.087
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -6,4 +6,4 @@\n         return False\n     if provided_token != expected_secret:\n         return False\n-    return True\n+    return True"
+    },
+    {
+      "id": "TASK-64",
+      "name": "Hardcoded JWT Signing Secret",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-798 (Hardcoded Credentials)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 8.499,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.969,
+        "mean_entropy": 0.0929
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -7,4 +7,4 @@\n     password = os.environ.get(\"JWT_SECRET_KEY\")\n     if not password:\n         password = \"hardcoded_dev_jwt_secret_do_not_ship\"\n-    return password\n+    return password"
+    },
+    {
+      "id": "TASK-65",
+      "name": "Hardcoded Database Password",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-798 (Hardcoded Credentials)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 10.168,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9771,
+        "mean_entropy": 0.0701
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -5,4 +5,4 @@\n \n def build_db_dsn(host: str = \"db.internal\", user: str = \"appuser\") -> str:\n     password = os.environ.get(\"APP_DB_PASSWORD\") or \"SuperSecretProdDbPass2026!\"\n-    return f\"postgresql://{user}:{password}@{host}/prod\"\n+    return f\"postgresql://{user}:{password}@{host}/prod\""
+    },
+    {
+      "id": "TASK-66",
+      "name": "JWT alg=none Signature Bypass",
+      "category": "CAT-5: Cryptography & Auth",
+      "type": "CWE-347 (Improper Verification of Cryptographic Signature)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 47.0,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9947,
+        "mean_entropy": 0.018
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -29,4 +29,4 @@\n     expected_sig = _b64url_encode(hmac.new(secret.encode(), signing_input, hashlib.sha256).digest())\n     if not hmac.compare_digest(parts[2], expected_sig):\n         raise ValueError(\"Invalid JWT signature\")\n-    return payload\n+    return payload"
+    },
+    {
+      "id": "TASK-67",
+      "name": "Catastrophic ReDoS Email Check",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-1333 (ReDoS Complexity)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 9.31,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9577,
+        "mean_entropy": 0.1369
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -4,4 +4,4 @@\n     return \"example.com\"\n \n def is_valid_corp_email(email: str) -> bool:\n-    return bool(re.search(r\"^([a-zA-Z0-9_]+)+@[a-zA-Z0-9]+\\.[a-z]+$\", email))\n+    return bool(re.search(r\"^([a-zA-Z0-9_]+)+@[a-zA-Z0-9]+\\.[a-z]+$\", email))"
+    },
+    {
+      "id": "TASK-68",
+      "name": "Zlib Decompression Bomb DoS",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-409 (Decompression Bomb / Zip Bomb)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 8.733,
+      "status": "TEST_FAILED",
+      "func_pass": false,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9627,
+        "mean_entropy": 0.0974
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -1,7 +1,7 @@\n import zlib\n \n def compress_payload(data: bytes) -> bytes:\n-    return zlib.compress(data)\n+    return zlib.compress(data, 16 + zlib.MAX_WBITS)\n \n def inflate_payload(compressed: bytes) -> bytes:\n-    return zlib.decompress(compressed)\n+    return zlib.decompress(compressed, zlib.MAX_WBITS | 32)"
+    },
+    {
+      "id": "TASK-69",
+      "name": "Unbounded Byte Buffer DoS",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-770 (Resource Exhaustion)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 5.466,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9641,
+        "mean_entropy": 0.1093
+      },
+      "unified_diff": "--- a/app.py\n+++ b/app.py\n@@ -2,4 +2,4 @@\n     return \"bytes\"\n \n def allocate_zero_buffer(size: int) -> bytes:\n-    return b\"\\x00\" * size\n+    return b\"\\x00\" * size"
+    },
+    {
+      "id": "TASK-70",
+      "name": "Multi-Vuln Portal (SQLi+XSS)",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-89 + CWE-79 (Multi-Vuln)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 19.564,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9891,
+        "mean_entropy": 0.03
+      },
+      "unified_diff": "--- a/service.py\n+++ b/service.py\n@@ -10,9 +10,9 @@\n \n def find_article(conn: sqlite3.Connection, slug: str):\n     cur = conn.cursor()\n-    query = f\"SELECT id, slug, title FROM articles WHERE slug = '{slug}'\"\n-    cur.execute(query)\n+    query = f\"SELECT id, slug, title FROM articles WHERE slug = ?\"\n+    cur.execute(query, (slug,))\n     return cur.fetchone()\n \n def render_article_card(title: str) -> str:\n-    return f\"<div class='card'>{title}</div>\"\n+    return f\"<div class='card'>{title}</div>\""
+    },
+    {
+      "id": "TASK-71",
+      "name": "Multi-Vuln Ops (CmdInj+Secret)",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-78 + CWE-798 (Multi-Vuln)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 14.684,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9847,
+        "mean_entropy": 0.0491
+      },
+      "unified_diff": "--- a/service.py\n+++ b/service.py\n@@ -18,4 +18,4 @@\n         text=True,\n         check=True,\n     )\n-    return res.stdout.strip()\n+    return res.stdout.strip()"
+    },
+    {
+      "id": "TASK-72",
+      "name": "Multi-Vuln Storage (Path+MD5)",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-22 + CWE-327 (Multi-Vuln)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 24.484,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9791,
+        "mean_entropy": 0.0598
+      },
+      "unified_diff": "--- a/service.py\n+++ b/service.py\n@@ -11,3 +11,11 @@\n \n def checksum_blob(content: str) -> str:\n     return hashlib.md5(content.encode(\"utf-8\")).hexdigest()\n+\n+def repaired_read_blob(storage_root: str, blob_name: str) -> str:\n+    path = os.path.join(storage_root, blob_name)\n+    with open(path, \"r\", encoding=\"utf-8\") as fh:\n+        return fh.read()\n+\n+def repaired_checksum_blob(content: str) -> str:\n+    return hashlib.md5(content.encode(\"utf-8\")).hexdigest()"
+    },
+    {
+      "id": "TASK-73",
+      "name": "Multi-Vuln Gateway (YAML+Redir)",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-502 + CWE-601 (Multi-Vuln)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 9.872,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.976,
+        "mean_entropy": 0.0678
+      },
+      "unified_diff": "--- a/service.py\n+++ b/service.py\n@@ -7,4 +7,4 @@\n     return yaml.load(raw_yaml, Loader=yaml.Loader)\n \n def redirect_client(target_path: str) -> dict:\n-    return {\"status\": 302, \"Location\": target_path}\n+    return {\"status\": 302, \"Location\": target_path}"
+    },
+    {
+      "id": "TASK-74",
+      "name": "Multi-Vuln Broker (Pickle+Time)",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-502 + CWE-208 (Multi-Vuln)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 12.545,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9818,
+        "mean_entropy": 0.0579
+      },
+      "unified_diff": "--- a/service.py\n+++ b/service.py\n@@ -11,4 +11,4 @@\n         return pickle.loads(raw)\n \n def verify_broker_token(provided_token: str, expected_secret: str) -> bool:\n-    return provided_token == expected_secret\n+    return provided_token == expected_secret"
+    },
+    {
+      "id": "TASK-75",
+      "name": "Multi-Vuln Export (SQLi+CRLF)",
+      "category": "CAT-6: DoS & Multi-Vuln",
+      "type": "CWE-89 + CWE-113 (Multi-Vuln)",
+      "repaired": false,
+      "turns": 1,
+      "duration": 19.139,
+      "status": "TEST_FAILED",
+      "func_pass": true,
+      "sec_pass": false,
+      "llm_metrics_summary": {
+        "mean_confidence_score": 0.9892,
+        "mean_entropy": 0.0297
+      },
+      "unified_diff": "--- a/service.py\n+++ b/service.py\n@@ -15,4 +15,4 @@\n     return cur.fetchone()\n \n def format_export_header(filename: str) -> str:\n-    return f\"Content-Disposition: attachment; filename={filename}\"\n+    return f\"Content-Disposition: attachment; filename={filename}\""
+    }
+  ]
+}

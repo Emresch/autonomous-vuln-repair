@@ -72,13 +72,17 @@ class OllamaBackend(BaseLLMBackend):
         self,
         model_name: str = "qwen2.5-coder:7b",
         base_url: str = "http://localhost:11434",
-        timeout: int = 180,
+        timeout: int = 300,
         temperature: float = 0.2,
         top_p: float = 0.95,
+        num_ctx: int = 8192,
+        keep_alive: str = "10m",
     ):
         super().__init__(model_name=model_name, temperature=temperature, top_p=top_p)
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
+        self.num_ctx = num_ctx
+        self.keep_alive = keep_alive
 
     def generate(
         self,
@@ -87,14 +91,18 @@ class OllamaBackend(BaseLLMBackend):
     ) -> GenerationResult:
         url = f"{self.base_url}/api/chat"
         effective_temp = self.temperature if temperature is None else temperature
+        options: Dict[str, Any] = {
+            "temperature": effective_temp,
+            "top_p": self.top_p,
+        }
+        if self.num_ctx and self.num_ctx > 0:
+            options["num_ctx"] = int(self.num_ctx)
         payload = {
             "model": self.model_name,
             "messages": messages,
             "stream": False,
-            "options": {
-                "temperature": effective_temp,
-                "top_p": self.top_p,
-            },
+            "keep_alive": self.keep_alive,
+            "options": options,
         }
         data = json.dumps(payload).encode("utf-8")
         req = urllib.request.Request(
@@ -126,6 +134,17 @@ class OllamaBackend(BaseLLMBackend):
             token_count=eval_count,
         )
 
+    def unload_model(self) -> None:
+        """Ollama sunucusundaki yüklü modeli RAM/VRAM'den serbest bırakır (best-effort)."""
+        url = f"{self.base_url}/api/generate"
+        data = json.dumps({"model": self.model_name, "keep_alive": 0}).encode("utf-8")
+        req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=10):
+                pass
+        except Exception:
+            pass
+
 
 class TransformersBackend(BaseLLMBackend):
     """
@@ -154,6 +173,12 @@ class TransformersBackend(BaseLLMBackend):
         "qwen2.5-coder:0.5b": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
         "qwen2.5-coder": "Qwen/Qwen2.5-Coder-7B-Instruct",
         "qwen2.5-coder:latest": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "codellama:7b": "codellama/CodeLlama-7b-Instruct-hf",
+        "codellama:7b-instruct": "codellama/CodeLlama-7b-Instruct-hf",
+        "codellama:13b": "codellama/CodeLlama-13b-Instruct-hf",
+        "codellama:13b-instruct": "codellama/CodeLlama-13b-Instruct-hf",
+        "codellama": "codellama/CodeLlama-7b-Instruct-hf",
+        "codellama:latest": "codellama/CodeLlama-7b-Instruct-hf",
     }
 
     def __init__(
@@ -164,6 +189,7 @@ class TransformersBackend(BaseLLMBackend):
         max_new_tokens: int = 512,
         temperature: float = 0.2,
         top_p: float = 0.95,
+        output_attentions: bool = True,
     ):
         normalized_name = self.normalize_model_name(model_name)
         super().__init__(model_name=normalized_name, temperature=temperature, top_p=top_p)
@@ -171,6 +197,7 @@ class TransformersBackend(BaseLLMBackend):
         self.device = device
         self.load_in_4bit = load_in_4bit
         self.max_new_tokens = max_new_tokens
+        self.output_attentions = output_attentions
         self._tokenizer: Any = None
         self._model: Any = None
         self._resolved_device: str = "cpu"
@@ -194,6 +221,12 @@ class TransformersBackend(BaseLLMBackend):
         if match:
             size = match.group(1)
             return f"Qwen/Qwen2.5-Coder-{size}B-Instruct"
+
+        # Genel 'codellama:<size>b[-instruct]' kalıbı
+        cl_match = re.match(r"^codellama:(\d+)b(?:-instruct)?$", lower_key)
+        if cl_match:
+            size = cl_match.group(1)
+            return f"codellama/CodeLlama-{size}b-Instruct-hf"
 
         return cleaned
 
@@ -232,7 +265,8 @@ class TransformersBackend(BaseLLMBackend):
 
         model_kwargs: Dict[str, Any] = {
             "trust_remote_code": True,
-            "attn_implementation": "eager",  # output_attentions=True için SDPA yerine eager gerekli
+            # output_attentions=True için eager gerekir; kapalıyken hızlı ve düşük VRAM'li SDPA kullanılır
+            "attn_implementation": "eager" if self.output_attentions else "sdpa",
         }
 
         has_bnb = importlib.util.find_spec("bitsandbytes") is not None
@@ -248,15 +282,25 @@ class TransformersBackend(BaseLLMBackend):
         )
 
         if use_4bit:
-            from transformers import BitsAndBytesConfig
+            prequantized_4bit = False
+            try:
+                from transformers import AutoConfig
 
-            model_kwargs["quantization_config"] = BitsAndBytesConfig(
-                load_in_4bit=True,
-                bnb_4bit_compute_dtype=cuda_dtype,
-                bnb_4bit_use_double_quant=True,
-                bnb_4bit_quant_type="nf4",
-                llm_int8_enable_fp32_cpu_offload=True,
-            )
+                hf_cfg = AutoConfig.from_pretrained(self.model_name, trust_remote_code=True)
+                prequantized_4bit = getattr(hf_cfg, "quantization_config", None) is not None
+            except Exception:
+                prequantized_4bit = False
+
+            if not prequantized_4bit:
+                from transformers import BitsAndBytesConfig
+
+                model_kwargs["quantization_config"] = BitsAndBytesConfig(
+                    load_in_4bit=True,
+                    bnb_4bit_compute_dtype=cuda_dtype,
+                    bnb_4bit_use_double_quant=True,
+                    bnb_4bit_quant_type="nf4",
+                    llm_int8_enable_fp32_cpu_offload=True,
+                )
             model_kwargs["torch_dtype"] = cuda_dtype
             model_kwargs["device_map"] = {"": 0}
             model_kwargs["low_cpu_mem_usage"] = True
@@ -486,7 +530,15 @@ class TransformersBackend(BaseLLMBackend):
         if tokenizer is not None and hasattr(tokenizer, "convert_ids_to_tokens"):
             try:
                 raw_tokens = tokenizer.convert_ids_to_tokens(prompt_token_ids)
-                tokens = [str(t).replace("Ġ", " ").replace("Ċ", "\n").strip() for t in raw_tokens]
+                tokens = [
+                    str(t)
+                    .replace("Ġ", " ")
+                    .replace("Ċ", "\n")
+                    .replace("▁", " ")
+                    .replace("<0x0A>", "\n")
+                    .strip()
+                    for t in raw_tokens
+                ]
             except Exception:
                 tokens = []
         if not tokens and tokenizer is not None and hasattr(tokenizer, "decode"):
@@ -500,7 +552,9 @@ class TransformersBackend(BaseLLMBackend):
         # Noktalama işaretlerini (attention sink), özel şablon etiketlerini ve
         # İngilizce prompt talimat kelimelerini eleyerek gerçek kod token'larını öne çıkar
         prompt_stopwords = {
-            "", "<|im_start|>", "<|im_end|>", "<|endoftext|>", "system", "user", "assistant",
+            "", "<|im_start|>", "<|im_end|>", "<|endoftext|>",
+            "<s>", "</s>", "[inst]", "[/inst]", "<<sys>>", "<</sys>>", "inst", "sys",
+            "system", "user", "assistant",
             "```", "python", "you", "are", "an", "a", "the", "in", "to", "of", "and", "for",
             "with", "below", "fix", "security", "vulnerability", "vulnerabilities", "function",
             "instructions", "diagnosis", "engine", "target", "file", "line", "problematic",
@@ -519,7 +573,7 @@ class TransformersBackend(BaseLLMBackend):
 
         def _is_meaningful_code_token(tok: str) -> bool:
             cleaned = tok.strip()
-            if not cleaned or cleaned.startswith("<|"):
+            if not cleaned or cleaned.startswith("<|") or (cleaned.startswith("<") and cleaned.endswith(">")):
                 return False
             if cleaned.lower() in prompt_stopwords:
                 return False
@@ -558,20 +612,60 @@ class TransformersBackend(BaseLLMBackend):
             "top_attended_tokens": top_attended,
         }
 
+    @staticmethod
+    def _normalize_chat_messages(messages: List[Dict[str, str]]) -> List[Dict[str, str]]:
+        """
+        CodeLlama/Llama-2 gibi katı rol sırası bekleyen chat şablonları için
+        ardışık aynı roldeki mesajları birleştirerek user/assistant döngüsünü korur.
+        """
+        normalized: List[Dict[str, str]] = []
+        for msg in messages:
+            role = msg.get("role", "user")
+            content = msg.get("content", "")
+            if normalized and normalized[-1]["role"] == role:
+                normalized[-1] = {
+                    "role": role,
+                    "content": f"{normalized[-1]['content']}\n\n{content}",
+                }
+            else:
+                normalized.append({"role": role, "content": content})
+        return normalized
+
     def _format_chat_prompt(self, messages: List[Dict[str, str]]) -> str:
-        """Tokenizer chat şablonunu uygular; şablon yoksa ChatML formatına düşer."""
+        """Tokenizer chat şablonunu uygular; şablon yoksa modele uygun formata düşer."""
+        normalized_messages = self._normalize_chat_messages(messages)
         if self._tokenizer is not None and hasattr(self._tokenizer, "apply_chat_template"):
             try:
                 return self._tokenizer.apply_chat_template(
-                    messages,
+                    normalized_messages,
                     tokenize=False,
                     add_generation_prompt=True,
                 )
             except Exception:
                 pass
 
+        if "llama" in self.model_name.lower():
+            sys_prompt = ""
+            rest = normalized_messages
+            if normalized_messages and normalized_messages[0].get("role") == "system":
+                sys_prompt = normalized_messages[0].get("content", "").strip()
+                rest = normalized_messages[1:]
+            bos = getattr(self._tokenizer, "bos_token", None) or "<s>"
+            eos = getattr(self._tokenizer, "eos_token", None) or "</s>"
+            chunks: List[str] = []
+            for idx, msg in enumerate(rest):
+                role = msg.get("role", "user")
+                content = msg.get("content", "").strip()
+                if role == "user":
+                    if idx == 0 and sys_prompt:
+                        content = f"<<SYS>>\n{sys_prompt}\n<</SYS>>\n\n{content}"
+                    chunks.append(f"{bos}[INST] {content} [/INST]")
+                elif role == "assistant":
+                    chunks.append(f" {content} {eos}")
+            return "".join(chunks)
+
         parts = []
-        for msg in messages:
+        for msg in normalized_messages:
             role = msg.get("role", "user")
             content = msg.get("content", "")
             parts.append(f"<|im_start|>{role}\n{content}<|im_end|>")
@@ -592,7 +686,17 @@ class TransformersBackend(BaseLLMBackend):
         effective_temp = self.temperature if temperature is None else temperature
         prompt_text = self._format_chat_prompt(messages)
 
-        inputs = self._tokenizer(prompt_text, return_tensors="pt")
+        bos_token = getattr(self._tokenizer, "bos_token", None)
+        has_explicit_bos = bool(
+            bos_token and isinstance(bos_token, str) and prompt_text.startswith(bos_token)
+        )
+        if has_explicit_bos:
+            try:
+                inputs = self._tokenizer(prompt_text, return_tensors="pt", add_special_tokens=False)
+            except TypeError:
+                inputs = self._tokenizer(prompt_text, return_tensors="pt")
+        else:
+            inputs = self._tokenizer(prompt_text, return_tensors="pt")
         target_device = getattr(self._model, "device", self._resolved_device)
         if hasattr(inputs, "to") and target_device and str(target_device) != "meta":
             inputs = inputs.to(target_device)
@@ -614,7 +718,7 @@ class TransformersBackend(BaseLLMBackend):
             "do_sample": do_sample,
             "return_dict_in_generate": True,
             "output_scores": True,
-            "output_attentions": True,
+            "output_attentions": self.output_attentions,
         }
         if getattr(self._tokenizer, "pad_token_id", None) is not None:
             gen_kwargs["pad_token_id"] = self._tokenizer.pad_token_id
@@ -704,9 +808,11 @@ class PatchSynthesizer:
         model_name: str = "qwen2.5-coder:7b",
         base_url: str = "http://localhost:11434",
         backend: str = "ollama",
-        timeout: int = 180,
+        timeout: int = 300,
         temperature: float = 0.2,
         top_p: float = 0.95,
+        num_ctx: int = 8192,
+        output_attentions: bool = True,
         llm_backend: Optional[BaseLLMBackend] = None,
     ):
         self.model_name = model_name
@@ -724,12 +830,14 @@ class PatchSynthesizer:
                 timeout=timeout,
                 temperature=temperature,
                 top_p=top_p,
+                num_ctx=num_ctx,
             )
         elif self.backend_name == "transformers":
             self.backend = TransformersBackend(
                 model_name=model_name,
                 temperature=temperature,
                 top_p=top_p,
+                output_attentions=output_attentions,
             )
             self.model_name = self.backend.model_name
         else:
@@ -877,14 +985,24 @@ class PatchSynthesizer:
     def extract_code_block(response_text: str) -> str:
         """
         Model yanıtından ```python ... ``` kod bloğunu ayıklar.
+        Markdown bloğu yoksa CodeLlama-Instruct'ın kullandığı [PYTHON] ... [/PYTHON]
+        etiketlerini ve reasoning modellerinin <think> ... </think> bloklarını da destekler.
         ÖNEMLİ: İlk satırın baştaki girinti boşluklarını KORUR (sadece satır sonlarını kırpar),
         böylece textwrap.dedent() sınıf metotlarında girintiyi bozmadan temizleyebilir.
         """
+        cleaned = re.sub(r"<think>.*?</think>", "", response_text, flags=re.DOTALL)
+
         pattern = r"```(?:python)?[ \t]*\r?\n(.*?)\r?\n?[ \t]*```"
-        match = re.search(pattern, response_text, re.DOTALL)
+        match = re.search(pattern, cleaned, re.DOTALL | re.IGNORECASE)
         if match:
             return match.group(1).strip("\r\n")
-        return response_text.strip("\r\n")
+
+        codellama_pattern = r"\[PYTHON\][ \t]*\r?\n?(.*?)\r?\n?[ \t]*\[/PYTHON\]"
+        cl_match = re.search(codellama_pattern, cleaned, re.DOTALL | re.IGNORECASE)
+        if cl_match:
+            return cl_match.group(1).strip("\r\n")
+
+        return cleaned.strip("\r\n")
 
     @staticmethod
     def _normalize_dedent(new_code: str) -> str:

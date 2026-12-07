@@ -531,3 +531,80 @@ def test_detection_comparison_json_parser_and_metrics():
     assert ev["cwe_family_match"] is True
 
 
+def test_codellama_model_mapping_bos_guard_and_sentencepiece_telemetry():
+    """
+    CodeLlama-7B-Instruct desteği:
+    1. 'codellama:7b' etiketi resmi 'codellama/CodeLlama-7b-Instruct-hf' reposuna eşlenmeli.
+    2. Chat şablonu '<s>' (bos_token) ile başladığında tokenizer add_special_tokens=False ile çağrılmalı.
+    3. SentencePiece '▁' ön eki ve Llama şablon etiketleri ('<s>', '[/INST]') attention özetinde temizlenmeli.
+    4. CodeLlama '[PYTHON] ... [/PYTHON]' ve Qwen3 '<think>...</think>' yanıtları doğru ayrıştırılmalı.
+    """
+    synth = PatchSynthesizer(backend="transformers", model_name="codellama:7b")
+    assert synth.model_name == "codellama/CodeLlama-7b-Instruct-hf"
+    assert TransformersBackend.normalize_model_name("codellama:7b-instruct") == "codellama/CodeLlama-7b-Instruct-hf"
+    assert TransformersBackend.normalize_model_name("codellama:13b") == "codellama/CodeLlama-13b-Instruct-hf"
+
+    # [PYTHON] ... [/PYTHON] ve <think>...</think> ayrıştırma
+    cl_raw = "Here is the fix:\n[PYTHON]\ndef safe_fn(x):\n    return int(x)\n[/PYTHON]"
+    assert PatchSynthesizer.extract_code_block(cl_raw) == "def safe_fn(x):\n    return int(x)"
+    qwen3_raw = "<think>analyze vulnerability</think>\n```python\ndef safe_fn(x):\n    return int(x)\n```"
+    assert PatchSynthesizer.extract_code_block(qwen3_raw) == "def safe_fn(x):\n    return int(x)"
+
+    # Ardışık user mesajları birleştirilmeli (katı Llama chat şablonu koruması)
+    merged = TransformersBackend._normalize_chat_messages([
+        {"role": "system", "content": "sys"},
+        {"role": "user", "content": "first"},
+        {"role": "user", "content": "second"},
+    ])
+    assert [m["role"] for m in merged] == ["system", "user"]
+    assert "first" in merged[1]["content"] and "second" in merged[1]["content"]
+
+    tokenizer_calls: List[Dict[str, Any]] = []
+
+    class DummyCodeLlamaTokenizer:
+        bos_token = "<s>"
+        eos_token = "</s>"
+        pad_token = "</s>"
+        pad_token_id = 2
+
+        def apply_chat_template(self, messages, tokenize=False, add_generation_prompt=True):
+            return "<s>[INST] fix sql [/INST]"
+
+        def __call__(self, text, return_tensors="pt", add_special_tokens=True):
+            tokenizer_calls.append({"text": text, "add_special_tokens": add_special_tokens})
+            return {"input_ids": [[1, 2, 3, 4]]}
+
+        def convert_ids_to_tokens(self, ids):
+            mapping = {1: "<s>", 2: "[/INST]", 3: "▁execute_query", 4: "<0x0A>"}
+            return [mapping.get(i, f"t{i}") for i in ids]
+
+        def decode(self, token_ids, skip_special_tokens=True):
+            return "[PYTHON]\ndef get_user(conn, u):\n    return conn.execute('SELECT ?', (u,))\n[/PYTHON]"
+
+    class DummyOutputs:
+        sequences = [[1, 2, 3, 4, 1, 2]]
+        scores = [[[0.0, 4.0, 0.0, 0.0]], [[0.0, 0.0, 4.0, 0.0]]]
+        # '<s>' ve '[/INST]' daha yüksek ham ağırlığa sahip olsa da gerçek kod token'ı 'execute_query' seçilmeli
+        attentions = [
+            ([[[[0.45, 0.30, 0.20, 0.05]]]],),
+            ([[[[0.45, 0.30, 0.20, 0.05]]]],),
+        ]
+
+    class DummyModel:
+        device = "cpu"
+
+        def generate(self, **kwargs):
+            return DummyOutputs()
+
+    backend = synth.backend
+    backend._tokenizer = DummyCodeLlamaTokenizer()
+    backend._model = DummyModel()
+
+    res = synth.synthesize([{"role": "user", "content": "fix sql"}])
+    assert tokenizer_calls and tokenizer_calls[0]["add_special_tokens"] is False
+    assert "SELECT ?" in res.extracted_code
+    assert res.attention_summary is not None
+    assert res.attention_summary["focused_token"] == "execute_query"
+
+
+
