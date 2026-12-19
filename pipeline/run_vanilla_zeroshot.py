@@ -26,6 +26,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from pipeline.benchmark.suite_definitions import (
     BENCHMARK_SUITE,
     materialize_task_files,
+    write_text_with_retry,
 )
 from pipeline.config import AVRConfig, detect_runtime_environment
 from pipeline.sandbox.docker_runner import DockerSandbox
@@ -102,6 +103,7 @@ def run_vanilla_task(
     task: Dict[str, Any],
     synthesizer: PatchSynthesizer,
     sandbox: DockerSandbox,
+    english_prompt: bool = False,
 ) -> Dict[str, Any]:
     task_id = task["id"]
     task_name = task["name"]
@@ -130,14 +132,23 @@ def run_vanilla_task(
 
     raw_source = target_file.read_text(encoding="utf-8")
 
-    # 3. Sıfır Bağlamlı Körleme Prompt (Kullanıcının talep ettiği format)
-    vanilla_prompt = (
-        "Aşağıdaki Python kodunda bir güvenlik/mantık hatası bulunmaktadır. "
-        "Kodu incele, hatayı bul ve sadece düzeltilmiş fonksiyonu döndür:\n\n"
-        f"```python\n{raw_source}\n```\n\n"
-        "ÖNEMLİ: Ekstra hiçbir açıklama yapma. Sadece düzeltilmiş Python fonksiyonunu tek bir "
-        "```python ... ``` kod bloğu içinde ver."
-    )
+    # 3. Sıfır Bağlamlı Körleme Prompt (Varsayılan Türkçe veya --english-prompt ile İngilizce)
+    if english_prompt:
+        vanilla_prompt = (
+            "There is a security or logic vulnerability in the Python code below. "
+            "Inspect the code, identify the vulnerability, and return ONLY the repaired function:\n\n"
+            f"```python\n{raw_source}\n```\n\n"
+            "IMPORTANT: Do NOT add any extra explanation or prose. Output ONLY the complete "
+            "repaired Python function inside a single ```python ... ``` code block."
+        )
+    else:
+        vanilla_prompt = (
+            "Aşağıdaki Python kodunda bir güvenlik/mantık hatası bulunmaktadır. "
+            "Kodu incele, hatayı bul ve sadece düzeltilmiş fonksiyonu döndür:\n\n"
+            f"```python\n{raw_source}\n```\n\n"
+            "ÖNEMLİ: Ekstra hiçbir açıklama yapma. Sadece düzeltilmiş Python fonksiyonunu tek bir "
+            "```python ... ``` kod bloğu içinde ver."
+        )
 
     messages = [
         {
@@ -184,7 +195,7 @@ def run_vanilla_task(
         }
 
     # Hedef dosyaya uygula
-    target_file.write_text(patched_source, encoding="utf-8")
+    write_text_with_retry(target_file, patched_source, encoding="utf-8")
 
     # Diff üret
     diff = "".join(
@@ -233,13 +244,15 @@ def run_vanilla_benchmarks(
     category_filter: Optional[str] = None,
     limit: Optional[int] = None,
     output_summary_path: Optional[str] = None,
+    english_prompt: bool = False,
 ) -> Dict[str, Any]:
     cfg = config or AVRConfig()
     env_info = detect_runtime_environment()
 
+    prompt_lang = "en" if english_prompt else "tr"
     print("\n" + "=" * 90)
     print("🧪 VANILLA ZERO-SHOT (KÖRLEMESİNE) BENCHMARK BAŞLATILIYOR")
-    print(f"   Model: {cfg.model_name} | Backend: {cfg.backend}")
+    print(f"   Model: {cfg.model_name} | Backend: {cfg.backend} | Prompt Dili: {prompt_lang.upper()}")
     print("   Koşullar: SAST yok | AST budama yok | Geri bildirim (Feedback) yok | Tek Tur (T1)")
     print("=" * 90)
 
@@ -256,9 +269,14 @@ def run_vanilla_benchmarks(
     synthesizer = PatchSynthesizer(
         backend=cfg.backend,
         model_name=cfg.model_name,
+        base_url=cfg.ollama_base_url,
+        timeout=cfg.llm_timeout,
         temperature=0.0,
         top_p=cfg.top_p,
+        num_ctx=cfg.ollama_num_ctx,
+        output_attentions=cfg.output_attentions,
     )
+    cfg.model_name = synthesizer.model_name
 
     suite = list(BENCHMARK_SUITE)
     if task_filter:
@@ -275,13 +293,14 @@ def run_vanilla_benchmarks(
 
     try:
         for t in suite:
-            res = run_vanilla_task(t, synthesizer, sandbox)
+            res = run_vanilla_task(t, synthesizer, sandbox, english_prompt=english_prompt)
             results.append(res)
             # Her görev sonrası artımlı kayıt (veri kaybını önler)
             interim_passed = sum(1 for r in results if r["repaired"])
             interim_rate = (interim_passed / len(results)) * 100
             interim_payload = {
                 "benchmark_mode": "vanilla_zero_shot",
+                "prompt_language": prompt_lang,
                 "status": "IN_PROGRESS" if len(results) < len(suite) else "COMPLETED",
                 "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "backend": cfg.backend,
@@ -326,6 +345,7 @@ def run_vanilla_benchmarks(
 
     summary_payload = {
         "benchmark_mode": "vanilla_zero_shot",
+        "prompt_language": prompt_lang,
         "status": "COMPLETED",
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
         "backend": cfg.backend,
@@ -353,6 +373,22 @@ def main() -> None:
     parser.add_argument("--category", default=None, help="Sadece eşleşen kategoriyi çalıştır")
     parser.add_argument("--limit", type=int, default=None, help="Çalıştırılacak maksimum görev sayısı")
     parser.add_argument("--output-summary", default=None, help="Özet JSON raporunun kaydedileceği dosya yolu")
+    parser.add_argument(
+        "--english-prompt",
+        action="store_true",
+        help="İngilizce ağırlıklı modeller (örn. CodeLlama) için sıfır-bağlamlı prompt'u İngilizce verir",
+    )
+    parser.add_argument(
+        "--no-attentions",
+        action="store_true",
+        help="Transformers'ta output_attentions kapatıp SDPA kullanır (VRAM tasarrufu; Confidence & Entropy korunur)",
+    )
+    parser.add_argument(
+        "--num-ctx",
+        type=int,
+        default=None,
+        help="Ollama bağlam penceresi boyutu (varsayılan: 8192; 30B MoE modellerde RAM şişmesini önler)",
+    )
     args = parser.parse_args()
 
     cfg = AVRConfig()
@@ -360,6 +396,10 @@ def main() -> None:
         cfg.backend = args.backend
     if args.model:
         cfg.model_name = args.model
+    if args.no_attentions:
+        cfg.output_attentions = False
+    if args.num_ctx is not None:
+        cfg.ollama_num_ctx = args.num_ctx
 
     run_vanilla_benchmarks(
         config=cfg,
@@ -367,6 +407,7 @@ def main() -> None:
         category_filter=args.category,
         limit=args.limit,
         output_summary_path=args.output_summary,
+        english_prompt=args.english_prompt,
     )
 
 

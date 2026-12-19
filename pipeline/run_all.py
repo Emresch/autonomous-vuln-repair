@@ -245,6 +245,8 @@ def run_all_benchmarks(
         timeout=cfg.llm_timeout,
         temperature=cfg.temperature,
         top_p=cfg.top_p,
+        num_ctx=cfg.ollama_num_ctx,
+        output_attentions=cfg.output_attentions,
     )
     cfg.model_name = shared_synthesizer.model_name
 
@@ -377,6 +379,17 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=None, help="Çalıştırılacak maksimum görev sayısı")
     parser.add_argument("--sequential", action="store_true", help="func/sec testlerini sıralı koştur")
     parser.add_argument(
+        "--no-attentions",
+        action="store_true",
+        help="Transformers'ta output_attentions kapatıp SDPA kullanır (VRAM tasarrufu; Confidence & Entropy korunur)",
+    )
+    parser.add_argument(
+        "--num-ctx",
+        type=int,
+        default=None,
+        help="Ollama bağlam penceresi boyutu (varsayılan: 8192; 30B MoE modellerde RAM şişmesini önler)",
+    )
+    parser.add_argument(
         "--verify-suite",
         action="store_true",
         help="LLM çalıştırmadan tüm 25 görevin Baseline (func=PASS, sec=FAIL) ve SAST durumunu doğrula",
@@ -420,6 +433,10 @@ def main() -> None:
         cfg.max_turns = args.max_turns
     if args.sequential:
         cfg.parallel_verification = False
+    if args.no_attentions:
+        cfg.output_attentions = False
+    if args.num_ctx is not None:
+        cfg.ollama_num_ctx = args.num_ctx
 
     run_all_benchmarks(
         config=cfg,
